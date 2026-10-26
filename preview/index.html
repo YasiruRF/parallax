@@ -112,6 +112,9 @@
   .slider { position: relative; height: 22px; border-radius: 11px; background: var(--raise); box-shadow: inset 0 0 0 1px var(--hairline); overflow: hidden; flex: 1; }
   .slider i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--offwhite); border-radius: 11px; }
 
+  .pop .back { cursor: default; }
+  .cc-open { cursor: default; }
+
   /* control center */
   #pCC { width: 340px; }
   .cc { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -180,8 +183,6 @@
   <div class="r">
     <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
     <div class="bar-item" id="spotBtn"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></div>
-    <div class="bar-item" data-pop="pBt"><svg class="ico" id="icoBt" viewBox="0 0 24 24"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg></div>
-    <div class="bar-item" data-pop="pWifi"><svg class="ico" id="icoWifi" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r=".6"/></svg></div>
     <div class="bar-item" data-pop="pSound"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></div>
     <div class="bar-item" data-pop="pBat"><span id="batPct">87%</span><svg class="ico" viewBox="0 0 24 24" style="margin-left:5px;width:20px"><rect x="2.5" y="7" width="16" height="10" rx="2.5"/><path d="M21 10v4"/><rect x="4.5" y="9" width="11" height="6" rx="1" fill="#ecece9" stroke="none"/></svg></div>
     <div class="bar-item" data-pop="pCC"><svg class="ico" viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></div>
@@ -201,7 +202,7 @@
 
 <!-- popovers -->
 <div class="pop" id="pWifi">
-  <h5>Wi-Fi <div class="sw on" data-sw="wifi"></div></h5>
+  <h5><span class="back" data-back>‹&nbsp; Wi-Fi</span> <div class="sw on" data-sw="wifi"></div></h5>
   <div id="wifiBody">
     <div class="sub">Known network</div>
     <div class="row"><div class="grow">Praxis-Lab</div><span class="meta">connected</span><svg width=16 height=16 class="ico" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r=".6"/></svg></div>
@@ -213,7 +214,7 @@
   </div>
 </div>
 <div class="pop" id="pBt">
-  <h5>Bluetooth <div class="sw on" data-sw="bt"></div></h5>
+  <h5><span class="back" data-back>‹&nbsp; Bluetooth</span> <div class="sw on" data-sw="bt"></div></h5>
   <div id="btBody">
     <div class="sub">My devices</div>
     <div class="row"><div class="grow">Headphones</div><span class="meta">82%</span></div>
@@ -242,8 +243,8 @@
 <div class="pop" id="pCC">
   <div class="cc">
     <div class="tile2">
-      <div class="row"><div class="ring on" id="ccWifi"><svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r=".6"/></svg></div><div class="grow"><b>Wi-Fi</b><small>Praxis-Lab</small></div></div>
-      <div class="row"><div class="ring on" id="ccBt"><svg viewBox="0 0 24 24"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg></div><div class="grow"><b>Bluetooth</b><small>On</small></div></div>
+      <div class="row"><div class="ring on" id="ccWifi"><svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r=".6"/></svg></div><div class="grow cc-open" data-open="pWifi"><b>Wi-Fi</b><small>Praxis-Lab</small></div></div>
+      <div class="row"><div class="ring on" id="ccBt"><svg viewBox="0 0 24 24"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg></div><div class="grow cc-open" data-open="pBt"><b>Bluetooth</b><small>On</small></div></div>
     </div>
     <div class="tile2">
       <div class="row"><div class="ring"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></div><div class="grow"><b>Focus</b><small>Off</small></div></div>
@@ -378,9 +379,21 @@ document.addEventListener('click', e => { if (!e.target.closest('.pop')) closePo
 document.querySelectorAll('.sw').forEach(sw => sw.addEventListener('click', e => {
   e.stopPropagation(); sw.classList.toggle('on');
   const on = sw.classList.contains('on'), k = sw.dataset.sw;
-  if (k === 'wifi') { $('#wifiBody').classList.toggle('off', !on); $('#icoWifi').style.opacity = on ? 1 : .35; $('#ccWifi').classList.toggle('on', on); }
-  if (k === 'bt') { $('#btBody').classList.toggle('off', !on); $('#icoBt').style.opacity = on ? 1 : .35; $('#ccBt').classList.toggle('on', on); }
+  if (k === 'wifi') { $('#wifiBody').classList.toggle('off', !on); $('#ccWifi').classList.toggle('on', on); }
+  if (k === 'bt') { $('#btBody').classList.toggle('off', !on); $('#ccBt').classList.toggle('on', on); }
 }));
+
+
+/* control center: round button toggles, text opens the detail list in place, back returns */
+let ccLeft = 0;
+function showAt(id, left) { closePops(); const p = $('#' + id); p.classList.add('show'); p.style.left = left + 'px'; }
+$('#ccWifi').addEventListener('click', e => { e.stopPropagation(); document.querySelector('[data-sw=wifi]').click(); });
+$('#ccBt').addEventListener('click', e => { e.stopPropagation(); document.querySelector('[data-sw=bt]').click(); });
+document.querySelectorAll('[data-open]').forEach(el => el.addEventListener('click', e => {
+  e.stopPropagation(); ccLeft = $('#pCC').getBoundingClientRect().left;
+  showAt(el.dataset.open, Math.min(ccLeft, innerWidth - 308));
+}));
+document.querySelectorAll('[data-back]').forEach(el => el.addEventListener('click', e => { e.stopPropagation(); showAt('pCC', ccLeft); }));
 
 /* draggable windows; clicking focuses */
 let z = 20;
