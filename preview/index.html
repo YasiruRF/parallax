@@ -14,11 +14,12 @@
   #desktop { position: fixed; inset: 0; background: var(--ink) url("../assets/logo/parallax.png") center / cover no-repeat; }
 
   /* ---------- top bar ---------- */
-  #bar { position: fixed; top: 6px; left: 8px; right: 8px; height: 24px; z-index: 50; display: flex; align-items: center;
-    justify-content: space-between; padding: 0 6px; border-radius: 12px; background: rgba(11,11,12,.72);
-    backdrop-filter: var(--blur); box-shadow: var(--shadow-small), 0 0 0 1px var(--hairline); }
-  #bar .l, #bar .r { display: flex; align-items: center; gap: 4px; }
-  .bar-item { padding: 2px 8px; border-radius: 8px; cursor: default; white-space: nowrap; }
+  /* two compact floating pills (logo left, status right) that hug their content */
+  #bar { position: fixed; top: 6px; left: 8px; right: 8px; height: 22px; z-index: 50; display: flex; align-items: center;
+    justify-content: space-between; pointer-events: none; }
+  #bar .l, #bar .r { pointer-events: auto; display: flex; align-items: center; gap: 2px; height: 22px; padding: 0 3px; border-radius: 11px;
+    background: rgba(11,11,12,.72); backdrop-filter: var(--blur); box-shadow: var(--shadow-small), 0 0 0 1px var(--hairline); }
+  .bar-item { padding: 1px 8px; border-radius: 8px; height: 18px; display: flex; align-items: center; cursor: default; white-space: nowrap; }
   .bar-item:hover, .bar-item.open { background: var(--raise); }
   .bar-item.app { font-weight: 700; }
   /* black pixels of the cropped logo vanish with "lighten", so no cutout needed yet */
