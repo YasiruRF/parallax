@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>parallax preview</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; background: var(--ink); color: var(--offwhite);
+    font: 500 13px/1.3 var(--font-ui); -webkit-font-smoothing: antialiased; user-select: none; }
+
+  /* wallpaper: the logo frame stands in until we have real wallpapers */
+  #desktop { position: fixed; inset: 0; background: var(--ink) url("../assets/logo/parallax.png") center / cover no-repeat; }
+
+  /* ---------- top bar ---------- */
+  #bar { position: fixed; top: 0; left: 0; right: 0; height: 28px; z-index: 50; display: flex; align-items: center;
+    justify-content: space-between; padding: 0 10px; background: rgba(11,11,12,.72);
+    backdrop-filter: var(--blur); border-bottom: 1px solid var(--hairline); }
+  #bar .l, #bar .r { display: flex; align-items: center; gap: 4px; }
+  .bar-item { padding: 3px 9px; border-radius: 6px; cursor: default; white-space: nowrap; }
+  .bar-item:hover, .bar-item.open { background: var(--raise); }
+  .bar-item.app { font-weight: 700; }
+  /* black pixels of the cropped logo vanish with "lighten", so no cutout needed yet */
+  #logo { height: 18px; width: auto; mix-blend-mode: lighten; display: block; }
+  .dots { display: flex; gap: 6px; padding: 0 8px; }
+  .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--mute); opacity: .6; }
+  .dots i.on { background: var(--accent); opacity: 1; }
+  .ico { width: 16px; height: 16px; stroke: var(--offwhite); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---------- dropdown menu ---------- */
+  .menu { position: fixed; z-index: 60; min-width: 220px; padding: 5px; border-radius: 10px;
+    background: rgba(17,17,19,.86); backdrop-filter: var(--blur); box-shadow: var(--shadow-small), 0 0 0 1px var(--hairline); display: none; }
+  .menu.show { display: block; }
+  .menu div { padding: 4px 10px; border-radius: 5px; display: flex; justify-content: space-between; gap: 24px; }
+  .menu div:hover { background: var(--accent); color: var(--on-accent); }
+  .menu hr { border: 0; border-top: 1px solid var(--hairline); margin: 5px 6px; }
+  .menu span { color: var(--mute); font-family: var(--font-mono); font-size: 11px; }
+  .menu div:hover span { color: var(--on-accent); }
+
+  /* ---------- windows ---------- */
+  .win { position: fixed; border-radius: var(--radius-window); background: var(--surface); box-shadow: var(--shadow-window);
+    display: flex; flex-direction: column; overflow: hidden; min-width: 320px; }
+  .win.inactive { box-shadow: 0 12px 32px rgba(0,0,0,.4), 0 0 0 1px var(--hairline); }
+  .title { height: 38px; flex: none; display: flex; align-items: center; padding: 0 14px; gap: 8px;
+    border-bottom: 1px solid var(--hairline); background: var(--footer); cursor: grab; }
+  .lights { display: flex; gap: 8px; }
+  .lights i { width: 12px; height: 12px; border-radius: 50%; }
+  .lights i:nth-child(1) { background: var(--tl-close); }
+  .lights i:nth-child(2) { background: var(--tl-min); }
+  .lights i:nth-child(3) { background: var(--tl-max); }
+  .win.inactive .lights i { background: var(--tl-off); }
+  .title b { position: absolute; left: 0; right: 0; text-align: center; font-weight: 600; pointer-events: none; }
+  .win.inactive .title b { color: var(--mute); }
+  .body { flex: 1; min-height: 0; display: flex; }
+
+  /* files window */
+  .side { width: 150px; flex: none; padding: 12px 8px; border-right: 1px solid var(--hairline); background: var(--ink); }
+  .side h6 { font: 500 10px var(--font-mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--mute); margin: 8px 8px 6px; }
+  .side div { padding: 5px 8px; border-radius: 6px; }
+  .side div.sel { background: var(--accent); color: var(--on-accent); }
+  .grid { flex: 1; padding: 18px; display: grid; grid-template-columns: repeat(auto-fill, 86px); gap: 16px; align-content: start; }
+  .file { text-align: center; font-size: 12px; }
+  .file i { display: block; width: 54px; height: 44px; margin: 0 auto 6px; border-radius: 6px; background: var(--raise); box-shadow: inset 0 0 0 1px var(--hairline); }
+  .file i.doc { width: 42px; height: 54px; border-radius: 4px; }
+
+  /* terminal window */
+  .term { flex: 1; padding: 14px; background: var(--ink); font: 400 12.5px/1.6 var(--font-mono); color: var(--offwhite); }
+  .term .p { color: var(--accent-text); } .term .m { color: var(--mute); }
+  .cursor { display: inline-block; width: 7px; height: 14px; background: var(--offwhite); vertical-align: -2px; animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ---------- dock ---------- */
+  #dockwrap { position: fixed; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; z-index: 40; pointer-events: none; }
+  #dock { pointer-events: auto; display: flex; align-items: flex-end; gap: 8px; padding: 8px 10px; border-radius: var(--radius-dock);
+    background: rgba(17,17,19,.62); backdrop-filter: var(--blur); box-shadow: var(--shadow-small), 0 0 0 1px var(--hairline); }
+  .app { position: relative; width: 52px; height: 52px; flex: none; display: flex; align-items: center; justify-content: center;
+    transform-origin: bottom center; transition: transform .06s linear; }
+  .app .tile { width: 100%; height: 100%; border-radius: var(--radius-tile); background: var(--raise);
+    box-shadow: inset 0 0 0 1px var(--hairline); display: flex; align-items: center; justify-content: center; }
+  .app .tile svg { width: 55%; height: 55%; stroke: var(--offwhite); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .app.run::after { content: ""; position: absolute; bottom: -6px; width: 4px; height: 4px; border-radius: 50%; background: var(--offwhite); }
+  .app .tip { position: absolute; bottom: calc(100% + 12px); padding: 4px 10px; border-radius: 6px; white-space: nowrap; font-size: 12px;
+    background: rgba(25,25,27,.92); box-shadow: 0 0 0 1px var(--hairline); opacity: 0; transition: opacity .1s; pointer-events: none; }
+  .app:hover .tip { opacity: 1; }
+  .sep { width: 1px; align-self: stretch; margin: 6px 2px; background: var(--hairline); }
+
+  /* ---------- overlays ---------- */
+  .overlay { position: fixed; inset: 0; z-index: 70; display: none; background: rgba(11,11,12,.55); backdrop-filter: blur(30px); }
+  .overlay.show { display: block; }
+
+  /* launchpad */
+  #launchpad .search { margin: 56px auto 40px; width: 300px; height: 32px; border-radius: 8px; background: var(--raise);
+    box-shadow: inset 0 0 0 1px var(--hairline); display: flex; align-items: center; padding: 0 12px; color: var(--mute); }
+  #launchpad .lp { width: min(860px, 90vw); margin: 0 auto; display: grid; grid-template-columns: repeat(7, 1fr); gap: 34px 10px; }
+  .lp > div { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; }
+  .lp .tile { width: 72px; height: 72px; border-radius: 18px; background: var(--raise); box-shadow: inset 0 0 0 1px var(--hairline);
+    display: flex; align-items: center; justify-content: center; font: 800 28px var(--font-display); color: var(--offwhite); }
+
+  /* spotlight */
+  #spotlight { padding-top: 18vh; background: rgba(11,11,12,.35); }
+  #spotlight .box { width: min(620px, 92vw); margin: 0 auto; border-radius: 16px; background: rgba(17,17,19,.88);
+    backdrop-filter: var(--blur); box-shadow: var(--shadow-window); overflow: hidden; }
+  #spotlight input { width: 100%; height: 56px; padding: 0 20px; border: 0; outline: 0; background: transparent; color: var(--offwhite);
+    font: 500 20px var(--font-ui); }
+  #spotlight input::placeholder { color: var(--mute); }
+  #results div { display: flex; justify-content: space-between; padding: 9px 20px; border-top: 1px solid var(--hairline); }
+  #results div.sel { background: var(--accent); color: var(--on-accent); }
+  #results span { font: 500 11px var(--font-mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--mute); }
+  #results div.sel span { color: var(--on-accent); }
+
+  /* lock screen: Barlow Condensed is for big headings only */
+  #lock { background: rgba(11,11,12,.8); text-align: center; padding-top: 16vh; }
+  #lock .clock { font: 800 clamp(120px, 20vw, 260px)/.9 var(--font-display); letter-spacing: -2%; }
+  #lock .date { font: 500 12px var(--font-mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--mute); margin-top: 12px; }
+  #lock .pw { width: 260px; margin: 48px auto 0; height: 38px; border-radius: 19px; background: var(--raise); box-shadow: inset 0 0 0 1px var(--hairline);
+    display: flex; align-items: center; justify-content: center; color: var(--mute); }
+  #lock img { height: 56px; margin-top: 40px; mix-blend-mode: lighten; }
+
+  /* notification */
+  #toast { position: fixed; top: 38px; right: 12px; width: 330px; padding: 12px 14px; border-radius: 14px; z-index: 55;
+    background: rgba(17,17,19,.86); backdrop-filter: var(--blur); box-shadow: var(--shadow-small), 0 0 0 1px var(--hairline);
+    transform: translateX(380px); transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+  #toast.show { transform: none; }
+  #toast small { font: 500 10px var(--font-mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent-text); }
+  #toast p { margin-top: 4px; font-weight: 600; } #toast em { font-style: normal; color: var(--mute); font-weight: 500; }
+
+  /* help */
+  #help { position: fixed; right: 12px; bottom: 12px; z-index: 30; padding: 8px 12px; border-radius: 8px; font: 500 11px var(--font-mono);
+    letter-spacing: .5px; color: var(--mute); background: rgba(11,11,12,.6); display: flex; flex-direction: column; gap: 3px; text-align: right; box-shadow: 0 0 0 1px var(--hairline); }
+  #help b { color: var(--offwhite); font-weight: 500; }
+</style>
+</head>
+<body>
+<div id="desktop"></div>
+
+<!-- top bar -->
+<div id="bar">
+  <div class="l">
+    <div class="bar-item" id="logoBtn"><img id="logo" src="../assets/logo/mark-crop.png" alt="parallax"></div>
+    <div class="bar-item app">Files</div>
+    <div class="bar-item">File</div><div class="bar-item">Edit</div><div class="bar-item">View</div>
+    <div class="bar-item">Go</div><div class="bar-item">Window</div><div class="bar-item">Help</div>
+  </div>
+  <div class="r">
+    <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
+    <div class="bar-item" id="spotBtn"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></div>
+    <div class="bar-item"><svg class="ico" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r=".6"/></svg></div>
+    <div class="bar-item"><svg class="ico" viewBox="0 0 24 24"><rect x="2.5" y="7" width="16" height="10" rx="2"/><path d="M21 10v4"/><rect x="4.5" y="9" width="9" height="6" rx="1" fill="#ecece9" stroke="none"/></svg></div>
+    <div class="bar-item" id="clock">Mon 27 Oct  02:58</div>
+  </div>
+</div>
+
+<!-- logo menu (the Apple-menu equivalent) -->
+<div class="menu" id="logoMenu" style="top:30px;left:8px">
+  <div>About parallax</div><hr>
+  <div>System Settings…</div><div>App Store…</div><hr>
+  <div>Sleep</div><div>Restart…</div><div>Shut Down…</div><hr>
+  <div id="lockItem">Lock Screen <span>Super+L</span></div>
+  <div>Log Out…</div>
+</div>
+
+<!-- windows -->
+<div class="win" id="w1" style="left:60px;top:70px;width:560px;height:360px;z-index:10">
+  <div class="title"><div class="lights"><i></i><i></i><i></i></div><b>Documents</b></div>
+  <div class="body">
+    <div class="side"><h6>Favourites</h6><div>Home</div><div class="sel">Documents</div><div>Downloads</div><div>Pictures</div><h6>Devices</h6><div>New Volume</div></div>
+    <div class="grid">
+      <div class="file"><i></i>parallax</div><div class="file"><i></i>MATLAB</div><div class="file"><i></i>PeraBots_UC</div>
+      <div class="file"><i class="doc"></i>PLAN.md</div><div class="file"><i class="doc"></i>README.md</div><div class="file"><i></i>MacTahoe</div>
+    </div>
+  </div>
+</div>
+<div class="win inactive" id="w2" style="right:60px;left:auto;top:110px;width:480px;height:300px;z-index:9">
+  <div class="title"><div class="lights"><i></i><i></i><i></i></div><b>Terminal</b></div>
+  <div class="term">
+    <div><span class="p">yasiru</span> <span class="m">~/parallax</span> $ ./install.sh</div>
+    <div>parallax: installed 7 files</div>
+    <div><span class="p">yasiru</span> <span class="m">~/parallax</span> $ <span class="cursor"></span></div>
+  </div>
+</div>
+
+<!-- notification -->
+<div id="toast"><small>Parallax</small><p>Install complete <em>· just now</em></p><em>7 files in ~/.local/share</em></div>
+
+<!-- dock -->
+<div id="dockwrap"><div id="dock"></div></div>
+
+<!-- launchpad -->
+<div class="overlay" id="launchpad"><div class="search">Search</div><div class="lp" id="lpGrid"></div></div>
+
+<!-- spotlight -->
+<div class="overlay" id="spotlight"><div class="box"><input id="q" placeholder="Spotlight Search" autocomplete="off"><div id="results"></div></div></div>
+
+<!-- lock -->
+<div class="overlay" id="lock"><div class="clock" id="lockClock">02:58</div><div class="date">Monday, 27 October</div>
+  <div class="pw">Enter Password</div><img src="../assets/logo/mark-crop.png" alt=""></div>
+
+<div id="help"><div><b>Ctrl+Space</b> Spotlight</div><div><b>G</b> launchpad</div><div><b>L</b> lock</div><div><b>Esc</b> close</div><div>drag windows by the title</div></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const icon = d => `<svg viewBox="0 0 24 24">${d}</svg>`;
+const apps = [
+  ['Launchpad', icon('<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>'), false, 'launchpad'],
+  ['Files', icon('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'), true],
+  ['Browser', icon('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'), true],
+  ['Terminal', icon('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 10l3 2-3 2M12 15h5"/>'), true],
+  ['Code', icon('<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>'), false],
+  ['Settings', icon('<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>'), false],
+  ['SEP'],
+  ['Trash', icon('<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>'), false],
+];
+const dock = $('#dock');
+apps.forEach(a => {
+  if (a[0] === 'SEP') { dock.insertAdjacentHTML('beforeend', '<div class="sep"></div>'); return; }
+  const el = document.createElement('div');
+  el.className = 'app' + (a[2] ? ' run' : '');
+  el.innerHTML = `<div class="tip">${a[0]}</div><div class="tile">${a[1]}</div>`;
+  if (a[3] === 'launchpad') el.onclick = () => toggle('#launchpad');
+  dock.appendChild(el);
+});
+
+/* hover zoom: scale each icon by its distance to the cursor (a gaussian bump) */
+const items = [...dock.querySelectorAll('.app')];
+dock.addEventListener('mousemove', e => {
+  items.forEach(el => {
+    const r = el.getBoundingClientRect();
+    const d = Math.abs(e.clientX - (r.left + r.width / 2));
+    el.style.transform = `scale(${1 + 0.75 * Math.exp(-(d * d) / (2 * 55 * 55))})`;
+  });
+});
+dock.addEventListener('mouseleave', () => items.forEach(el => el.style.transform = ''));
+
+/* launchpad */
+['Files','Browser','Terminal','Code','Settings','Calendar','Calculator','Camera','Clock','Contacts','Maps','Music','Notes','Photos','Preview','Reminders','Store','Videos','Weather','Mail','Text Editor','Disks'].forEach(n =>
+  $('#lpGrid').insertAdjacentHTML('beforeend', `<div><div class="tile">${n[0]}</div>${n}</div>`));
+
+/* spotlight */
+const index = [['Files','Application'],['Browser','Application'],['Terminal','Application'],['Settings','Application'],['PLAN.md','Document'],['README.md','Document'],['parallax','Folder'],['Lock Screen','Action']];
+const q = $('#q'), res = $('#results');
+function render() {
+  const v = q.value.trim().toLowerCase();
+  const hits = v ? index.filter(i => i[0].toLowerCase().includes(v)).slice(0, 6) : [];
+  res.innerHTML = hits.map((h, i) => `<div class="${i ? '' : 'sel'}">${h[0]}<span>${h[1]}</span></div>`).join('');
+}
+q.addEventListener('input', render);
+
+/* overlays + menus */
+const overlays = ['#launchpad', '#spotlight', '#lock'];
+function toggle(sel) {
+  const was = $(sel).classList.contains('show');
+  overlays.forEach(o => $(o).classList.remove('show'));
+  $('#logoMenu').classList.remove('show'); $('#logoBtn').classList.remove('open');
+  if (!was) { $(sel).classList.add('show'); if (sel === '#spotlight') { q.value = ''; render(); q.focus(); } }
+}
+$('#logoBtn').onclick = e => { e.stopPropagation(); const m = $('#logoMenu'); m.classList.toggle('show'); $('#logoBtn').classList.toggle('open', m.classList.contains('show')); };
+$('#lockItem').onclick = () => toggle('#lock');
+$('#spotBtn').onclick = () => toggle('#spotlight');
+document.addEventListener('click', e => { if (!e.target.closest('#logoMenu')) { $('#logoMenu').classList.remove('show'); $('#logoBtn').classList.remove('open'); } });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { overlays.forEach(o => $(o).classList.remove('show')); return; }
+  if (e.ctrlKey && e.code === 'Space') { e.preventDefault(); toggle('#spotlight'); return; }
+  if (document.activeElement === q) return;
+  if (e.key === 'l') toggle('#lock'); if (e.key === 'g') toggle('#launchpad');
+});
+
+/* draggable windows; clicking focuses */
+let z = 20;
+document.querySelectorAll('.win').forEach(w => {
+  const t = w.querySelector('.title');
+  w.addEventListener('mousedown', () => {
+    document.querySelectorAll('.win').forEach(o => o.classList.add('inactive'));
+    w.classList.remove('inactive'); w.style.zIndex = ++z;
+  });
+  t.addEventListener('mousedown', e => {
+    const ox = e.clientX - w.offsetLeft, oy = e.clientY - w.offsetTop;
+    const move = m => { w.style.left = m.clientX - ox + 'px'; w.style.top = Math.max(28, m.clientY - oy) + 'px'; };
+    const up = () => { document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); };
+    document.addEventListener('mousemove', move); document.addEventListener('mouseup', up);
+  });
+});
+
+/* live clock + a notification after a moment */
+function tick() {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  $('#clock').textContent = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + '  ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  $('#lockClock').textContent = p(d.getHours()) + ':' + p(d.getMinutes());
+}
+tick(); setInterval(tick, 10000);
+const start = location.hash.slice(1); if (start) toggle('#' + start);
+setTimeout(() => $('#toast').classList.add('show'), 1200);
+setTimeout(() => $('#toast').classList.remove('show'), 6500);
+</script>
+</body>
+</html>

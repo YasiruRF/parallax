@@ -1,0 +1,41 @@
+/* parallax design tokens.
+   These mirror theme/colors/ParallaxDark.colors (the real Plasma colour scheme).
+   Change a value in both places, or the preview will drift from the real desktop. */
+
+@font-face { font-family: "Geist"; src: url("../theme/fonts/Geist%5Bwght%5D.ttf"); font-weight: 100 900; }
+@font-face { font-family: "Geist Mono"; src: url("../theme/fonts/GeistMono%5Bwght%5D.ttf"); font-weight: 100 900; }
+@font-face { font-family: "Barlow Condensed"; src: url("../theme/fonts/BarlowCondensed-ExtraBold.ttf"); font-weight: 800; }
+
+:root {
+  /* Praxis palette */
+  --ink: #0b0b0c;
+  --surface: #111113;
+  --raise: #19191b;
+  --footer: #151517;
+  --offwhite: #ecece9;
+  --mute: #8d8d92;
+  --accent: #c1121f;
+  --accent-text: #ef4a4a;
+  --on-accent: #f4f1ee;
+  --hairline: rgba(255, 255, 255, 0.12);
+  --hairline-strong: rgba(255, 255, 255, 0.28);
+
+  /* macOS traffic lights (user choice) */
+  --tl-close: #ff5f57;
+  --tl-min: #febc2e;
+  --tl-max: #28c840;
+  --tl-off: #3a3a3d;
+
+  /* macOS shape language */
+  --radius-window: 12px;
+  --radius-dock: 20px;
+  --radius-tile: 14px;
+  --blur: saturate(140%) blur(24px);
+  --shadow-window: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--hairline);
+  --shadow-small: 0 8px 24px rgba(0, 0, 0, 0.45);
+
+  /* type */
+  --font-ui: "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --font-display: "Barlow Condensed", "Geist", sans-serif;
+}
