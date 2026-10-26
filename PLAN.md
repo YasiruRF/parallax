@@ -73,6 +73,20 @@ For the top-bar logo button, dock launcher icon and about screen, crop the red P
 to a transparent PNG/SVG (monochrome off-white variant for the menu bar). Ask the user for the
 original vector or a transparent export if one exists. Generate icon sizes 16 to 512.
 
+## Performance rules (the niri rice failed on lag, so these are requirements)
+Budget: the desktop must idle with no runaway CPU, and every popover, dock zoom and desktop switch must hold 60fps on the Intel iGPU.
+
+1. **No always-on helper daemons.** Everything is native Plasma/KWin, Latte or a one-shot script. No Python/GTK background processes polling for state (the old rice ran about 10).
+2. **No `sleep N` startup ordering.** Use Plasma autostart or systemd user units with real dependencies.
+3. **Measure before and after.** Record idle CPU, RAM and `systemd-analyze --user` startup time on plain GNOME first (baseline), then on parallax. A change that regresses the baseline needs a reason.
+4. **GPU:** the compositor runs on the Intel iGPU; the RTX 3050 stays on-demand for apps only. Check with `glxinfo -B` after login.
+5. **Blur is the expensive effect.** Keep it on panels, dock and menus only; never on full-screen layers that are always visible. Prefer one blurred layer over stacked ones.
+6. **Animation:** one set of durations (fast .2s, base .4s, slow .6s) and two easing curves, defined once in the theme and in `preview/tokens.css`. Animate only `transform` and `opacity`. Honour reduced-motion.
+7. **Idle work:** clock updates once a minute; nothing polls faster than it displays. Indexing (Baloo) stays off unless wanted.
+8. **Assets:** wallpapers and logos ship as optimised WebP/SVG, fonts are the variable files only.
+
+In the browser preview this is already applied: tokenised motion, dock positions read once per hover and written once per frame, minute-aligned clock, 44 KB wallpaper (was 1.1 MB), font preload.
+
 ## Notes and risks
 - X11 first because hybrid NVIDIA + Plasma 5.24 Wayland can be rough. Revisit Wayland after the theme works.
 - No global app menu (dropped by the user), so `appmenu-gtk3-module` is not needed.

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>parallax preview</title>
+<link rel="preload" as="font" type="font/ttf" crossorigin href="../theme/fonts/Geist%5Bwght%5D.ttf">
 <link rel="stylesheet" href="tokens.css">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -11,13 +12,13 @@
     font: 500 13px/1.3 var(--font-ui); -webkit-font-smoothing: antialiased; user-select: none; }
 
   /* wallpaper: the logo frame stands in until we have real wallpapers */
-  #desktop { position: fixed; inset: 0; background: var(--ink) url("../assets/logo/parallax.png") center / cover no-repeat; }
+  #desktop { position: fixed; inset: 0; background: var(--ink) url("wallpaper.webp") center / cover no-repeat; }
 
   /* ---------- top bar ---------- */
   /* two compact floating pills (logo left, status right) that hug their content */
   #bar { position: fixed; top: 6px; left: 8px; right: 8px; height: 22px; z-index: 50; display: flex; align-items: center;
     justify-content: space-between; pointer-events: none; }
-  #bar .l, #bar .c, #bar .r { pointer-events: auto; display: flex; align-items: center; gap: 2px; height: 22px; padding: 0 3px; border-radius: 11px;
+  #bar .l, #bar .c, #bar .r, #bar .todo { pointer-events: auto; display: flex; align-items: center; gap: 2px; height: 22px; padding: 0 3px; border-radius: 11px;
     background: rgba(11,11,12,.72); backdrop-filter: var(--blur); box-shadow: var(--shadow-small), 0 0 0 1px var(--hairline); }
   .bar-item { padding: 1px 8px; border-radius: 8px; height: 18px; display: flex; align-items: center; cursor: default; white-space: nowrap; }
   .bar-item:hover, .bar-item.open { background: var(--raise); }
@@ -89,13 +90,13 @@
   #dock { pointer-events: auto; display: flex; align-items: flex-end; gap: 8px; padding: 8px 10px; border-radius: var(--radius-dock);
     background: rgba(17,17,19,.62); backdrop-filter: var(--blur); box-shadow: var(--shadow-small), 0 0 0 1px var(--hairline); }
   .app { position: relative; width: 52px; height: 52px; flex: none; display: flex; align-items: center; justify-content: center;
-    transform-origin: bottom center; transition: transform .06s linear; }
+    transform-origin: bottom center; transition: transform .12s var(--ease); }
   .app .tile { width: 100%; height: 100%; border-radius: var(--radius-tile); background: var(--raise);
     box-shadow: inset 0 0 0 1px var(--hairline); display: flex; align-items: center; justify-content: center; }
   .app .tile svg { width: 55%; height: 55%; stroke: var(--offwhite); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .app.run::after { content: ""; position: absolute; bottom: -6px; width: 4px; height: 4px; border-radius: 50%; background: var(--offwhite); }
   .app .tip { position: absolute; bottom: calc(100% + 12px); padding: 4px 10px; border-radius: 6px; white-space: nowrap; font-size: 12px;
-    background: rgba(25,25,27,.92); box-shadow: 0 0 0 1px var(--hairline); opacity: 0; transition: opacity .1s; pointer-events: none; }
+    background: rgba(25,25,27,.92); box-shadow: 0 0 0 1px var(--hairline); opacity: 0; transition: opacity var(--t-fast) var(--ease); pointer-events: none; }
   .app:hover .tip { opacity: 1; }
   .sep { width: 1px; align-self: stretch; margin: 6px 2px; background: var(--hairline); }
 
@@ -118,7 +119,7 @@
   .pop .ring.on { background: var(--accent); box-shadow: none; }
   .pop .ring svg { width: 14px; height: 14px; stroke: var(--offwhite); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .sw { width: 38px; height: 22px; border-radius: 11px; background: var(--raise); box-shadow: inset 0 0 0 1px var(--hairline-strong); position: relative; flex: none; cursor: default; }
-  .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--offwhite); transition: transform .15s; }
+  .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--offwhite); transition: transform var(--t-fast) var(--ease); }
   .sw.on { background: var(--accent); box-shadow: none; }
   .sw.on::after { transform: translateX(16px); }
   .bat { width: 28px; height: 12px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--hairline-strong); position: relative; }
@@ -130,9 +131,9 @@
   .cc-open { cursor: default; }
 
   /* control center pages: drill-down slides left, back slides right, height animates */
-  .viewport { overflow: hidden; border-radius: 12px; transition: height .32s cubic-bezier(.2,.8,.2,1); }
-  .track { display: flex; align-items: flex-start; transition: transform .32s cubic-bezier(.2,.8,.2,1); }
-  .page { flex: 0 0 100%; min-width: 0; visibility: hidden; transition: visibility 0s .32s; }
+  .viewport { overflow: hidden; border-radius: 12px; transition: height var(--t-base) var(--ease); }
+  .track { display: flex; align-items: flex-start; transition: transform var(--t-base) var(--ease); }
+  .page { flex: 0 0 100%; min-width: 0; visibility: hidden; transition: visibility 0s var(--t-base); }
   .page.active { visibility: visible; transition-delay: 0s; }
 
   /* control center */
@@ -181,7 +182,7 @@
   /* notification */
   #toast { position: fixed; top: 40px; right: 12px; width: 330px; padding: 12px 14px; border-radius: 14px; z-index: 55;
     background: rgba(17,17,19,.86); backdrop-filter: var(--blur); box-shadow: var(--shadow-small), 0 0 0 1px var(--hairline);
-    transform: translateX(380px); transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+    transform: translateX(380px); transition: transform var(--t-base) var(--ease); }
   #toast.show { transform: none; }
   #toast small { font: 500 10px var(--font-mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent-text); }
   #toast p { margin-top: 4px; font-weight: 600; } #toast em { font-style: normal; color: var(--mute); font-weight: 500; }
@@ -215,12 +216,13 @@
   .bar-item:hover .bat-ico, .bar-item.open .bat-ico { stroke: var(--hover-fg); }
   .bar-item:hover .bat-ico .lvl, .bar-item.open .bat-ico .lvl { fill: var(--hover-fg); }
   #bar .c { position: absolute; left: 50%; transform: translateX(-50%); }
+  #bar .todo { position: absolute; left: calc(100% + 6px); top: 0; }
 
   /* workspace dots: bigger hit area, same red hover as everything else */
-  .dots i { position: relative; cursor: default; transition: background .15s, opacity .15s, transform .15s; }
+  .dots i { position: relative; cursor: default; transition: background-color var(--t-fast) var(--ease), opacity var(--t-fast), transform var(--t-fast) var(--ease); }
   .dots i::after { content: ""; position: absolute; inset: -7px -4px; }
   .dots i:hover { background: var(--hover-bg); opacity: 1; transform: scale(1.25); }
-  .win { will-change: transform; }
+  .win { transition: transform var(--t-slow) var(--ease); } .win.instant { transition: none; }
   /* notification centre (opens from the centred clock) */
   #pNC { width: 360px; }
   .nc-sub { display: block; font: 500 10px var(--font-mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--mute); padding: 6px 10px 2px; }
@@ -262,8 +264,54 @@
   .nc-cal { padding-right: 8px; }
   .row.note .x { display: none; font-size: 16px; line-height: 1; padding: 0 4px; }
   .row.note:hover .meta { display: none; } .row.note:hover .x { display: block; }
-  .row.note { transition: transform .3s cubic-bezier(.4,0,.2,1), opacity .25s, height .3s .1s, padding .3s .1s, margin .3s .1s; overflow: hidden; }
-  .row.note.out { transform: translateX(110%); opacity: 0; height: 0 !important; padding-top: 0; padding-bottom: 0; margin: 0; }
+  .row.note, .row.td { transition: transform var(--t-base) var(--ease-io), opacity var(--t-fast), height var(--t-base) var(--ease-io) .1s, padding var(--t-base) var(--ease-io) .1s, margin var(--t-base) var(--ease-io) .1s, background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease); overflow: hidden; }
+  .row.note.out, .row.td.out { transform: translateX(110%); opacity: 0; height: 0 !important; padding-top: 0; padding-bottom: 0; margin: 0; }
+  /* to-do pill (next to the clock) and dropdown */
+  #todoBtn { gap: 7px; max-width: 280px; }
+  #todoBtn .ico { width: 14px; height: 14px; flex: none; }
+  #todoText { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cnt { font: 500 10px var(--font-mono); color: var(--mute); padding-left: 2px; }
+  #todoBtn:hover .cnt, #todoBtn.open .cnt { color: var(--hover-fg); }
+  #pTodo { width: 340px; }
+  .td-add { display: flex; align-items: center; gap: 8px; margin: 4px 6px 8px; padding: 0 12px; height: 34px; border-radius: 10px; background: var(--raise);
+    box-shadow: inset 0 0 0 1px var(--hairline); transition: box-shadow var(--t-fast) var(--ease); }
+  .td-add:focus-within { box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .td-add input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: var(--offwhite); font: 500 13px var(--font-ui); }
+  .td-add input::placeholder { color: var(--mute); }
+  #tdList { max-height: 300px; overflow: auto; }
+  .chk { width: 16px; height: 16px; border-radius: 5px; flex: none; position: relative; box-shadow: inset 0 0 0 1.5px var(--hairline-strong);
+    transition: background-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease); }
+  .td.done .chk { background: var(--accent); box-shadow: none; }
+  .td.done .chk::after { content: ""; position: absolute; left: 5px; top: 2px; width: 4px; height: 8px; border: solid var(--on-accent); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .pop .row.td:hover .chk { box-shadow: inset 0 0 0 1.5px var(--hover-fg); }
+  .pop .row.td.done:hover .chk { background: rgba(255,255,255,.3); box-shadow: none; }
+  .td .grow { transition: color var(--t-fast) var(--ease); }
+  .td.done .grow { color: var(--mute); text-decoration: line-through; }
+  .td.done:hover .grow { color: var(--hover-fg); opacity: .75; }
+  .td .x { display: none; font-size: 16px; line-height: 1; padding: 0 4px; } .td:hover .x { display: block; }
+  .td.in { animation: tdIn var(--t-base) var(--ease); }
+  @keyframes tdIn { from { opacity: 0; transform: translateY(-8px); } }
+
+  /* ---------- motion: menus, popovers and overlays fade and scale in, instead of snapping ---------- */
+  .menu, .pop { display: block; opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-8px) scale(.96);
+    transition: opacity var(--t-fast) var(--ease), transform var(--t-base) var(--ease), visibility 0s var(--t-base); }
+  .menu.show, .pop.show { opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition-delay: 0s; }
+  #logoMenu { transform-origin: 20px 0; }
+  .overlay { display: block; opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity var(--t-base) var(--ease), visibility 0s var(--t-base); }
+  .overlay.show { opacity: 1; visibility: visible; pointer-events: auto; transition-delay: 0s; }
+  #spotlight .box { transform: translateY(-10px) scale(.97); transition: transform var(--t-base) var(--ease); }
+  #spotlight.show .box { transform: none; }
+  #launchpad .lp { transform: scale(1.05); transition: transform var(--t-slow) var(--ease); }
+  #launchpad.show .lp { transform: none; }
+  #lock .clock { transform: translateY(18px); transition: transform var(--t-slow) var(--ease); }
+  #lock.show .clock { transform: none; }
+
+  /* hover colour changes fade instead of flashing */
+  .bar-item, .menu .it, .pw-btn, .pop .row:not(.note):not(.td), .side div, .file, #results div, .cal i, .nc-clear, .cal-h button,
+  .pop h5 .back, .lp .tile, .app .tile, .sw {
+    transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease); }
+  .bar-item .ico, .bat-ico, .bat-ico .lvl, .app .tile svg { transition: stroke var(--t-fast) var(--ease), fill var(--t-fast) var(--ease); }
 </style>
 </head>
 <body>
@@ -276,6 +324,7 @@
   </div>
   <div class="c">
     <div class="bar-item" id="clock" data-pop="pNC" data-align="center">Mon 27 Oct  02:58</div>
+    <div class="todo"><div class="bar-item" id="todoBtn" data-pop="pTodo" data-align="left"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg><span id="todoText"></span><span class="cnt" id="todoCnt"></span></div></div>
   </div>
   <div class="r">
     <div class="bar-item" id="dndIcon" style="display:none"><svg class="ico" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></div>
@@ -399,6 +448,13 @@
   </div>
 </div>
 
+<div class="pop" id="pTodo">
+  <div class="nc-head"><span class="nc-sub" style="padding:0">To-do</span><span class="nc-clear" id="tdClear">Clear done</span></div>
+  <div class="td-add"><input id="tdInput" placeholder="Add a task" maxlength="80" autocomplete="off" spellcheck="false"><span class="meta">Enter</span></div>
+  <div id="tdList"></div>
+  <div class="nc-empty" id="tdEmpty" style="display:none">Nothing to do</div>
+</div>
+
 <!-- windows -->
 <div class="win" data-ws="0" id="w1" style="left:60px;top:70px;width:560px;height:360px;z-index:10">
   <div class="title"><div class="lights"><i></i><i></i><i></i></div><b>Documents</b></div>
@@ -469,16 +525,21 @@ apps.forEach(a => {
   dock.appendChild(el);
 });
 
-/* hover zoom: scale each icon by its distance to the cursor (a gaussian bump) */
+/* hover zoom: scale each icon by its distance to the cursor (a gaussian bump).
+   Scaling doesn't move layout, so icon centres are read once when the pointer enters,
+   and the scales are written at most once per animation frame. */
 const items = [...dock.querySelectorAll('.app')];
+let centres = null, lastX = 0, raf = 0;
+const readCentres = () => { centres = items.map(el => { const r = el.getBoundingClientRect(); return r.left + r.width / 2; }); };
+dock.addEventListener('mouseenter', readCentres);
 dock.addEventListener('mousemove', e => {
-  items.forEach(el => {
-    const r = el.getBoundingClientRect();
-    const d = Math.abs(e.clientX - (r.left + r.width / 2));
-    el.style.transform = `scale(${1 + 0.75 * Math.exp(-(d * d) / (2 * 55 * 55))})`;
+  lastX = e.clientX; if (raf) return;
+  raf = requestAnimationFrame(() => {
+    raf = 0; if (!centres) readCentres();
+    items.forEach((el, i) => { const d = lastX - centres[i]; el.style.transform = `scale(${1 + 0.75 * Math.exp(-(d * d) / 6050)})`; });
   });
 });
-dock.addEventListener('mouseleave', () => items.forEach(el => el.style.transform = ''));
+dock.addEventListener('mouseleave', () => { centres = null; items.forEach(el => el.style.transform = ''); });
 
 /* launchpad */
 ['Files','Browser','Terminal','Code','Settings','Calendar','Calculator','Camera','Clock','Contacts','Maps','Music','Notes','Photos','Preview','Reminders','Store','Videos','Weather','Mail','Text Editor','Disks'].forEach(n =>
@@ -510,13 +571,13 @@ document.addEventListener('click', e => { if (!e.target.closest('#logoMenu')) { 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { overlays.forEach(o => $(o).classList.remove('show')); closePops(); return; }
   if (e.ctrlKey && e.code === 'Space') { e.preventDefault(); toggle('#spotlight'); return; }
-  if (document.activeElement === q) return;
+  if (/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
   if (e.key === 'l') toggle('#lock'); if (e.key === 'g') toggle('#launchpad');
 });
 
 
 /* popovers: one open at a time, right-aligned under the clicked bar item */
-const pops = ['pBat', 'pCC', 'pNC'];
+const pops = ['pBat', 'pCC', 'pNC', 'pTodo'];
 function closePops() { pops.forEach(id => $('#' + id).classList.remove('show')); document.querySelectorAll('[data-pop]').forEach(b => b.classList.remove('open')); resetCC(); }
 document.querySelectorAll('[data-pop]').forEach(btn => btn.addEventListener('click', e => {
   e.stopPropagation();
@@ -526,7 +587,10 @@ document.querySelectorAll('[data-pop]').forEach(btn => btn.addEventListener('cli
   const r = btn.getBoundingClientRect();
   pop.classList.add('show'); btn.classList.add('open');
   pop.style.left = (btn.dataset.align === 'center' ? Math.max(8, r.left + r.width / 2 - pop.offsetWidth / 2)
+    : btn.dataset.align === 'left' ? Math.max(8, r.left - 8)
     : Math.min(r.right - pop.offsetWidth + 8, innerWidth - pop.offsetWidth - 8)) + 'px';
+  pop.style.transformOrigin = (r.left + r.width / 2 - parseFloat(pop.style.left)) + 'px 0';
+  if (pop.id === 'pTodo') $('#tdInput').focus({ preventScroll: true });
 }));
 document.addEventListener('click', e => { if (!e.target.closest('.pop')) closePops(); });
 document.querySelectorAll('.sw').forEach(sw => sw.addEventListener('click', e => {
@@ -566,7 +630,7 @@ function setWs(n, animate = true) {
   ws = n;
   document.querySelectorAll('#dots i').forEach(d => d.classList.toggle('on', +d.dataset.ws === n));
   document.querySelectorAll('.win').forEach(w => {
-    w.style.transition = animate ? 'transform .45s cubic-bezier(.2,.8,.2,1)' : 'none';
+    w.classList.toggle('instant', !animate);
     w.style.transform = `translateX(${(+w.dataset.ws - n) * 110}vw)`;
   });
 }
@@ -618,12 +682,51 @@ document.querySelectorAll('.sl:not(.ro)').forEach(sl => {
 });
 
 /* notifications: click one to dismiss it (slides away, list closes the gap) */
-function dismissNote(row) {
+const ms = name => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) * 1000;
+function collapseOut(row, done) {          // slide away, then close the gap
   row.style.height = row.offsetHeight + 'px'; row.offsetHeight; row.classList.add('out');
-  setTimeout(() => { row.remove(); if (!$('#ncList').children.length) $('#ncEmpty').style.display = 'block'; }, 420);
+  setTimeout(done, ms('--t-base') + 120);
+}
+function dismissNote(row) {
+  collapseOut(row, () => { row.remove(); if (!$('#ncList').children.length) $('#ncEmpty').style.display = 'block'; });
 }
 $('#ncList').addEventListener('click', e => { e.stopPropagation(); const r = e.target.closest('.note'); if (r && !r.classList.contains('out')) dismissNote(r); });
 $('#toast').addEventListener('click', () => $('#toast').classList.remove('show'));
+
+/* to-do: saved in the browser, shown on the pill next to the clock */
+const TD_KEY = 'parallax.todos', uid = () => Math.random().toString(36).slice(2, 9);
+let todos = null;
+try { todos = JSON.parse(localStorage.getItem(TD_KEY)); } catch (e) {}
+if (!Array.isArray(todos)) todos = [{ id: uid(), t: 'Kvantum theme', d: false }, { id: uid(), t: 'Polish the dock', d: false }, { id: uid(), t: 'Test the lock screen', d: false }];
+const esc = x => x.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const saveTodos = () => { try { localStorage.setItem(TD_KEY, JSON.stringify(todos)); } catch (e) {} };
+function updateBar() {
+  const open = todos.filter(x => !x.d);
+  $('#todoText').textContent = open.length ? open[0].t : (todos.length ? 'All done' : 'Add a task');
+  $('#todoCnt').textContent = open.length || ''; $('#todoCnt').style.display = open.length ? '' : 'none';
+  $('#tdEmpty').style.display = todos.length ? 'none' : 'block';
+}
+function renderTodos(newId) {
+  $('#tdList').innerHTML = todos.map(x => `<div class="row td${x.d ? ' done' : ''}${x.id === newId ? ' in' : ''}" data-id="${x.id}"><div class="chk"></div><div class="grow">${esc(x.t)}</div><span class="x" data-del>×</span></div>`).join('');
+  updateBar();
+}
+function removeTodos(ids) {
+  ids.forEach(id => { const row = $(`#tdList [data-id="${id}"]`); if (row) collapseOut(row, () => row.remove()); });
+  setTimeout(() => { todos = todos.filter(x => !ids.includes(x.id)); saveTodos(); updateBar(); }, ms('--t-base') + 120);
+}
+$('#tdList').addEventListener('click', e => {
+  e.stopPropagation(); const row = e.target.closest('.td'); if (!row || row.classList.contains('out')) return;
+  const t = todos.find(x => x.id === row.dataset.id); if (!t) return;
+  if (e.target.closest('[data-del]')) return removeTodos([t.id]);
+  t.d = !t.d; row.classList.toggle('done', t.d); saveTodos(); updateBar();
+});
+$('#tdInput').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return; const v = e.target.value.trim(); if (!v) return;
+  const t = { id: uid(), t: v, d: false }; todos.push(t); e.target.value = ''; saveTodos(); renderTodos(t.id);
+  $('#tdList').scrollTop = $('#tdList').scrollHeight;
+});
+$('#tdClear').addEventListener('click', e => { e.stopPropagation(); removeTodos(todos.filter(x => x.d).map(x => x.id)); });
+renderTodos();
 
 /* draggable windows; clicking focuses */
 let z = 20;
@@ -647,7 +750,7 @@ function tick() {
   $('#clock').textContent = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + '  ' + p(d.getHours()) + ':' + p(d.getMinutes());
   $('#lockClock').textContent = p(d.getHours()) + ':' + p(d.getMinutes());
 }
-tick(); setInterval(tick, 10000);
+(function scheduleTick() { tick(); setTimeout(scheduleTick, 60000 - (Date.now() % 60000) + 50); })();
 const start = location.hash.slice(1); if (start) toggle('#' + start);
 setTimeout(() => { if (!dnd) $('#toast').classList.add('show'); }, 1200);
 setTimeout(() => $('#toast').classList.remove('show'), 6500);

@@ -2,9 +2,9 @@
    These mirror theme/colors/ParallaxDark.colors (the real Plasma colour scheme).
    Change a value in both places, or the preview will drift from the real desktop. */
 
-@font-face { font-family: "Geist"; src: url("../theme/fonts/Geist%5Bwght%5D.ttf"); font-weight: 100 900; }
-@font-face { font-family: "Geist Mono"; src: url("../theme/fonts/GeistMono%5Bwght%5D.ttf"); font-weight: 100 900; }
-@font-face { font-family: "Barlow Condensed"; src: url("../theme/fonts/BarlowCondensed-ExtraBold.ttf"); font-weight: 800; }
+@font-face { font-family: "Geist"; src: url("../theme/fonts/Geist%5Bwght%5D.ttf"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url("../theme/fonts/GeistMono%5Bwght%5D.ttf"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("../theme/fonts/BarlowCondensed-ExtraBold.ttf"); font-weight: 800; font-display: swap; }
 
 :root {
   /* Praxis palette */
@@ -38,8 +38,20 @@
   --shadow-window: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--hairline);
   --shadow-small: 0 8px 24px rgba(0, 0, 0, 0.45);
 
+  /* motion: every animation uses these, so speed is tuned in one place.
+     --ease decelerates (things settle into place); --ease-io is for things that leave. */
+  --ease: cubic-bezier(.22, .8, .2, 1);
+  --ease-io: cubic-bezier(.4, 0, .2, 1);
+  --t-fast: .2s;   /* hover, toggles, tooltips */
+  --t-base: .4s;   /* menus, panels, slides */
+  --t-slow: .6s;   /* full-screen moves: desktops, lock */
+
   /* type */
   --font-ui: "Geist", system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;
   --font-display: "Barlow Condensed", "Geist", sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-fast: .01s; --t-base: .01s; --t-slow: .01s; }
 }
