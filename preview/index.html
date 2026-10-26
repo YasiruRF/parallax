@@ -18,7 +18,7 @@
   /* two compact floating pills (logo left, status right) that hug their content */
   #bar { position: fixed; top: 6px; left: 8px; right: 8px; height: 22px; z-index: 50; display: flex; align-items: center;
     justify-content: space-between; pointer-events: none; }
-  #bar .l, #bar .c, #bar .r, #bar .todo { pointer-events: auto; display: flex; align-items: center; gap: 2px; height: 22px; padding: 0 3px; border-radius: 11px;
+  #bar .l, #bar .cpill, #bar .r, #bar .todo { pointer-events: auto; display: flex; align-items: center; gap: 2px; height: 22px; padding: 0 3px; border-radius: 11px;
     background: rgba(11,11,12,.72); backdrop-filter: var(--blur); box-shadow: var(--shadow-small), 0 0 0 1px var(--hairline); }
   .bar-item { padding: 1px 8px; border-radius: 8px; height: 18px; display: flex; align-items: center; cursor: default; white-space: nowrap; }
   .bar-item:hover, .bar-item.open { background: var(--raise); }
@@ -215,8 +215,8 @@
   .bat-ico .lvl { fill: var(--offwhite); stroke: none; }
   .bar-item:hover .bat-ico, .bar-item.open .bat-ico { stroke: var(--hover-fg); }
   .bar-item:hover .bat-ico .lvl, .bar-item.open .bat-ico .lvl { fill: var(--hover-fg); }
-  #bar .c { position: absolute; left: 50%; transform: translateX(-50%); }
-  #bar .todo { position: absolute; left: calc(100% + 6px); top: 0; }
+  /* clock + to-do are one group, centred on the screen; the to-do pill has a fixed width so the group never shifts */
+  #bar .c { position: absolute; left: 50%; top: 0; transform: translateX(-50%); display: flex; gap: 6px; pointer-events: none; }
 
   /* workspace dots: bigger hit area, same red hover as everything else */
   .dots i { position: relative; cursor: default; transition: background-color var(--t-fast) var(--ease), opacity var(--t-fast), transform var(--t-fast) var(--ease); }
@@ -267,9 +267,9 @@
   .row.note, .row.td { transition: transform var(--t-base) var(--ease-io), opacity var(--t-fast), height var(--t-base) var(--ease-io) .1s, padding var(--t-base) var(--ease-io) .1s, margin var(--t-base) var(--ease-io) .1s, background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease); overflow: hidden; }
   .row.note.out, .row.td.out { transform: translateX(110%); opacity: 0; height: 0 !important; padding-top: 0; padding-bottom: 0; margin: 0; }
   /* to-do pill (next to the clock) and dropdown */
-  #todoBtn { gap: 7px; max-width: 280px; }
+  #todoBtn { gap: 7px; width: 210px; }
   #todoBtn .ico { width: 14px; height: 14px; flex: none; }
-  #todoText { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #todoText { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cnt { font: 500 10px var(--font-mono); color: var(--mute); padding-left: 2px; }
   #todoBtn:hover .cnt, #todoBtn.open .cnt { color: var(--hover-fg); }
   #pTodo { width: 340px; }
@@ -323,7 +323,7 @@
     <div class="bar-item" id="logoBtn"><img id="logo" src="../assets/logo/mark-crop.png" alt="parallax"></div>
   </div>
   <div class="c">
-    <div class="bar-item" id="clock" data-pop="pNC" data-align="center">Mon 27 Oct  02:58</div>
+    <div class="cpill"><div class="bar-item" id="clock" data-pop="pNC" data-align="center">Mon 27 Oct  02:58</div></div>
     <div class="todo"><div class="bar-item" id="todoBtn" data-pop="pTodo" data-align="left"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg><span id="todoText"></span><span class="cnt" id="todoCnt"></span></div></div>
   </div>
   <div class="r">
