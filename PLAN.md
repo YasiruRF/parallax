@@ -81,6 +81,23 @@ All brand files live in `assets/`. SVGs are the source of truth; PNGs are genera
 
 Boot on the real system: Plymouth cannot render HTML, so the final boot screen is a Plymouth script theme built from the mark and wordmark with the same motion and progress line; the Plasma login splash (QML) follows the same design. The HTML splash drives the browser preview and stays the reference for timing.
 
+## Motion system (spatial continuity)
+Source: the user's motion guidelines (macOS-inspired). Implemented in `preview/motion.js` plus the window manager in `preview/index.html`. Principle: every object moves from where it was to where it is going; nothing appears or vanishes without a spatial reason.
+
+| Preset | Behaviour |
+|---|---|
+| Launch | Window grows from the live dock icon rectangle to its own rectangle (FLIP), icon bounces on a spring |
+| Minimise / restore | Genie: window is cloned into 40 trapezoid strips (perspective matrices) pulled into the icon, bottom first; restore reverses it. Fallback: scale to the icon. Switch in Control Center |
+| Dock | Gaussian falloff, each icon is a spring (stiffness 320, damping 26); tooltips keep constant size |
+| Mission Control | The same window elements move into a grid and back (no duplicates), desktops strip above. `M` or `Ctrl+Up` |
+| Desktops | Dots, `[` `]`, `Ctrl+Alt+Left/Right`, or a horizontal scroll that drags the desktops live and snaps on release (distance or flick) |
+| Popovers, banner | Spring on entry (about 3% overshoot), plain ease on exit, scale origin at the trigger |
+| Resize | Direct manipulation from all edges and corners, no easing while dragging |
+
+Rules: geometry is read live at transition time; only transform and opacity animate; every preset is interruptible; reduced motion collapses all durations; large windows never overshoot. Durations: fast .2s, base .4s, slow .6s, genie .72s.
+
+Real desktop mapping (Plasma 5.24): KWin ships these natively, so no daemons are needed. Magic Lamp is the built-in genie; Present Windows and Desktop Grid cover Mission Control; Slide handles desktop switching; the global animation speed scales all of it. The preview is the reference for timing and feel when tuning those effects and Latte's zoom.
+
 ## Performance rules (the niri rice failed on lag, so these are requirements)
 Budget: the desktop must idle with no runaway CPU, and every popover, dock zoom and desktop switch must hold 60fps on the Intel iGPU.
 

@@ -12,7 +12,7 @@ palette with a single red accent.
 | `theme/` | Colour scheme, Kvantum theme, Plasma look-and-feel, GTK theme, fonts |
 | `dock/` | Latte Dock layout |
 | `assets/` | Logo pack (SVG + PNG sizes), wallpapers, boot splash |
-| `preview/` | Browser mock of the desktop (palette, fonts, dock, Spotlight, lock) |
+| `preview/` | Browser mock of the desktop: palette, fonts, bar, dock, windows, Mission Control, genie, boot. `motion.js` is the motion system |
 | `docs/` | Design guide and notes |
 | `packaging/` | `.deb` build |
 | `install.sh` / `uninstall.sh` | Per-user setup and full removal |
