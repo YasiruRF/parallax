@@ -243,6 +243,27 @@
   .row.note .appico svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   #ncList.dnd { opacity: .4; }
   .nc-empty { padding: 20px; text-align: center; color: var(--mute); }
+  /* shared flat style: used by logo menu, notification panel, Control Center and battery */
+  .pop .row small { display: block; color: var(--mute); font: 500 11px var(--font-mono); margin-top: 2px; }
+  .np-art { width: 30px; height: 30px; border-radius: 9px; background: var(--ink) url("../assets/logo/mark-crop.png") center / 90% no-repeat; box-shadow: inset 0 0 0 1px var(--hairline); flex: none; }
+  .ctl { padding: 6px 10px 8px; }
+  .ctl-h { display: flex; justify-content: space-between; align-items: baseline; }
+  .ctl-h b { font: 500 11px var(--font-mono); }
+  .sl { position: relative; height: 20px; cursor: pointer; touch-action: none; }
+  .sl i { position: absolute; left: 0; right: 0; top: 8px; height: 4px; border-radius: 2px; background: var(--hairline-strong); }
+  .sl i::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--v); background: var(--accent); border-radius: 2px; }
+  .sl::after { content: ""; position: absolute; top: 50%; left: var(--v); width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--offwhite); box-shadow: 0 1px 4px rgba(0,0,0,.5); }
+  .sl.ro { pointer-events: none; height: 12px; } .sl.ro::after { display: none; } .sl.ro i { top: 4px; }
+  #pNC { width: min(740px, calc(100vw - 16px)); }
+  .nc-top { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+  .nc-dnd { width: 300px; flex: none; }
+  .nc-cols { display: grid; grid-template-columns: 310px 1fr; }
+  .nc-notes { border-left: 1px solid var(--hairline); padding-left: 8px; max-height: 330px; overflow: auto; }
+  .nc-cal { padding-right: 8px; }
+  .row.note .x { display: none; font-size: 16px; line-height: 1; padding: 0 4px; }
+  .row.note:hover .meta { display: none; } .row.note:hover .x { display: block; }
+  .row.note { transition: transform .3s cubic-bezier(.4,0,.2,1), opacity .25s, height .3s .1s, padding .3s .1s, margin .3s .1s; overflow: hidden; }
+  .row.note.out { transform: translateX(110%); opacity: 0; height: 0 !important; padding-top: 0; padding-bottom: 0; margin: 0; }
 </style>
 </head>
 <body>
@@ -296,28 +317,29 @@
 
 <!-- popovers -->
 <div class="pop" id="pBat">
-  <h5>Battery <span class="meta" style="font:500 11px var(--font-mono);color:var(--mute)">87%</span></h5>
-  <div class="row" style="gap:12px"><div class="bat"><i style="right:4px"></i></div><div class="grow">Power source: Battery<small style="display:block;color:var(--mute);font:500 11px var(--font-mono)">About 4 h 20 min remaining</small></div></div>
-  <hr>
-  <div class="row"><div class="grow">Low Power Mode</div><div class="sw" data-sw="lpm"></div></div>
+  <span class="nc-sub">Battery</span>
+  <div class="nc-date">87%</div>
+  <div class="ctl" style="padding-top:0"><div class="sl ro" style="--v:87%"><i></i></div></div>
+  <div class="row"><div class="grow">Power source</div><span class="meta">Battery</span></div>
+  <div class="row"><div class="grow">Time remaining</div><span class="meta">4 h 20 min</span></div>
+  <hr><div class="row"><div class="grow">Low Power Mode</div><div class="sw" data-sw="lpm"></div></div>
   <hr><div class="sub">Using significant energy</div>
   <div class="row"><div class="grow">Browser</div></div>
   <hr><div class="row">Battery Settings…</div>
 </div>
 <div class="pop" id="pCC"><div class="viewport" id="ccView"><div class="track" id="ccTrack">
-<div class="page active" id="pgMain"><div class="cc">
-    <div class="tile2">
-      <div class="row"><div class="ring on" id="ccWifi"><svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r=".6"/></svg></div><div class="grow cc-open" data-open="pWifi"><b>Wi-Fi &nbsp;›</b><small>Praxis-Lab</small></div></div>
-      <div class="row"><div class="ring on" id="ccBt"><svg viewBox="0 0 24 24"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg></div><div class="grow cc-open" data-open="pBt"><b>Bluetooth &nbsp;›</b><small>On</small></div></div>
-    </div>
-    <div class="tile2">
-      <div class="row"><div class="ring" id="ccFocus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></div><div class="grow"><b>Focus</b><small id="ccFocusTxt">Off</small></div></div>
-      <div class="row"><div class="ring"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg></div><div class="grow"><b>Mirror</b></div></div>
-    </div>
-    <div class="tile2 span"><span class="lbl">Display</span><div class="row" style="padding:0"><div class="slider"><i style="width:72%"></i></div></div></div>
-    <div class="tile2 span"><span class="lbl cc-open" data-open="pSound">Sound &nbsp;›</span><div class="row" style="padding:0"><div class="slider"><i style="width:60%"></i></div></div></div>
-    <div class="tile2 span"><div class="np"><div class="art"></div><div class="grow"><b>Not playing</b><small>Music</small></div></div></div>
-  </div></div>
+<div class="page active" id="pgMain">
+  <span class="nc-sub">Control Center</span>
+  <div class="row"><div class="ring on" id="ccWifi"><svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r=".6"/></svg></div><div class="grow cc-open" data-open="pWifi"><b>Wi-Fi &nbsp;›</b><small>Praxis-Lab</small></div></div>
+  <div class="row"><div class="ring on" id="ccBt"><svg viewBox="0 0 24 24"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg></div><div class="grow cc-open" data-open="pBt"><b>Bluetooth &nbsp;›</b><small>On</small></div></div>
+  <div class="row"><div class="ring" id="ccFocus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></div><div class="grow"><b>Focus</b><small id="ccFocusTxt">Off</small></div></div>
+  <div class="row"><div class="ring"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg></div><div class="grow"><b>Mirror</b><small>Not connected</small></div></div>
+  <hr>
+  <div class="ctl"><div class="ctl-h"><span class="nc-sub" style="padding:0">Display</span><b data-for="bright">72%</b></div><div class="sl" data-k="bright" style="--v:72%"><i></i></div></div>
+  <div class="ctl"><div class="ctl-h"><span class="nc-sub cc-open" data-open="pSound" style="padding:0">Sound &nbsp;›</span><b data-for="vol">60%</b></div><div class="sl" data-k="vol" style="--v:60%"><i></i></div></div>
+  <hr>
+  <div class="row"><div class="np-art"></div><div class="grow"><b>Not playing</b><small>Music</small></div></div>
+</div>
 <div class="page" id="pgWifi">
   <h5><span class="back" data-back>‹&nbsp; Wi-Fi</span> <div class="sw on" data-sw="wifi"></div></h5>
   <div id="wifiBody">
@@ -342,7 +364,7 @@
 </div>
 <div class="page" id="pgSound">
   <h5><span class="back" data-back>‹&nbsp; Sound</span></h5>
-  <div class="row" style="gap:12px"><div class="slider"><i style="width:60%"></i></div></div>
+  <div class="ctl"><div class="ctl-h"><span class="nc-sub" style="padding:0">Volume</span><b data-for="vol">60%</b></div><div class="sl" data-k="vol" style="--v:60%"><i></i></div></div>
   <hr><div class="sub">Output</div>
   <div class="row"><div class="grow">MacBook Speakers</div><span class="meta">selected</span></div>
   <div class="row"><div class="grow">Headphones</div></div>
@@ -354,21 +376,27 @@
 </div></div></div>
 
 <div class="pop" id="pNC">
-  <span class="nc-sub">Today</span>
-  <div class="nc-date" id="ncDate">Tuesday, 27 October</div>
-  <div class="row"><div class="ring" id="ncMoon"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></div><div class="grow">Do Not Disturb<small id="ncDndTxt">Off</small></div><div class="sw" data-sw="dnd"></div></div>
-  <hr>
-  <div class="cal-h"><button id="calPrev">‹</button><span id="calTitle"></span><button id="calNext">›</button></div>
-  <div class="cal" id="calGrid"></div>
-  <hr>
-  <div class="nc-head"><span class="nc-sub" style="padding:0">Notifications</span><span class="nc-clear" id="ncClear">Clear</span></div>
-  <div id="ncList">
-    <div class="row note"><div class="appico"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></div><div class="grow"><b>Install complete</b><small>7 files in ~/.local/share</small></div><span class="meta">now</span></div>
-    <div class="row note"><div class="appico"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></div><div class="grow"><b>Team sync</b><small>Starts in 15 minutes</small></div><span class="meta">3m</span></div>
-    <div class="row note"><div class="appico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 10l3 2-3 2M12 15h5"/></svg></div><div class="grow"><b>Build finished</b><small>parallax · exit code 0</small></div><span class="meta">12m</span></div>
-    <div class="row note"><div class="appico"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></div><div class="grow"><b>3 updates available</b><small>Software</small></div><span class="meta">1h</span></div>
+  <div class="nc-top">
+    <div><span class="nc-sub">Today</span><div class="nc-date" id="ncDate">Tuesday, 27 October</div></div>
+    <div class="row nc-dnd"><div class="ring" id="ncMoon"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></div><div class="grow">Do Not Disturb<small id="ncDndTxt">Off</small></div><div class="sw" data-sw="dnd"></div></div>
   </div>
-  <div class="nc-empty" id="ncEmpty" style="display:none">No new notifications</div>
+  <hr>
+  <div class="nc-cols">
+    <div class="nc-cal">
+      <div class="cal-h"><button id="calPrev">‹</button><span id="calTitle"></span><button id="calNext">›</button></div>
+      <div class="cal" id="calGrid"></div>
+    </div>
+    <div class="nc-notes">
+      <div class="nc-head"><span class="nc-sub" style="padding:0">Notifications</span><span class="nc-clear" id="ncClear">Clear</span></div>
+      <div id="ncList">
+    <div class="row note"><div class="appico"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></div><div class="grow"><b>Install complete</b><small>7 files in ~/.local/share</small></div><span class="meta">now</span><span class="x">×</span></div>
+    <div class="row note"><div class="appico"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></div><div class="grow"><b>Team sync</b><small>Starts in 15 minutes</small></div><span class="meta">3m</span><span class="x">×</span></div>
+    <div class="row note"><div class="appico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 10l3 2-3 2M12 15h5"/></svg></div><div class="grow"><b>Build finished</b><small>parallax · exit code 0</small></div><span class="meta">12m</span><span class="x">×</span></div>
+    <div class="row note"><div class="appico"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></div><div class="grow"><b>3 updates available</b><small>Software</small></div><span class="meta">1h</span><span class="x">×</span></div>
+      </div>
+      <div class="nc-empty" id="ncEmpty" style="display:none">No new notifications</div>
+    </div>
+  </div>
 </div>
 
 <!-- windows -->
@@ -575,6 +603,27 @@ function renderCal() {
 $('#calPrev').addEventListener('click', e => { e.stopPropagation(); calOff--; renderCal(); });
 $('#calNext').addEventListener('click', e => { e.stopPropagation(); calOff++; renderCal(); });
 renderCal();
+
+/* sliders (display, volume): drag anywhere on the line; same-key sliders stay in sync */
+document.querySelectorAll('.sl:not(.ro)').forEach(sl => {
+  const set = e => {
+    const r = sl.getBoundingClientRect(), v = Math.round(Math.min(100, Math.max(0, (e.clientX - r.left) / r.width * 100)));
+    document.querySelectorAll(`.sl[data-k=${sl.dataset.k}]`).forEach(o => o.style.setProperty('--v', v + '%'));
+    document.querySelectorAll(`[data-for=${sl.dataset.k}]`).forEach(o => o.textContent = v + '%');
+  };
+  sl.addEventListener('pointerdown', e => {
+    e.stopPropagation(); sl.setPointerCapture(e.pointerId); set(e);
+    sl.addEventListener('pointermove', set); sl.addEventListener('pointerup', () => sl.removeEventListener('pointermove', set), { once: true });
+  });
+});
+
+/* notifications: click one to dismiss it (slides away, list closes the gap) */
+function dismissNote(row) {
+  row.style.height = row.offsetHeight + 'px'; row.offsetHeight; row.classList.add('out');
+  setTimeout(() => { row.remove(); if (!$('#ncList').children.length) $('#ncEmpty').style.display = 'block'; }, 420);
+}
+$('#ncList').addEventListener('click', e => { e.stopPropagation(); const r = e.target.closest('.note'); if (r && !r.classList.contains('out')) dismissNote(r); });
+$('#toast').addEventListener('click', () => $('#toast').classList.remove('show'));
 
 /* draggable windows; clicking focuses */
 let z = 20;
