@@ -64,6 +64,17 @@ w kwinrc Compositing LatencyPolicy Medium
 w kdeglobals KDE AnimationDurationFactor 1
 w kwinrc Windows FocusPolicy ClickToFocus
 
+# GTK apps: the generated theme, traffic lights on the left, dark. (GNOME sessions use gsettings first, so this does not change GNOME.)
+if find_share themes/Parallax >/dev/null; then
+  for v in 3 4; do
+    mkdir -p "$CONF/gtk-$v.0"
+    kwriteconfig5 --file "$CONF/gtk-$v.0/settings.ini" --group Settings --key gtk-theme-name Parallax
+    kwriteconfig5 --file "$CONF/gtk-$v.0/settings.ini" --group Settings --key gtk-application-prefer-dark-theme 1
+    kwriteconfig5 --file "$CONF/gtk-$v.0/settings.ini" --group Settings --key gtk-font-name "Geist 10"
+    kwriteconfig5 --file "$CONF/gtk-$v.0/settings.ini" --group Settings --key gtk-decoration-layout "close,minimize,maximize:"
+  done
+fi
+
 # lock screen and boot splash (the greeter reads its own wallpaper setting)
 w kscreenlockerrc Greeter Theme org.parallax.desktop
 [ -n "$WALLPAPER" ] && kwriteconfig5 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "file://$WALLPAPER"

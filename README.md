@@ -1,36 +1,35 @@
 # parallax
 
-A macOS-style desktop for Ubuntu 22.04, built on KDE Plasma 5.24 and Latte Dock, painted in a flat dark
-palette with a single red accent.
+A dark, macOS-style desktop for Ubuntu 22.04 on KDE Plasma 5.24, in a flat palette with one red accent.
+This repository holds the **theme** (colour scheme, Plasma theme, Qt and GTK styles, window decoration with traffic lights,
+lock screen, boot splash, dock layout), a **browser preview** of the whole design, and the tools used to build and test them.
 
-> Work in progress. See [PLAN.md](PLAN.md) for the design decisions, palette and build phases.
+> Status: working in a sandboxed Plasma session; not yet run on a real login. Read [docs/OVERNIGHT-REPORT.md](docs/OVERNIGHT-REPORT.md) first.
+
+## Try it
+
+```bash
+./preview/serve.sh                      # the browser preview: http://127.0.0.1:8000/preview/
+packaging/build-deb.sh                  # builds dist/parallax-desktop_0.1.0_all.deb (no root needed)
+sudo ./scripts/morning.sh               # installs it and cleans up the old niri package's leftovers
+parallax-apply                          # as your own user: switch your Plasma profile (backs up what it changes)
+parallax-restore                        # undo; or just choose the Ubuntu session at login, GNOME is never touched
+```
 
 ## Layout
 
 | Path | Contents |
 |---|---|
-| `theme/` | Colour scheme, Kvantum theme, Plasma look-and-feel, GTK theme, fonts |
-| `dock/` | Latte Dock layout |
-| `assets/` | Logo pack (SVG + PNG sizes), wallpapers, boot splash |
-| `preview/` | Browser mock of the desktop: palette, fonts, bar, dock, windows, Mission Control, genie, boot. `motion.js` is the motion system |
-| `docs/` | Design guide and notes |
-| `packaging/` | `.deb` build |
-| `install.sh` / `uninstall.sh` | Per-user setup and full removal |
+| `theme/` | generators and sources: `plasma/`, `kvantum/`, `aurorae/`, `gtk/`, `look-and-feel/`, `latte/`, `layout/`, `plymouth/`, `colors/`, `fonts/` |
+| `preview/` | browser mock of the desktop: bar, dock, windows, Mission Control, genie, boot, shake-to-find pointer. `motion.js` is its motion system |
+| `assets/` | logo pack (SVG + PNG sizes), wallpapers, boot splash page |
+| `packaging/`, `scripts/` | `.deb` builder; the root-only morning script |
+| `tools/` | `perf.py` benchmark, `nested-plasma.sh` sandbox session, `xinput.py`, `roundtrip-test.sh`, `log.sh` |
+| `docs/` | report, plan, performance results, log, screenshots |
+| `install.sh`, `uninstall.sh` | per-user install with a manifest; uninstall restores every config it changed |
 
-## Preview in the browser
+## Safety
 
-```bash
-./preview/serve.sh
-# open http://127.0.0.1:8000/preview/
-```
-
-It is a mock built from the same palette and fonts, not the real Plasma session.
-
-## Status
-
-Planning. Nothing is installable yet.
-
-## Previous approach
-
-An earlier niri-based version (a fork of cosmoduck-niri) was dropped for lag and reliability problems.
-It is preserved at the git tag `niri-rice-final`.
+- The package changes nothing for any user until they run `parallax-apply`, and `parallax-restore` puts it back.
+- `tools/roundtrip-test.sh` proves install plus uninstall leaves a home folder byte-for-byte unchanged.
+- A previous niri-based version of this repo is preserved at the git tag `niri-rice-final`.

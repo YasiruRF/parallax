@@ -51,6 +51,12 @@ install_file "$ROOT/assets/logo/mark.svg" "$DATA/icons/hicolor/scalable/apps/par
 install_file "$ROOT/theme/latte/Parallax.layout.latte" "$DATA/parallax-desktop/latte/Parallax.layout.latte"
 install_file "$ROOT/theme/wallpaper-metadata.desktop" "$DATA/wallpapers/parallax/metadata.desktop"
 
+# GTK theme: generated from MacTahoe (needs sassc and a MacTahoe checkout); skipped quietly when unavailable
+if command -v python3 >/dev/null 2>&1 && command -v sassc >/dev/null 2>&1; then
+  python3 "$ROOT/theme/gtk/build.py" >/dev/null 2>&1 || echo "parallax: GTK theme not generated (MacTahoe source or sassc missing)"
+fi
+[ -d "$ROOT/theme/gtk/out/Parallax" ] && install_tree "$ROOT/theme/gtk/out/Parallax" "$DATA/themes/Parallax"
+
 # optional pieces, installed when they exist in this checkout
 [ -d "$ROOT/theme/aurorae/parallax" ]          && install_tree "$ROOT/theme/aurorae/parallax" "$DATA/aurorae/themes/parallax"
 [ -d "$ROOT/theme/look-and-feel/org.parallax.desktop" ] && install_tree "$ROOT/theme/look-and-feel/org.parallax.desktop" "$DATA/plasma/look-and-feel/org.parallax.desktop"

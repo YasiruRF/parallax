@@ -31,5 +31,6 @@ else
   echo "parallax: nothing was installed"
 fi
 rmdir "$STATE" 2>/dev/null || true
-fc-cache -f >/dev/null 2>&1 || true
+# fontconfig leaves a .uuid in the parent fonts folder when it scans ours; remove it (and the folder) only if that is all that is left
+if [ -d "$DATA/fonts" ] && [ -z "$(find "$DATA/fonts" -mindepth 1 ! -name .uuid -print -quit)" ]; then rm -f "$DATA/fonts/.uuid"; rmdir "$DATA/fonts" 2>/dev/null || true; fi
 echo "parallax: uninstalled"

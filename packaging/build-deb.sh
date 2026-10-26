@@ -20,6 +20,12 @@ for g in plasma kvantum aurorae look-and-feel latte; do python3 "$ROOT/theme/$g/
 put() { mkdir -p "$STAGE/$2"; cp -a "$1" "$STAGE/$2/"; }          # put <src> <dest dir under the package root>
 putdir() { mkdir -p "$STAGE/$2"; cp -a "$1/." "$STAGE/$2/"; }
 
+# GTK theme (generated from MacTahoe); the package is still valid without it
+if command -v sassc >/dev/null 2>&1 && python3 "$ROOT/theme/gtk/build.py" >/dev/null 2>&1; then
+  putdir "$ROOT/theme/gtk/out/Parallax" usr/share/themes/Parallax
+else
+  echo "note: GTK theme not included (sassc or the MacTahoe source is missing)"
+fi
 put "$ROOT/theme/colors/ParallaxDark.colors" usr/share/color-schemes
 putdir "$ROOT/theme/plasma/parallax" usr/share/plasma/desktoptheme/parallax
 putdir "$ROOT/theme/look-and-feel/org.parallax.desktop" usr/share/plasma/look-and-feel/org.parallax.desktop
