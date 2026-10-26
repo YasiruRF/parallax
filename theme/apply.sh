@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Make the current Plasma profile use parallax. Called by ./install.sh --apply.
+# Every config file it touches is backed up once to $STATE/backup (or marked absent) so ./uninstall.sh restores it.
+set -euo pipefail
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}"
+STATE="$DATA/parallax"; BK="$STATE/backup"
+mkdir -p "$BK"
+
+# files this script edits (relative to $CONF)
+TOUCHED="kdeglobals plasmarc kwinrc kscreenlockerrc ksplashrc kcminputrc Kvantum/kvantum.kvconfig gtk-3.0/settings.ini gtk-4.0/settings.ini"
+for f in $TOUCHED; do
+  mkdir -p "$(dirname "$BK/$f")"
+  if [ -e "$CONF/$f" ]; then [ -e "$BK/$f" ] || cp "$CONF/$f" "$BK/$f"; else : > "$BK/$f.absent"; fi
+done
+
+w()  { kwriteconfig5 --file "$1" --group "$2" --key "$3" "$4"; }
+
+# look: palette. KDE apps read the colour VALUES from kdeglobals (not the scheme name), so merge every
+# group/key of the scheme file into it, exactly as plasma-apply-colorscheme does.
+python3 - "$DATA/color-schemes/ParallaxDark.colors" <<'PY'
+import configparser, subprocess, sys
+c = configparser.RawConfigParser(); c.optionxform = str; c.read(sys.argv[1])
+for section in c.sections():
+    groups = [g for g in section.replace('][', '\x00').strip('[]').split('\x00')]   # [Colors:Header][Inactive] -> two nested groups
+    for key, val in c.items(section):
+        cmd = ['kwriteconfig5', '--file', 'kdeglobals']
+        for g in groups: cmd += ['--group', g]
+        subprocess.run(cmd + ['--key', key, val], check=True)
+PY
+w kdeglobals General ColorScheme ParallaxDark
+w kdeglobals KDE widgetStyle kvantum
+w kdeglobals General font "Geist,10,-1,5,50,0,0,0,0,0"
+w kdeglobals General menuFont "Geist,10,-1,5,50,0,0,0,0,0"
+w kdeglobals General toolBarFont "Geist,10,-1,5,50,0,0,0,0,0"
+w kdeglobals General smallestReadableFont "Geist,8,-1,5,50,0,0,0,0,0"
+w kdeglobals General fixed "Geist Mono,10,-1,5,50,0,0,0,0,0"
+w kdeglobals WM activeFont "Geist,10,-1,5,63,0,0,0,0,0"
+mkdir -p "$CONF/Kvantum"; w Kvantum/kvantum.kvconfig General theme Parallax
+w plasmarc Theme name parallax
+[ -f "$DATA/wallpapers/parallax/contents/images/2560x1440.png" ] && w kdeglobals General parallaxWallpaper "$DATA/wallpapers/parallax"
+
+# window decoration (installed only when the Aurorae theme exists)
+if [ -d "$DATA/aurorae/themes/parallax" ]; then
+  w kwinrc org.kde.kdecoration2 library org.kde.kwin.aurorae
+  w kwinrc org.kde.kdecoration2 theme __aurorae__svg__parallax
+  w kwinrc org.kde.kdecoration2 ButtonsOnLeft XIA
+  w kwinrc org.kde.kdecoration2 ButtonsOnRight ""
+fi
+
+# KWin: native effects instead of daemons (Magic Lamp = genie, Present Windows / Desktop Grid = Mission Control, Slide = desktops)
+w kwinrc Plugins magiclampEnabled true
+w kwinrc Plugins squashEnabled false
+w kwinrc Plugins presentwindowsEnabled true
+w kwinrc Plugins desktopgridEnabled true
+w kwinrc Plugins slideEnabled true
+w kwinrc Plugins blurEnabled true
+w kwinrc Plugins wobblywindowsEnabled false
+w kwinrc Plugins kwin4_effect_fadeEnabled true
+w kwinrc Compositing LatencyPolicy Medium
+w kdeglobals KDE AnimationDurationFactor 1
+w kwinrc Windows FocusPolicy ClickToFocus
+
+# tell running apps the config changed (harmless when nothing is running)
+qdbus org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+qdbus org.kde.KGlobalSettings /KGlobalSettings org.kde.KGlobalSettings.notifyChange 0 0 >/dev/null 2>&1 || true
+echo "parallax: applied (backups in $BK)"
