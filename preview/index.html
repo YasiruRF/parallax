@@ -22,7 +22,7 @@
     font: 500 13px/1.3 var(--font-ui); -webkit-font-smoothing: antialiased; user-select: none; }
 
   /* wallpaper: the logo frame stands in until we have real wallpapers */
-  #desktop { position: fixed; inset: 0; background: var(--ink) url("wallpaper.webp") center / cover no-repeat; }
+  #desktop { position: fixed; inset: 0; background: var(--ink) url("../assets/wallpapers/parallax-ink.webp") center / cover no-repeat; }
 
   /* ---------- top bar ---------- */
   /* two compact floating pills (logo left, status right) that hug their content */
@@ -408,7 +408,7 @@
     transition: transform var(--t-slow) var(--ease), opacity var(--t-base) var(--ease); }
   html.mc .mc-strip { opacity: 1; transform: none; }
   .mc-space { position: relative; width: 156px; height: 92px; border-radius: 12px; overflow: hidden; cursor: default;
-    background: var(--ink) url("wallpaper.webp") center / cover; box-shadow: inset 0 0 0 1px var(--hairline); transition: box-shadow var(--t-fast) var(--ease); }
+    background: var(--ink) url("../assets/wallpapers/parallax-ink.webp") center / cover; box-shadow: inset 0 0 0 1px var(--hairline); transition: box-shadow var(--t-fast) var(--ease); }
   .mc-space:hover { box-shadow: inset 0 0 0 2px var(--hover-bg); } .mc-space.on { box-shadow: inset 0 0 0 2px var(--accent); }
   .mc-space i { position: absolute; border-radius: 2px; background: rgba(236,236,233,.28); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.35); }
   .mc-space b { position: absolute; left: 0; right: 0; bottom: 5px; text-align: center; font: 500 9px var(--font-mono); letter-spacing: 1.2px; text-transform: uppercase; text-shadow: 0 1px 4px rgba(0,0,0,.9); }
@@ -417,6 +417,12 @@
   .win.mc-anim { transition: translate var(--t-slow) var(--ease), scale var(--t-slow) var(--ease), transform var(--t-slow) var(--ease), opacity var(--t-base) var(--ease), box-shadow var(--t-base) var(--ease), visibility 0s; }
   .mc-label { position: fixed; z-index: 6; transform: translateX(-50%); font: 600 12px var(--font-ui); text-shadow: 0 1px 6px rgba(0,0,0,.8); pointer-events: none; opacity: 0; transition: opacity var(--t-base) var(--ease); }
   html.mc .mc-label { opacity: 1; }
+  /* logo menu footer: "MADE BY" + the Praxis logo and wordmark */
+  .menu a.it { color: inherit; text-decoration: none; }
+  .menu .lm-foot { justify-content: center; align-items: center; gap: 10px; padding: 7px 10px; }
+  .lm-foot span { font: 500 10px var(--font-mono); letter-spacing: 1.5px; text-transform: uppercase; }
+  .lm-foot img { height: 16px; width: auto; display: block; opacity: .85; transition: opacity var(--t-fast) var(--ease); }
+  .lm-foot:hover img { opacity: 1; }
 </style>
 </head>
 <body>
@@ -463,6 +469,8 @@
   </div>
   <hr>
   <div class="it">Log Out Yasiru… <span>Super+Shift+Q</span></div>
+  <hr>
+  <a class="it lm-foot" href="https://praxiscompetitive.site" target="_blank" rel="noopener" title="praxiscompetitive.site"><span>Made by</span><img src="../assets/logo/praxis-white.png" alt="Praxis" width="56" height="16" decoding="async"></a>
 </div>
 </div>
 
