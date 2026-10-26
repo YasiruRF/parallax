@@ -85,6 +85,44 @@
   .app:hover .tip { opacity: 1; }
   .sep { width: 1px; align-self: stretch; margin: 6px 2px; background: var(--hairline); }
 
+
+  /* ---------- popovers (status menus + control center) ---------- */
+  .pop { position: fixed; top: 36px; z-index: 65; display: none; padding: 8px; border-radius: 16px; width: 300px;
+    background: rgba(17,17,19,.82); backdrop-filter: var(--blur); box-shadow: var(--shadow-window); }
+  .pop.show { display: block; }
+  .pop h5 { font: 600 13px var(--font-ui); padding: 6px 8px; display: flex; justify-content: space-between; align-items: center; }
+  .pop .sub { font: 500 10px var(--font-mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--mute); padding: 8px 8px 4px; }
+  .pop .row { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 8px; }
+  .pop .row:hover { background: var(--accent); color: var(--on-accent); }
+  .pop .row .grow { flex: 1; }
+  .pop .row .meta { font: 500 11px var(--font-mono); color: var(--mute); }
+  .pop .row:hover .meta { color: var(--on-accent); }
+  .pop hr { border: 0; border-top: 1px solid var(--hairline); margin: 6px 4px; }
+  .pop .off { opacity: .35; pointer-events: none; }
+  .pop .ring { width: 26px; height: 26px; border-radius: 50%; background: var(--raise); box-shadow: inset 0 0 0 1px var(--hairline);
+    display: flex; align-items: center; justify-content: center; flex: none; }
+  .pop .ring.on { background: var(--accent); box-shadow: none; }
+  .pop .ring svg { width: 14px; height: 14px; stroke: var(--offwhite); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .sw { width: 38px; height: 22px; border-radius: 11px; background: var(--raise); box-shadow: inset 0 0 0 1px var(--hairline-strong); position: relative; flex: none; cursor: default; }
+  .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--offwhite); transition: transform .15s; }
+  .sw.on { background: var(--accent); box-shadow: none; }
+  .sw.on::after { transform: translateX(16px); }
+  .bat { width: 28px; height: 12px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--hairline-strong); position: relative; }
+  .bat i { position: absolute; inset: 2px; border-radius: 2px; background: var(--offwhite); }
+  .slider { position: relative; height: 22px; border-radius: 11px; background: var(--raise); box-shadow: inset 0 0 0 1px var(--hairline); overflow: hidden; flex: 1; }
+  .slider i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--offwhite); border-radius: 11px; }
+
+  /* control center */
+  #pCC { width: 340px; }
+  .cc { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tile2 { border-radius: 14px; background: var(--raise); box-shadow: inset 0 0 0 1px var(--hairline); padding: 10px; }
+  .tile2.span { grid-column: 1 / -1; }
+  .tile2 .row { padding: 4px 0; } .tile2 .row:hover { background: none; color: inherit; }
+  .tile2 small { display: block; color: var(--mute); font: 500 11px var(--font-mono); }
+  .tile2 .lbl { font-weight: 600; margin-bottom: 8px; display: block; }
+  .np { display: flex; gap: 10px; align-items: center; }
+  .np .art { width: 44px; height: 44px; border-radius: 8px; background: var(--ink) url("../assets/logo/mark-crop.png") center / 90% no-repeat; background-blend-mode: lighten; box-shadow: inset 0 0 0 1px var(--hairline); }
+
   /* ---------- overlays ---------- */
   .overlay { position: fixed; inset: 0; z-index: 70; display: none; background: rgba(11,11,12,.55); backdrop-filter: blur(30px); }
   .overlay.show { display: block; }
@@ -142,8 +180,11 @@
   <div class="r">
     <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
     <div class="bar-item" id="spotBtn"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></div>
-    <div class="bar-item"><svg class="ico" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r=".6"/></svg></div>
-    <div class="bar-item"><svg class="ico" viewBox="0 0 24 24"><rect x="2.5" y="7" width="16" height="10" rx="2"/><path d="M21 10v4"/><rect x="4.5" y="9" width="9" height="6" rx="1" fill="#ecece9" stroke="none"/></svg></div>
+    <div class="bar-item" data-pop="pBt"><svg class="ico" id="icoBt" viewBox="0 0 24 24"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg></div>
+    <div class="bar-item" data-pop="pWifi"><svg class="ico" id="icoWifi" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r=".6"/></svg></div>
+    <div class="bar-item" data-pop="pSound"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></div>
+    <div class="bar-item" data-pop="pBat"><span id="batPct">87%</span><svg class="ico" viewBox="0 0 24 24" style="margin-left:5px;width:20px"><rect x="2.5" y="7" width="16" height="10" rx="2.5"/><path d="M21 10v4"/><rect x="4.5" y="9" width="11" height="6" rx="1" fill="#ecece9" stroke="none"/></svg></div>
+    <div class="bar-item" data-pop="pCC"><svg class="ico" viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></div>
     <div class="bar-item" id="clock">Mon 27 Oct  02:58</div>
   </div>
 </div>
@@ -155,6 +196,63 @@
   <div>Sleep</div><div>Restart…</div><div>Shut Down…</div><hr>
   <div id="lockItem">Lock Screen <span>Super+L</span></div>
   <div>Log Out…</div>
+</div>
+
+
+<!-- popovers -->
+<div class="pop" id="pWifi">
+  <h5>Wi-Fi <div class="sw on" data-sw="wifi"></div></h5>
+  <div id="wifiBody">
+    <div class="sub">Known network</div>
+    <div class="row"><div class="grow">Praxis-Lab</div><span class="meta">connected</span><svg width=16 height=16 class="ico" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r=".6"/></svg></div>
+    <hr><div class="sub">Other networks</div>
+    <div class="row"><div class="grow">Dialog 4G</div><svg width=16 height=16 class="ico" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r=".6"/></svg></div>
+    <div class="row"><div class="grow">SLT-Fiber-2G</div><svg width=16 height=16 class="ico" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r=".6"/></svg></div>
+    <div class="row"><div class="grow">Guest</div><svg width=16 height=16 class="ico" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r=".6"/></svg></div>
+    <hr><div class="row">Network Settings…</div>
+  </div>
+</div>
+<div class="pop" id="pBt">
+  <h5>Bluetooth <div class="sw on" data-sw="bt"></div></h5>
+  <div id="btBody">
+    <div class="sub">My devices</div>
+    <div class="row"><div class="grow">Headphones</div><span class="meta">82%</span></div>
+    <div class="row"><div class="grow">Mouse</div><span class="meta">64%</span></div>
+    <div class="row"><div class="grow">Keyboard</div><span class="meta">not connected</span></div>
+    <hr><div class="row">Bluetooth Settings…</div>
+  </div>
+</div>
+<div class="pop" id="pSound">
+  <h5>Sound</h5>
+  <div class="row" style="gap:12px"><div class="slider"><i style="width:60%"></i></div></div>
+  <hr><div class="sub">Output</div>
+  <div class="row"><div class="grow">MacBook Speakers</div><span class="meta">selected</span></div>
+  <div class="row"><div class="grow">Headphones</div></div>
+  <hr><div class="row">Sound Settings…</div>
+</div>
+<div class="pop" id="pBat">
+  <h5>Battery <span class="meta" style="font:500 11px var(--font-mono);color:var(--mute)">87%</span></h5>
+  <div class="row" style="gap:12px"><div class="bat"><i style="right:4px"></i></div><div class="grow">Power source: Battery<small style="display:block;color:var(--mute);font:500 11px var(--font-mono)">About 4 h 20 min remaining</small></div></div>
+  <hr>
+  <div class="row"><div class="grow">Low Power Mode</div><div class="sw" data-sw="lpm"></div></div>
+  <hr><div class="sub">Using significant energy</div>
+  <div class="row"><div class="grow">Browser</div></div>
+  <hr><div class="row">Battery Settings…</div>
+</div>
+<div class="pop" id="pCC">
+  <div class="cc">
+    <div class="tile2">
+      <div class="row"><div class="ring on" id="ccWifi"><svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r=".6"/></svg></div><div class="grow"><b>Wi-Fi</b><small>Praxis-Lab</small></div></div>
+      <div class="row"><div class="ring on" id="ccBt"><svg viewBox="0 0 24 24"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg></div><div class="grow"><b>Bluetooth</b><small>On</small></div></div>
+    </div>
+    <div class="tile2">
+      <div class="row"><div class="ring"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></div><div class="grow"><b>Focus</b><small>Off</small></div></div>
+      <div class="row"><div class="ring"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg></div><div class="grow"><b>Mirror</b></div></div>
+    </div>
+    <div class="tile2 span"><span class="lbl">Display</span><div class="row" style="padding:0"><div class="slider"><i style="width:72%"></i></div></div></div>
+    <div class="tile2 span"><span class="lbl">Sound</span><div class="row" style="padding:0"><div class="slider"><i style="width:60%"></i></div></div></div>
+    <div class="tile2 span"><div class="np"><div class="art"></div><div class="grow"><b>Not playing</b><small>Music</small></div></div></div>
+  </div>
 </div>
 
 <!-- windows -->
@@ -246,6 +344,7 @@ q.addEventListener('input', render);
 /* overlays + menus */
 const overlays = ['#launchpad', '#spotlight', '#lock'];
 function toggle(sel) {
+  if (typeof closePops === 'function') closePops();
   const was = $(sel).classList.contains('show');
   overlays.forEach(o => $(o).classList.remove('show'));
   $('#logoMenu').classList.remove('show'); $('#logoBtn').classList.remove('open');
@@ -256,11 +355,32 @@ $('#lockItem').onclick = () => toggle('#lock');
 $('#spotBtn').onclick = () => toggle('#spotlight');
 document.addEventListener('click', e => { if (!e.target.closest('#logoMenu')) { $('#logoMenu').classList.remove('show'); $('#logoBtn').classList.remove('open'); } });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { overlays.forEach(o => $(o).classList.remove('show')); return; }
+  if (e.key === 'Escape') { overlays.forEach(o => $(o).classList.remove('show')); closePops(); return; }
   if (e.ctrlKey && e.code === 'Space') { e.preventDefault(); toggle('#spotlight'); return; }
   if (document.activeElement === q) return;
   if (e.key === 'l') toggle('#lock'); if (e.key === 'g') toggle('#launchpad');
 });
+
+
+/* popovers: one open at a time, right-aligned under the clicked bar item */
+const pops = ['pWifi', 'pBt', 'pSound', 'pBat', 'pCC'];
+function closePops() { pops.forEach(id => $('#' + id).classList.remove('show')); document.querySelectorAll('[data-pop]').forEach(b => b.classList.remove('open')); }
+document.querySelectorAll('[data-pop]').forEach(btn => btn.addEventListener('click', e => {
+  e.stopPropagation();
+  const pop = $('#' + btn.dataset.pop), was = pop.classList.contains('show');
+  closePops(); $('#logoMenu').classList.remove('show'); $('#logoBtn').classList.remove('open');
+  if (was) return;
+  const r = btn.getBoundingClientRect();
+  pop.classList.add('show'); btn.classList.add('open');
+  pop.style.left = Math.min(r.right - pop.offsetWidth + 8, innerWidth - pop.offsetWidth - 8) + 'px';
+}));
+document.addEventListener('click', e => { if (!e.target.closest('.pop')) closePops(); });
+document.querySelectorAll('.sw').forEach(sw => sw.addEventListener('click', e => {
+  e.stopPropagation(); sw.classList.toggle('on');
+  const on = sw.classList.contains('on'), k = sw.dataset.sw;
+  if (k === 'wifi') { $('#wifiBody').classList.toggle('off', !on); $('#icoWifi').style.opacity = on ? 1 : .35; $('#ccWifi').classList.toggle('on', on); }
+  if (k === 'bt') { $('#btBody').classList.toggle('off', !on); $('#icoBt').style.opacity = on ? 1 : .35; $('#ccBt').classList.toggle('on', on); }
+}));
 
 /* draggable windows; clicking focuses */
 let z = 20;
