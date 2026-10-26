@@ -327,7 +327,7 @@
   .win.closed, .win.mini { visibility: hidden; pointer-events: none; opacity: 0;
     transition: transform var(--t-slow) var(--ease), scale var(--t-base) var(--ease), translate var(--t-base) var(--ease-io),
       opacity var(--t-base) var(--ease), box-shadow var(--t-base) var(--ease), visibility 0s var(--t-base); }
-  .win.closed { scale: .94; } .win.mini { scale: .15; }
+  .win.closed { scale: .94; }
   .win.instant { transition: none; }
   .win.resizing { transition: transform var(--t-slow) var(--ease), scale var(--t-base) var(--ease), opacity var(--t-base) var(--ease),
       box-shadow var(--t-base) var(--ease), left var(--t-base) var(--ease), top var(--t-base) var(--ease),
@@ -367,8 +367,6 @@
   .app .tip { padding: 5px 11px; border-radius: 10px; background: rgba(17,17,19,.86); backdrop-filter: var(--blur); box-shadow: var(--shadow-small), 0 0 0 1px var(--hairline);
     transform: translateY(6px); transition: opacity var(--t-fast) var(--ease), transform var(--t-fast) var(--ease); }
   .app:hover .tip { transform: none; }
-  .app.bounce .tile { animation: bounce var(--t-slow) var(--ease-io); }
-  @keyframes bounce { 0%, 100% { translate: 0 0; } 35% { translate: 0 -18px; } 65% { translate: 0 0; } 82% { translate: 0 -6px; } }
   /* notification bell: left of the clock, shows Do Not Disturb state; click toggles it */
   #bellBtn { position: relative; width: 30px; padding: 0; justify-content: center; }
   #bellBtn .ico { position: absolute; transition: opacity var(--t-fast) var(--ease), transform var(--t-fast) var(--ease), stroke var(--t-fast) var(--ease); }
@@ -381,6 +379,26 @@
   #boot { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 300; background: #0B0B0C; transition: opacity var(--t-slow) var(--ease-io); }
   #boot.out { opacity: 0; pointer-events: none; }
   html.booting .win.enter, html.booting #dock { animation-play-state: paused; }
+  /* ---------- spatial motion: dock springs, genie layer, resize handles ---------- */
+  .app { transition: none; }                                   /* magnification is a spring in JS, not a CSS transition */
+  .genie-layer { position: fixed; inset: 0; z-index: 160; pointer-events: none; overflow: hidden; }
+  .genie-strip { position: absolute; overflow: hidden; transform-origin: 50% 0; will-change: transform; }
+  .rz { position: absolute; z-index: 6; touch-action: none; }
+  .rz[data-d=n] { top: 0; left: 14px; right: 14px; height: 5px; cursor: ns-resize; }
+  .rz[data-d=s] { bottom: 0; left: 14px; right: 14px; height: 5px; cursor: ns-resize; }
+  .rz[data-d=e] { right: 0; top: 14px; bottom: 14px; width: 5px; cursor: ew-resize; }
+  .rz[data-d=w] { left: 0; top: 14px; bottom: 14px; width: 5px; cursor: ew-resize; }
+  .rz[data-d=ne] { top: 0; right: 0; width: 14px; height: 14px; cursor: nesw-resize; }
+  .rz[data-d=sw] { bottom: 0; left: 0; width: 14px; height: 14px; cursor: nesw-resize; }
+  .rz[data-d=nw] { top: 0; left: 0; width: 14px; height: 14px; cursor: nwse-resize; }
+  .rz[data-d=se] { bottom: 0; right: 0; width: 14px; height: 14px; cursor: nwse-resize; }
+  .win.sizing { transition: none; }
+  /* small things use a real spring on the way in (restrained, ~3% overshoot); leaving stays a plain ease */
+  .menu.show, .pop.show { transition: opacity var(--t-fast) var(--ease), transform var(--t-slow) var(--spring, var(--ease)), visibility 0s; }
+  #toast.show { transition: transform var(--t-slow) var(--spring, var(--ease)); }
+  /* content for the Code and Settings windows */
+  .code { padding: 14px 0; } .code i { display: inline-block; width: 38px; padding-right: 14px; text-align: right; color: var(--mute); font-style: normal; }
+  .setc { flex: 1; padding: 18px 22px; } .srow { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-top: 1px solid var(--hairline); }
 </style>
 </head>
 <body>
@@ -450,6 +468,7 @@
   <div class="row"><div class="ring on" id="ccBt"><svg viewBox="0 0 24 24"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg></div><div class="grow cc-open" data-open="pBt"><b>Bluetooth &nbsp;›</b><small>On</small></div></div>
   <div class="row"><div class="ring" id="ccFocus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></div><div class="grow"><b>Focus</b><small id="ccFocusTxt">Off</small></div></div>
   <div class="row"><div class="ring"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg></div><div class="grow"><b>Mirror</b><small>Not connected</small></div></div>
+  <div class="row"><div class="ring"><svg viewBox="0 0 24 24"><path d="M5 4h14l-5 8v8l-4-2v-6z"/></svg></div><div class="grow"><b>Minimise effect</b><small id="genieTxt">Genie</small></div><div class="sw on" data-sw="genie"></div></div>
   <hr>
   <div class="ctl"><div class="ctl-h"><span class="nc-sub" style="padding:0">Display</span><b data-for="bright">72%</b></div><div class="sl" data-k="bright" style="--v:72%"><i></i></div></div>
   <div class="ctl"><div class="ctl-h"><span class="nc-sub cc-open" data-open="pSound" style="padding:0">Sound &nbsp;›</span><b data-for="vol">60%</b></div><div class="sl" data-k="vol" style="--v:60%"><i></i></div></div>
@@ -552,6 +571,32 @@
   </div>
 </div>
 
+<div class="win inactive closed" data-ws="0" id="w4" style="left:190px;top:120px;width:620px;height:360px;z-index:7">
+  <div class="title"><div class="lights"><i></i><i></i><i></i></div><b>motion.js</b></div>
+  <div class="term code">
+    <div><i>1</i><span class="m">/* parallax motion */</span></div>
+    <div><i>2</i><span class="p">const</span> Motion = (() =&gt; {</div>
+    <div><i>3</i>  <span class="m">// read live rectangles, animate transform + opacity</span></div>
+    <div><i>4</i>  <span class="p">function</span> launch(win, icon) { <span class="m">/* grow out of the icon */</span> }</div>
+    <div><i>5</i>  <span class="p">function</span> minimize(win, icon, { genie }) { <span class="m">/* absorbed by it */</span> }</div>
+    <div><i>6</i>  <span class="p">return</span> { launch, minimize, restore };</div>
+    <div><i>7</i>})();</div>
+  </div>
+</div>
+<div class="win inactive closed" data-ws="0" id="w5" style="left:300px;top:100px;width:560px;height:360px;z-index:7">
+  <div class="title"><div class="lights"><i></i><i></i><i></i></div><b>Settings</b></div>
+  <div class="body">
+    <div class="side"><h6>System</h6><div class="sel">Appearance</div><div>Dock</div><div>Notifications</div><div>Sound</div><div>About</div></div>
+    <div class="setc">
+      <span class="nc-sub" style="padding:0 0 8px">Appearance</span>
+      <div class="srow"><span>Theme</span><span class="meta">Parallax Dark</span></div>
+      <div class="srow"><span>Accent</span><span class="meta">#C1121F</span></div>
+      <div class="srow"><span>Window corners</span><span class="meta">18 px</span></div>
+      <div class="srow"><span>Motion</span><span class="meta">Standard</span></div>
+    </div>
+  </div>
+</div>
+
 <div id="toast"><small>Parallax</small><p>Install complete <em>· just now</em></p><em>7 files in ~/.local/share</em></div>
 
 <!-- dock -->
@@ -569,6 +614,7 @@
 
 <div id="help"><div><b>Ctrl+Space</b> Spotlight</div><div><b>G</b> launchpad</div><div><b>L</b> lock</div><div><b>B</b> replay boot</div><div><b>Esc</b> close</div><div>drag windows by the title</div></div>
 
+<script src="motion.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const icon = d => `<svg viewBox="0 0 24 24">${d}</svg>`;
@@ -592,21 +638,30 @@ apps.forEach(a => {
   dock.appendChild(el);
 });
 
-/* hover zoom: scale each icon by its distance to the cursor (a gaussian bump).
-   Scaling doesn't move layout, so icon centres are read once when the pointer enters,
-   and the scales are written at most once per animation frame. */
+/* hover zoom: every icon is a spring chasing the size the pointer asks for (gaussian falloff by distance).
+   Scaling doesn't move layout, so icon centres are read once when the pointer enters, and the springs
+   only run while something is still moving. */
 const items = [...dock.querySelectorAll('.app')];
-let centres = null, lastX = 0, raf = 0;
-const readCentres = () => { centres = items.map(el => { const r = el.getBoundingClientRect(); return r.left + r.width / 2; }); };
-dock.addEventListener('mouseenter', readCentres);
-dock.addEventListener('mousemove', e => {
-  lastX = e.clientX; if (raf) return;
-  raf = requestAnimationFrame(() => {
-    raf = 0; if (!centres) readCentres();
-    items.forEach((el, i) => { const d = lastX - centres[i]; el.style.transform = `scale(${1 + 0.75 * Math.exp(-(d * d) / 6050)})`; });
+const sp = items.map(() => ({ s: 1, v: 0, t: 1 }));
+let centres = null, loop = 0, lastT = 0;
+const K = 320, C = 26;                                             // stiffness, damping: lively with a touch of overshoot
+function springFrame(now) {
+  const dt = Math.min((now - lastT) / 1000, 0.032); lastT = now; let moving = false;
+  items.forEach((el, i) => {
+    const p = sp[i]; p.v += (-K * (p.s - p.t) - C * p.v) * dt; p.s += p.v * dt;
+    if (Math.abs(p.s - p.t) > 0.0008 || Math.abs(p.v) > 0.004) moving = true; else { p.s = p.t; p.v = 0; }
+    el.style.transform = p.s === 1 ? '' : `scale(${p.s})`;
   });
+  loop = moving ? requestAnimationFrame(springFrame) : 0;
+}
+const kick = () => { if (!loop) { lastT = performance.now(); loop = requestAnimationFrame(springFrame); } };
+dock.addEventListener('mouseenter', () => { centres = items.map(el => { const r = el.getBoundingClientRect(); return r.left + r.width / 2; }); });
+dock.addEventListener('mousemove', e => {
+  if (!centres) return;
+  items.forEach((el, i) => { const d = e.clientX - centres[i]; sp[i].t = Motion.reduced() ? 1 : 1 + 0.75 * Math.exp(-(d * d) / 6050); });
+  kick();
 });
-dock.addEventListener('mouseleave', () => { centres = null; items.forEach(el => el.style.transform = ''); });
+dock.addEventListener('mouseleave', () => { centres = null; sp.forEach(q => q.t = 1); kick(); });
 
 /* launchpad */
 ['Files','Browser','Terminal','Code','Settings','Calendar','Calculator','Camera','Clock','Contacts','Maps','Music','Notes','Photos','Preview','Reminders','Store','Videos','Weather','Mail','Text Editor','Disks'].forEach(n =>
@@ -666,6 +721,7 @@ document.querySelectorAll('.sw').forEach(sw => sw.addEventListener('click', e =>
   const on = sw.classList.contains('on'), k = sw.dataset.sw;
   if (k === 'wifi') { $('#wifiBody').classList.toggle('off', !on); $('#ccWifi').classList.toggle('on', on); }
   if (k === 'dnd') setDnd(on);
+  if (k === 'genie') { genieOn = on; $('#genieTxt').textContent = on ? 'Genie' : 'Scale'; try { localStorage.setItem('parallax.genie', on ? '1' : '0'); } catch (e) {} }
   if (k === 'bt') { $('#btBody').classList.toggle('off', !on); $('#ccBt').classList.toggle('on', on); }
 }));
 
@@ -799,11 +855,16 @@ $('#tdInput').addEventListener('keydown', e => {
 $('#tdClear').addEventListener('click', e => { e.stopPropagation(); removeTodos(todos.filter(x => x.d).map(x => x.id)); });
 renderTodos();
 
-/* window manager: focus, drag, close / minimise / maximise with motion, dock integration */
+/* window manager: focus, drag, resize, close / minimise / restore / launch, all through the shared Motion presets */
 let z = 20;
-const winOf = { Files: 'w1', Terminal: 'w2', Browser: 'w3' };
+const winOf = { Files: 'w1', Terminal: 'w2', Browser: 'w3', Code: 'w4', Settings: 'w5' };
 const nameOf = id => Object.keys(winOf).find(k => winOf[k] === id);
 const dockEl = name => [...dock.querySelectorAll('.app')].find(a => a.querySelector('.tip').textContent === name);
+const isOpen = w => !w.classList.contains('closed') && !w.classList.contains('mini');
+let genieOn = true;
+try { const g = localStorage.getItem('parallax.genie'); if (g !== null) genieOn = g === '1'; } catch (e) {}
+document.querySelector('[data-sw=genie]').classList.toggle('on', genieOn); $('#genieTxt').textContent = genieOn ? 'Genie' : 'Scale';
+
 function syncDock() {
   for (const [name, id] of Object.entries(winOf)) {
     const w = $('#' + id), a = dockEl(name);
@@ -811,14 +872,31 @@ function syncDock() {
   }
 }
 function raise(w) { document.querySelectorAll('.win').forEach(o => o.classList.add('inactive')); w.classList.remove('inactive'); w.style.zIndex = ++z; }
-function closeWin(w) { w.classList.add('closed', 'inactive'); syncDock(); }
+const stop = w => { if (w._fx) w._fx.cancel(); };               // interrupt whatever motion this window is in
+
+function closeWin(w) { stop(w); w.classList.add('closed', 'inactive'); syncDock(); }
 function minWin(w) {
-  const a = dockEl(nameOf(w.id)), r = w.getBoundingClientRect(), ar = a.getBoundingClientRect();
-  w.style.translate = `${ar.left + ar.width / 2 - (r.left + r.width / 2)}px ${ar.top + ar.height / 2 - (r.top + r.height / 2)}px`;
-  w.classList.add('mini', 'inactive'); syncDock();
+  if (!isOpen(w)) return;
+  stop(w); const icon = dockEl(nameOf(w.id)); w.classList.add('inactive');
+  Motion.minimize(w, icon, { genie: genieOn, commit: () => { Motion.instant(w, () => w.classList.add('mini')); syncDock(); Motion.pulse(icon); } });
 }
+function openFromDock(name) {
+  const w = $('#' + winOf[name]), icon = dockEl(name);
+  stop(w);
+  if (isOpen(w)) { if (+w.dataset.ws !== ws) setWs(+w.dataset.ws); raise(w); syncDock(); return; }
+  if (!w.classList.contains('mini')) {              // closed: launches on the current desktop, growing out of its icon
+    w.dataset.ws = ws;
+    Motion.instant(w, () => { w.classList.remove('closed'); w.style.transform = 'translateX(0vw)'; });
+    raise(w); syncDock(); Motion.bounce(icon); Motion.launch(w, Motion.rectOf(icon)); return;
+  }
+  if (+w.dataset.ws !== ws) setWs(+w.dataset.ws);   // minimised: comes back out of the same icon, to where it was
+  raise(w);
+  Motion.restore(w, icon, { genie: genieOn, uncommit: () => { Motion.instant(w, () => w.classList.remove('mini')); syncDock(); } });
+}
+Object.keys(winOf).forEach(n => { dockEl(n).onclick = () => openFromDock(n); });
+
 function animateRect(w, t) {
-  const r = w.getBoundingClientRect();
+  const r = Motion.rectOf(w);
   w.style.right = 'auto'; w.style.left = r.left + 'px'; w.style.top = r.top + 'px'; w.style.width = r.width + 'px'; w.style.height = r.height + 'px'; w.offsetWidth;
   w.classList.add('resizing');
   w.style.left = t.left + 'px'; w.style.top = t.top + 'px'; w.style.width = t.width + 'px'; w.style.height = t.height + 'px';
@@ -826,16 +904,27 @@ function animateRect(w, t) {
 }
 function maxWin(w) {
   if (w._prev) { const p = w._prev; w._prev = null; animateRect(w, p); return; }
-  const r = w.getBoundingClientRect(); w._prev = { left: r.left, top: r.top, width: r.width, height: r.height };
+  const r = Motion.rectOf(w); w._prev = { left: r.left, top: r.top, width: r.width, height: r.height };
   animateRect(w, { left: 8, top: 38, width: innerWidth - 16, height: innerHeight - 38 - 100 });
 }
-function openFromDock(name) {
-  const w = $('#' + winOf[name]), a = dockEl(name), wasClosed = w.classList.contains('closed');
-  if (+w.dataset.ws !== ws) setWs(+w.dataset.ws);
-  w.classList.remove('closed', 'mini'); w.style.translate = ''; raise(w); syncDock();
-  if (wasClosed) { a.classList.add('bounce'); a.addEventListener('animationend', () => a.classList.remove('bounce'), { once: true }); }
+
+/* direct manipulation: the window follows the pointer exactly, no easing, anchored to the opposite edge */
+function startResize(w, h, d, e) {
+  e.preventDefault(); e.stopPropagation(); raise(w); h.setPointerCapture(e.pointerId);
+  const r = Motion.rectOf(w), sx = e.clientX, sy = e.clientY, MINW = 320, MINH = 200;
+  w.style.right = 'auto'; w.style.left = r.left + 'px'; w.style.top = r.top + 'px'; w.style.width = r.width + 'px'; w.style.height = r.height + 'px';
+  w.classList.add('sizing'); w._prev = null;
+  const move = m => {
+    const dx = m.clientX - sx, dy = m.clientY - sy; let L = r.left, T = r.top, W = r.width, H = r.height;
+    if (d.includes('e')) W = Math.max(MINW, r.width + dx);
+    if (d.includes('s')) H = Math.max(MINH, r.height + dy);
+    if (d.includes('w')) { W = Math.max(MINW, r.width - dx); L = r.left + r.width - W; }
+    if (d.includes('n')) { H = Math.max(MINH, r.height - dy); T = r.top + r.height - H; if (T < 38) { T = 38; H = r.top + r.height - 38; } }
+    w.style.left = L + 'px'; w.style.top = T + 'px'; w.style.width = W + 'px'; w.style.height = H + 'px';
+  };
+  const up = () => { w.classList.remove('sizing'); h.removeEventListener('pointermove', move); };
+  h.addEventListener('pointermove', move); h.addEventListener('pointerup', up, { once: true });
 }
-Object.keys(winOf).forEach(n => { dockEl(n).onclick = () => openFromDock(n); });
 
 document.querySelectorAll('.win').forEach(w => {
   const t = w.querySelector('.title');
@@ -850,6 +939,10 @@ document.querySelectorAll('.win').forEach(w => {
     const move = m => { w.style.left = m.clientX - ox + 'px'; w.style.top = Math.max(38, m.clientY - oy) + 'px'; };
     const up = () => { w.classList.remove('dragging'); document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); };
     document.addEventListener('mousemove', move); document.addEventListener('mouseup', up);
+  });
+  ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'].forEach(d => {
+    const h = document.createElement('div'); h.className = 'rz'; h.dataset.d = d; w.appendChild(h);
+    h.addEventListener('pointerdown', e => startResize(w, h, d, e));
   });
 });
 
@@ -872,7 +965,7 @@ document.querySelectorAll('.file').forEach(f => f.addEventListener('click', e =>
 
 /* entrance: windows settle in one after another */
 document.querySelectorAll('.win').forEach((w, i) => {
-  if (+w.dataset.ws !== 0) return;
+  if (+w.dataset.ws !== 0 || w.classList.contains('closed')) return;
   w.classList.add('enter'); w.style.animationDelay = i * 90 + 'ms';
   w.addEventListener('animationend', () => { w.classList.remove('enter'); w.style.animationDelay = ''; }, { once: true });
 });
