@@ -93,6 +93,7 @@ Source: the user's motion guidelines (macOS-inspired). Implemented in `preview/m
 | Desktops | Dots, `[` `]`, `Ctrl+Alt+Left/Right`, or a horizontal scroll that drags the desktops live and snaps on release (distance or flick) |
 | Popovers, banner | Spring on entry (about 3% overshoot), plain ease on exit, scale origin at the trigger |
 | Resize | Direct manipulation from all edges and corners, no easing while dragging |
+| Shake to find pointer | 3+ quick reversals (40 px strokes, 650 px travel, 500 ms window) enlarge a stand-in pointer on a spring, then it settles back. Preview only: Plasma 5.24 has no native effect |
 
 Rules: geometry is read live at transition time; only transform and opacity animate; every preset is interruptible; reduced motion collapses all durations; large windows never overshoot. Durations: fast .2s, base .4s, slow .6s, genie .72s.
 

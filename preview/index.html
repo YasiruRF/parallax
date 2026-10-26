@@ -423,6 +423,10 @@
   .lm-foot span { font: 500 10px var(--font-mono); letter-spacing: 1.5px; text-transform: uppercase; }
   .lm-foot img { height: 16px; width: auto; display: block; opacity: .85; transition: opacity var(--t-fast) var(--ease); }
   .lm-foot:hover img { opacity: 1; }
+  /* shake-to-find: a stand-in arrow takes over from the real cursor while it is enlarged */
+  #locator { position: fixed; left: 0; top: 0; z-index: 900; pointer-events: none; transform-origin: 0 0; display: none; filter: drop-shadow(0 2px 5px rgba(0,0,0,.5)); }
+  #locator.on { display: block; }
+  html.locating, html.locating * { cursor: none !important; }
 </style>
 </head>
 <body>
@@ -495,6 +499,7 @@
   <div class="row"><div class="ring" id="ccFocus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></div><div class="grow"><b>Focus</b><small id="ccFocusTxt">Off</small></div></div>
   <div class="row"><div class="ring"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg></div><div class="grow"><b>Mirror</b><small>Not connected</small></div></div>
   <div class="row"><div class="ring"><svg viewBox="0 0 24 24"><path d="M5 4h14l-5 8v8l-4-2v-6z"/></svg></div><div class="grow"><b>Minimise effect</b><small id="genieTxt">Genie</small></div><div class="sw on" data-sw="genie"></div></div>
+  <div class="row"><div class="ring"><svg viewBox="0 0 24 24"><path d="M6 3v15l4-3.5 2.6 6 2.6-1.1-2.6-5.9 5.4-.5z"/></svg></div><div class="grow"><b>Shake to find pointer</b><small id="shakeTxt">On</small></div><div class="sw on" data-sw="shake"></div></div>
   <hr>
   <div class="ctl"><div class="ctl-h"><span class="nc-sub" style="padding:0">Display</span><b data-for="bright">72%</b></div><div class="sl" data-k="bright" style="--v:72%"><i></i></div></div>
   <div class="ctl"><div class="ctl-h"><span class="nc-sub cc-open" data-open="pSound" style="padding:0">Sound &nbsp;›</span><b data-for="vol">60%</b></div><div class="sl" data-k="vol" style="--v:60%"><i></i></div></div>
@@ -754,6 +759,7 @@ document.querySelectorAll('.sw').forEach(sw => sw.addEventListener('click', e =>
   const on = sw.classList.contains('on'), k = sw.dataset.sw;
   if (k === 'wifi') { $('#wifiBody').classList.toggle('off', !on); $('#ccWifi').classList.toggle('on', on); }
   if (k === 'dnd') setDnd(on);
+  if (k === 'shake') { Pointer.set(on); $('#shakeTxt').textContent = on ? 'On' : 'Off'; }
   if (k === 'genie') { genieOn = on; $('#genieTxt').textContent = on ? 'Genie' : 'Scale'; try { localStorage.setItem('parallax.genie', on ? '1' : '0'); } catch (e) {} }
   if (k === 'bt') { $('#btBody').classList.toggle('off', !on); $('#ccBt').classList.toggle('on', on); }
 }));
@@ -1105,5 +1111,6 @@ function startBoot() {
 addEventListener('message', e => { if (e.data === 'parallax:done') endBoot(); });
 if (window.__boot) startBoot(); else { toastDone = true; scheduleToast(); }
 </script>
+<script src="pointer.js"></script>
 </body>
 </html>
