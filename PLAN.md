@@ -43,7 +43,7 @@ Rules carried over from the guide: one accent, red is about 2% of the screen; ha
 no gradients except a scrim over photos; no em-dashes in any text we write.
 
 ## Priorities (in order)
-1. Top bar + Apple-menu equivalent (global menu, logo menu, clock, quick toggles, workspace dots)
+1. Top bar: short (24px), floating rounded pill, no app name or app menus. Logo menu on the left; workspace dots, search, status icons and clock on the right
 2. Window look (traffic-light buttons, rounded, blur)
 3. Dock with hover zoom + Launchpad-style grid
 4. Spotlight (Super+Space), Mission Control, notification centre
@@ -59,8 +59,8 @@ no gradients except a scrim over photos; no em-dashes in any text we write.
    Geist Mono, Barlow Condensed.
 4. **Window look.** Recolour MacTahoe (source in `~/Documents/MacTahoe-gtk-theme`) for Plasma
    (Kvantum/Aurorae) and GTK. Rounded corners, blur, soft shadows, traffic-light buttons.
-5. **Top bar.** Panel with global menu, logo menu (Settings, Lock, Sleep, Shut down), clock, tray and
-   quick toggles, workspace dots.
+5. **Top bar.** Floating 24px panel (detached from the screen edges, rounded) with the logo menu
+   (Settings, Lock, Sleep, Shut down), workspace dots, search, tray and quick toggles, clock. No global menu.
 6. **Dock.** Latte floating dock, hover zoom, running indicators, Launchpad grid.
 7. **Spotlight and Mission Control.** Restyle KRunner on Super+Space, Overview on a hotkey,
    notification centre.
@@ -75,8 +75,7 @@ original vector or a transparent export if one exists. Generate icon sizes 16 to
 
 ## Notes and risks
 - X11 first because hybrid NVIDIA + Plasma 5.24 Wayland can be rough. Revisit Wayland after the theme works.
-- Global menu works for Qt apps and many GTK apps (needs `appmenu-gtk3-module`); Electron apps
-  (VS Code, Cursor, Chrome) will not show real menus.
+- No global app menu (dropped by the user), so `appmenu-gtk3-module` is not needed.
 - Super is the Windows key here; no Cmd key. System shortcuts go on Super, app shortcuts stay on Ctrl.
 - Always have an uninstall path and test it. User runs sudo steps via `! sudo ...`.
 - Do not run `apt autoremove` blindly: it can remove packages the user relies on.

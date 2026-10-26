@@ -14,19 +14,19 @@
   #desktop { position: fixed; inset: 0; background: var(--ink) url("../assets/logo/parallax.png") center / cover no-repeat; }
 
   /* ---------- top bar ---------- */
-  #bar { position: fixed; top: 0; left: 0; right: 0; height: 28px; z-index: 50; display: flex; align-items: center;
-    justify-content: space-between; padding: 0 10px; background: rgba(11,11,12,.72);
-    backdrop-filter: var(--blur); border-bottom: 1px solid var(--hairline); }
+  #bar { position: fixed; top: 6px; left: 8px; right: 8px; height: 24px; z-index: 50; display: flex; align-items: center;
+    justify-content: space-between; padding: 0 6px; border-radius: 12px; background: rgba(11,11,12,.72);
+    backdrop-filter: var(--blur); box-shadow: var(--shadow-small), 0 0 0 1px var(--hairline); }
   #bar .l, #bar .r { display: flex; align-items: center; gap: 4px; }
-  .bar-item { padding: 3px 9px; border-radius: 6px; cursor: default; white-space: nowrap; }
+  .bar-item { padding: 2px 8px; border-radius: 8px; cursor: default; white-space: nowrap; }
   .bar-item:hover, .bar-item.open { background: var(--raise); }
   .bar-item.app { font-weight: 700; }
   /* black pixels of the cropped logo vanish with "lighten", so no cutout needed yet */
-  #logo { height: 18px; width: auto; mix-blend-mode: lighten; display: block; }
+  #logo { height: 16px; width: auto; mix-blend-mode: lighten; display: block; }
   .dots { display: flex; gap: 6px; padding: 0 8px; }
   .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--mute); opacity: .6; }
   .dots i.on { background: var(--accent); opacity: 1; }
-  .ico { width: 16px; height: 16px; stroke: var(--offwhite); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .ico { width: 15px; height: 15px; stroke: var(--offwhite); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
   /* ---------- dropdown menu ---------- */
   .menu { position: fixed; z-index: 60; min-width: 220px; padding: 5px; border-radius: 10px;
@@ -118,7 +118,7 @@
   #lock img { height: 56px; margin-top: 40px; mix-blend-mode: lighten; }
 
   /* notification */
-  #toast { position: fixed; top: 38px; right: 12px; width: 330px; padding: 12px 14px; border-radius: 14px; z-index: 55;
+  #toast { position: fixed; top: 40px; right: 12px; width: 330px; padding: 12px 14px; border-radius: 14px; z-index: 55;
     background: rgba(17,17,19,.86); backdrop-filter: var(--blur); box-shadow: var(--shadow-small), 0 0 0 1px var(--hairline);
     transform: translateX(380px); transition: transform .35s cubic-bezier(.2,.8,.2,1); }
   #toast.show { transform: none; }
@@ -138,9 +138,6 @@
 <div id="bar">
   <div class="l">
     <div class="bar-item" id="logoBtn"><img id="logo" src="../assets/logo/mark-crop.png" alt="parallax"></div>
-    <div class="bar-item app">Files</div>
-    <div class="bar-item">File</div><div class="bar-item">Edit</div><div class="bar-item">View</div>
-    <div class="bar-item">Go</div><div class="bar-item">Window</div><div class="bar-item">Help</div>
   </div>
   <div class="r">
     <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
@@ -152,7 +149,7 @@
 </div>
 
 <!-- logo menu (the Apple-menu equivalent) -->
-<div class="menu" id="logoMenu" style="top:30px;left:8px">
+<div class="menu" id="logoMenu" style="top:36px;left:8px">
   <div>About parallax</div><hr>
   <div>System Settings…</div><div>App Store…</div><hr>
   <div>Sleep</div><div>Restart…</div><div>Shut Down…</div><hr>
@@ -275,7 +272,7 @@ document.querySelectorAll('.win').forEach(w => {
   });
   t.addEventListener('mousedown', e => {
     const ox = e.clientX - w.offsetLeft, oy = e.clientY - w.offsetTop;
-    const move = m => { w.style.left = m.clientX - ox + 'px'; w.style.top = Math.max(28, m.clientY - oy) + 'px'; };
+    const move = m => { w.style.left = m.clientX - ox + 'px'; w.style.top = Math.max(38, m.clientY - oy) + 'px'; };
     const up = () => { document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); };
     document.addEventListener('mousemove', move); document.addEventListener('mouseup', up);
   });
