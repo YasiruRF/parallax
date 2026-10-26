@@ -137,6 +137,60 @@ Live notes: `docs/overnight-log.md`. Final report: `docs/OVERNIGHT-REPORT.md`. O
 3. Top bar: three small Latte panels where possible; fall back to one transparent panel with pill-styled widgets.
 4. GTK apps: recolour MacTahoe to the palette.
 
+### Build order and outcome
+| # | Piece | Outcome |
+|---|---|---|
+| 1 | Preview: wallpaper from the vector logo, Praxis footer in the logo menu, shake-to-find pointer | done, verified |
+| 2 | Preview performance pass | done, measured (`docs/performance.md`) |
+| 3 | Nested Plasma harness | done (`tools/nested-plasma.sh`, Xvfb + private D-Bus + throwaway HOME) |
+| 4 | Kvantum theme | done, verified on real Qt apps |
+| 5 | Plasma desktop theme (popups, tooltips; panels use Plasma's own frame) | done, verified |
+| 6 | Window decoration (Aurorae, traffic lights) | done, verified |
+| 7 | KWin config (Magic Lamp, Present Windows, Desktop Grid, Slide) | done; genie verified (sandbox needed a software-GL flag) |
+| 8 | Look-and-feel (defaults, lock screen, splash, top-bar layout) | done; lock screen and splash render; **unlock untested** |
+| 9 | Latte dock | done, hover zoom verified with a real pointer |
+| 10 | GTK theme | done (recoloured MacTahoe), verified; **icon set not done** (see report) |
+| 11 | Plymouth boot theme | files built, **untested** (needs reboot and root) |
+| 12 | `.deb`, install/apply/uninstall, morning script | done; clean-room round trip passes |
+
+## Performance rules (the niri rice failed on lag, so these are requirements)
+Budget: the desktop must idle with no runaway CPU, and every popover, dock zoom and desktop switch must hold 60fps on the Intel iGPU.
+
+1. **No always-on helper daemons.** Everything is native Plasma/KWin, Latte or a one-shot script. No Python/GTK background processes polling for state (the old rice ran about 10).
+2. **No `sleep N` startup ordering.** Use Plasma autostart or systemd user units with real dependencies.
+3. **Measure before and after.** Record idle CPU, RAM and `systemd-analyze --user` startup time on plain GNOME first (baseline), then on parallax. A change that regresses the baseline needs a reason.
+4. **GPU:** the compositor runs on the Intel iGPU; the RTX 3050 stays on-demand for apps only. Check with `glxinfo -B` after login.
+5. **Blur is the expensive effect.** Keep it on panels, dock and menus only; never on full-screen layers that are always visible. Prefer one blurred layer over stacked ones.
+6. **Animation:** one set of durations (fast .2s, base .4s, slow .6s) and two easing curves, defined once in the theme and in `preview/tokens.css`. Animate only `transform` and `opacity`. Honour reduced-motion.
+7. **Idle work:** clock updates once a minute; nothing polls faster than it displays. Indexing (Baloo) stays off unless wanted.
+8. **Assets:** wallpapers and logos ship as optimised WebP/SVG, fonts are the variable files only.
+
+Measured results and the findings behind them are in `docs/performance.md`; re-run `tools/perf.py` after touching dock, popovers or window motion.
+
+## Overnight build (started with the user asleep)
+Live notes: `docs/overnight-log.md`. Final report: `docs/OVERNIGHT-REPORT.md`. Overview of the current preview: `docs/ui-overview.jpg`.
+
+### Constraints I worked under
+- No sudo (needs a password). Everything that needs root is written to `scripts/morning.sh` and **not run**.
+- Nothing is written to the real `~/.config` or the GNOME session. Plasma is tested in a nested session with a throwaway `HOME`.
+- Questions I could not ask are answered with the recommended default (below) and re-listed in the report.
+
+### Facts found on this machine (they shape the plan)
+| Finding | Consequence |
+|---|---|
+| `/etc/pam.d/kde` does not exist, but Ubuntu's `/etc/pam.d/other` fallback includes `common-auth` | Plasma's lock screen will still authenticate normally (corrected: an earlier note here wrongly called this critical). Lock and unlock must still be tested once, with a TTY escape ready, before relying on it |
+| `/etc/pam.d/swaylock` (`auth include login`) is still on the machine | Leftover written by the old niri package's postinst, not removed by purging it. Harmless without swaylock; `scripts/morning.sh` removes it |
+| KWin 5.24 has Magic Lamp, Present Windows, Desktop Grid, Slide, Blur | Genie, overview, desktop switching and glass are native, no daemons |
+| KWin 5.24 has **no** Shake Cursor effect | Pointer-locate stays a preview feature; the real desktop needs a later decision |
+| MacTahoe GTK theme source is present, MacTahoe icon theme is not | GTK theme is generated from source; icons are cloned (network is available) |
+| Xephyr, Xvfb, `startplasma-x11`, `lookandfeeltool`, `sassc`, `fakeroot`, `dpkg-deb` all present | Nested testing and an unprivileged `.deb` build are possible |
+
+### Defaults I used for the questions I could not ask
+1. Real Plasma theme first, preview polish alternating.
+2. Test in a nested session I can screenshot, with a throwaway HOME.
+3. Top bar: three small Latte panels where possible; fall back to one transparent panel with pill-styled widgets.
+4. GTK apps: recolour MacTahoe to the palette.
+
 ### Build order and what counts as done
 | # | Piece | Done when |
 |---|---|---|
@@ -168,4 +222,6 @@ Anything not finished is listed as such in the report, not hidden.
 - [x] Design guide read, decisions agreed
 - [x] Phase 2: Plasma packages installed by the user
 - [x] Browser preview of the whole UI (bar, dock, windows, motion, boot)
-- [ ] Real Plasma theme: see the overnight build table above
+- [x] Real Plasma theme built and verified in a sandboxed Plasma session (see the build table above)
+- [ ] First run on a real login (morning checklist in `docs/OVERNIGHT-REPORT.md`)
+- [ ] macOS icon set, three-pill top bar, Control Center / to-do / logo-menu widgets
