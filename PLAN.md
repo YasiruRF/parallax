@@ -19,7 +19,7 @@ The niri rice is uninstalled; user config backup is at `~/cosmoduck-userconfig-b
 | Fonts | Geist (UI, 400/500/600), Geist Mono (small labels), Barlow Condensed 800 (big headings only) |
 | Icons | MacTahoe icons |
 | Window buttons | Traffic lights, red/yellow/green |
-| Branding | Generic. User adds the parallax logo later |
+| Branding | Parallax logo is in `logo/parallax.png` (1672x941, red P mark + PARALLAX wordmark on near-black, not transparent) |
 | Keys | Super acts as Cmd (MSI Windows keyboard). Ctrl stays for in-app shortcuts |
 | Delivery | Theme package (.deb) + one setup script + uninstall script |
 | Hardware | Intel iGPU + RTX 3050, on-demand. `nvidia-smi` currently fails to reach the driver |
@@ -66,6 +66,12 @@ no gradients except a scrim over photos; no em-dashes in any text we write.
    notification centre.
 8. **Lock screen + test.** Style it, then actually test lock and unlock before calling it done.
 9. **Packaging.** `.deb` + `install.sh` + `uninstall.sh`, screenshot pass, push to the repo.
+
+## Logo assets
+`logo/parallax.png` is a full frame, so it works as-is for the wallpaper and lock screen background.
+For the top-bar logo button, dock launcher icon and about screen, crop the red P mark and cut it out
+to a transparent PNG/SVG (monochrome off-white variant for the menu bar). Ask the user for the
+original vector or a transparent export if one exists. Generate icon sizes 16 to 512.
 
 ## Notes and risks
 - X11 first because hybrid NVIDIA + Plasma 5.24 Wayland can be rough. Revisit Wayland after the theme works.
