@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="608 538 461 30" width="4610" height="300">
+  <defs>
+  <linearGradient id="pxRed" gradientUnits="userSpaceOnUse" x1="940" y1="350" x2="735" y2="492">
+    <stop offset="0" stop-color="#C8072D"/>
+    <stop offset="0.35" stop-color="#B40627"/>
+    <stop offset="0.7" stop-color="#8E0820"/>
+    <stop offset="1" stop-color="#650A1A"/>
+  </linearGradient>
+  <linearGradient id="pxFacet" gradientUnits="userSpaceOnUse" x1="800" y1="386" x2="735" y2="460">
+    <stop offset="0" stop-color="#FF3B55" stop-opacity="0.16"/>
+    <stop offset="1" stop-color="#FF3B55" stop-opacity="0.04"/>
+  </linearGradient>
+  <linearGradient id="pxShade" gradientUnits="userSpaceOnUse" x1="812" y1="0" x2="760" y2="0">
+    <stop offset="0" stop-color="#7E0A1E"/>
+    <stop offset="1" stop-color="#7E0A1E" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="pxStreakA" gradientUnits="userSpaceOnUse" x1="772" y1="0" x2="748" y2="0">
+    <stop offset="0" stop-color="#B0062A"/>
+    <stop offset="1" stop-color="#B0062A" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="pxStreakB" gradientUnits="userSpaceOnUse" x1="822" y1="0" x2="806" y2="0">
+    <stop offset="0" stop-color="#8E0820"/>
+    <stop offset="1" stop-color="#8E0820" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="pxSilver" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#F2F2F2"/>
+    <stop offset="0.55" stop-color="#D4D4D4"/>
+    <stop offset="1" stop-color="#ADADAD"/>
+  </linearGradient>
+<clipPath id="capClip"><rect x="600" y="542.0" width="480" height="22.0"/></clipPath></defs>
+  <g id="wordmark" clip-path="url(#capClip)" fill="none" stroke="url(#pxSilver)"
+     stroke-width="4.0" stroke-linejoin="miter" stroke-miterlimit="10" stroke-linecap="butt">
+    <path d="M618,567.0 V544.0 H631.5 A4.5,4.5 0 0 1 636,548.5 V550.5 A4.5,4.5 0 0 1 631.5,555.0 H618 M674.96,568.0 L688.00,545.93 L701.04,568.0 M741,567.0 V544.0 H754.5 A4.5,4.5 0 0 1 759,548.5 V550.5 A4.5,4.5 0 0 1 754.5,555.0 H741 M749.5,555 L761.5,567.0 M797.89,568.0 L811.50,545.82 L825.11,568.0 M864,542.0 V562.0 H881 M921,542.0 V562.0 H938 M974.96,568.0 L988.00,545.93 L1001.04,568.0 M1038.55,539.0 L1060.45,567.0 M1060.45,539.0 L1038.55,567.0"/>
+  </g>
+</svg>

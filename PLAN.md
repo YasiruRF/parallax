@@ -124,7 +124,8 @@ Live notes: `docs/overnight-log.md`. Final report: `docs/OVERNIGHT-REPORT.md`. O
 ### Facts found on this machine (they shape the plan)
 | Finding | Consequence |
 |---|---|
-| `/etc/pam.d/kde` does **not** exist (no package provides it) | Plasma's lock screen has no PAM service, so unlock would fail: the same class of bug that locked the user out of the niri session. The `.deb` ships `/etc/pam.d/kde`; the morning script verifies lock and unlock before anything else |
+| `/etc/pam.d/kde` does not exist, but Ubuntu's `/etc/pam.d/other` fallback includes `common-auth` | Plasma's lock screen will still authenticate normally (corrected: an earlier note here wrongly called this critical). Lock and unlock must still be tested once, with a TTY escape ready, before relying on it |
+| `/etc/pam.d/swaylock` (`auth include login`) is still on the machine | Leftover written by the old niri package's postinst, not removed by purging it. Harmless without swaylock; `scripts/morning.sh` removes it |
 | KWin 5.24 has Magic Lamp, Present Windows, Desktop Grid, Slide, Blur | Genie, overview, desktop switching and glass are native, no daemons |
 | KWin 5.24 has **no** Shake Cursor effect | Pointer-locate stays a preview feature; the real desktop needs a later decision |
 | MacTahoe GTK theme source is present, MacTahoe icon theme is not | GTK theme is generated from source; icons are cloned (network is available) |

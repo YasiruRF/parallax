@@ -61,6 +61,12 @@ w kwinrc Compositing LatencyPolicy Medium
 w kdeglobals KDE AnimationDurationFactor 1
 w kwinrc Windows FocusPolicy ClickToFocus
 
+# lock screen and boot splash (the greeter reads its own wallpaper setting)
+w kscreenlockerrc Greeter Theme org.parallax.desktop
+kwriteconfig5 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "file://$DATA/wallpapers/parallax"
+w ksplashrc KSplash Theme org.parallax.desktop
+w ksplashrc KSplash Engine KSplashQML
+
 # tell running apps the config changed (harmless when nothing is running)
 qdbus org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
 qdbus org.kde.KGlobalSettings /KGlobalSettings org.kde.KGlobalSettings.notifyChange 0 0 >/dev/null 2>&1 || true
