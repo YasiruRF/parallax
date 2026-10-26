@@ -67,11 +67,19 @@ no gradients except a scrim over photos; no em-dashes in any text we write.
 8. **Lock screen + test.** Style it, then actually test lock and unlock before calling it done.
 9. **Packaging.** `.deb` + `install.sh` + `uninstall.sh`, screenshot pass, push to the repo.
 
-## Logo assets
-`assets/logo/parallax.png` is a full frame, so it works as-is for the wallpaper and lock screen background.
-For the top-bar logo button, dock launcher icon and about screen, crop the red P mark and cut it out
-to a transparent PNG/SVG (monochrome off-white variant for the menu bar). Ask the user for the
-original vector or a transparent export if one exists. Generate icon sizes 16 to 512.
+## Assets
+All brand files live in `assets/`. SVGs are the source of truth; PNGs are generated from them.
+
+| Path | Use |
+|---|---|
+| `assets/logo/mark.svg`, `mark-white.svg` | The P mark (colour on dark, all white). Menu bar button, dock launcher, about screen, boot |
+| `assets/logo/wordmark.svg`, `logo.svg`, `logo-white.svg` | Wordmark and full lockups for dark backgrounds |
+| `assets/logo/logo-on-light.svg` | Lockup with a black wordmark, for light backgrounds (unused: the theme is dark only) |
+| `assets/logo/png/mark-{16..512}.png` | Square icon sizes for the real desktop (app icon, panel, Plymouth) |
+| `assets/wallpapers/parallax-frame.png` | The original logo-on-black frame |
+| `assets/splash/parallax-splash.html` | Boot splash (design source): offline, local fonts, hands off with a `parallax:done` message |
+
+Boot on the real system: Plymouth cannot render HTML, so the final boot screen is a Plymouth script theme built from the mark and wordmark with the same motion and progress line; the Plasma login splash (QML) follows the same design. The HTML splash drives the browser preview and stays the reference for timing.
 
 ## Performance rules (the niri rice failed on lag, so these are requirements)
 Budget: the desktop must idle with no runaway CPU, and every popover, dock zoom and desktop switch must hold 60fps on the Intel iGPU.

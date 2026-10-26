@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>parallax preview</title>
+<link rel="icon" href="../assets/logo/mark.svg">
+<script>
+/* boot sequence: plays on the first load of a session; ?boot=1 or key B replays it, ?boot=0 skips it */
+(function () {
+  var q = location.search, seen = false;
+  try { seen = !!sessionStorage.getItem("parallax.booted"); } catch (e) {}
+  window.__boot = !/[?&]boot=0/.test(q) && (/[?&]boot=1/.test(q) || !seen);
+  if (window.__boot) document.documentElement.classList.add("booting");
+})();
+</script>
 <link rel="preload" as="font" type="font/ttf" crossorigin href="../theme/fonts/Geist%5Bwght%5D.ttf">
 <link rel="stylesheet" href="tokens.css">
 <style>
@@ -24,7 +34,7 @@
   .bar-item:hover, .bar-item.open { background: var(--raise); }
   .bar-item.app { font-weight: 700; }
   /* black pixels of the cropped logo vanish with "lighten", so no cutout needed yet */
-  #logo { height: 16px; width: auto; mix-blend-mode: lighten; display: block; }
+  #logo { height: 15px; width: auto; display: block; transition: filter var(--t-fast) var(--ease); }
   .dots { display: flex; gap: 6px; padding: 0 8px; }
   .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--mute); opacity: .6; }
   .dots i.on { background: var(--accent); opacity: 1; }
@@ -145,7 +155,7 @@
   .tile2 small { display: block; color: var(--mute); font: 500 11px var(--font-mono); }
   .tile2 .lbl { font-weight: 600; margin-bottom: 8px; display: block; }
   .np { display: flex; gap: 10px; align-items: center; }
-  .np .art { width: 44px; height: 44px; border-radius: 8px; background: var(--ink) url("../assets/logo/mark-crop.png") center / 90% no-repeat; background-blend-mode: lighten; box-shadow: inset 0 0 0 1px var(--hairline); }
+  .np .art { width: 44px; height: 44px; border-radius: 8px; background: var(--ink) url("../assets/logo/mark.svg") center / 90% no-repeat; background-blend-mode: lighten; box-shadow: inset 0 0 0 1px var(--hairline); }
 
   /* ---------- overlays ---------- */
   .overlay { position: fixed; inset: 0; z-index: 70; display: none; background: rgba(11,11,12,.55); backdrop-filter: blur(30px); }
@@ -177,7 +187,7 @@
   #lock .date { font: 500 12px var(--font-mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--mute); margin-top: 12px; }
   #lock .pw { width: 260px; margin: 48px auto 0; height: 38px; border-radius: 19px; background: var(--raise); box-shadow: inset 0 0 0 1px var(--hairline);
     display: flex; align-items: center; justify-content: center; color: var(--mute); }
-  #lock img { height: 56px; margin-top: 40px; mix-blend-mode: lighten; }
+  #lock img { height: 56px; margin-top: 40px; }
 
   /* notification */
   #toast { position: fixed; top: 40px; right: 12px; width: 330px; padding: 12px 14px; border-radius: 14px; z-index: 55;
@@ -198,7 +208,7 @@
   .side div:hover, .file:hover, #results div:hover,
   .pop h5 .back:hover { background: var(--hover-bg); color: var(--hover-fg); }
   .bar-item:hover .ico, .bar-item.open .ico { stroke: var(--hover-fg); }
-  .bar-item:hover #logo, .bar-item.open #logo { filter: grayscale(1) brightness(4); }
+  .bar-item:hover #logo, .bar-item.open #logo { filter: brightness(0) invert(1); }   /* clean white silhouette on the red pill */
   .pop .row:hover small, .pop .row:hover .meta, .menu .it:hover span, .pw-btn:hover small, #results div:hover span { color: var(--hover-fg); }
   .pop .row:hover .ring.on { background: rgba(255,255,255,.25); }
   .pop .row:hover .sw { box-shadow: inset 0 0 0 1px var(--hover-fg); }
@@ -247,7 +257,7 @@
   .nc-empty { padding: 20px; text-align: center; color: var(--mute); }
   /* shared flat style: used by logo menu, notification panel, Control Center and battery */
   .pop .row small { display: block; color: var(--mute); font: 500 11px var(--font-mono); margin-top: 2px; }
-  .np-art { width: 30px; height: 30px; border-radius: 9px; background: var(--ink) url("../assets/logo/mark-crop.png") center / 90% no-repeat; box-shadow: inset 0 0 0 1px var(--hairline); flex: none; }
+  .np-art { width: 30px; height: 30px; border-radius: 9px; background: var(--ink) url("../assets/logo/mark.svg") center / 90% no-repeat; box-shadow: inset 0 0 0 1px var(--hairline); flex: none; }
   .ctl { padding: 6px 10px 8px; }
   .ctl-h { display: flex; justify-content: space-between; align-items: baseline; }
   .ctl-h b { font: 500 11px var(--font-mono); }
@@ -367,6 +377,10 @@
   #bellBtn.dnd .bell-off { opacity: 1; transform: none; }
   #bellBtn.ring .bell-on { animation: ring var(--t-slow) var(--ease-io); transform-origin: 50% 15%; }
   @keyframes ring { 20% { rotate: 14deg; } 40% { rotate: -11deg; } 60% { rotate: 7deg; } 80% { rotate: -3deg; } }
+  /* boot splash overlay; the desktop's own entrance animations wait until it hands off */
+  #boot { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 300; background: #0B0B0C; transition: opacity var(--t-slow) var(--ease-io); }
+  #boot.out { opacity: 0; pointer-events: none; }
+  html.booting .win.enter, html.booting #dock { animation-play-state: paused; }
 </style>
 </head>
 <body>
@@ -375,7 +389,7 @@
 <!-- top bar -->
 <div id="bar">
   <div class="l">
-    <div class="bar-item" id="logoBtn"><img id="logo" src="../assets/logo/mark-crop.png" alt="parallax"></div>
+    <div class="bar-item" id="logoBtn"><img id="logo" src="../assets/logo/mark.svg" alt="parallax"></div>
   </div>
   <div class="c">
     <div class="cpill"><div class="bar-item" id="bellBtn" title="Notifications on. Click for Do Not Disturb"><svg class="ico bell-on" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><svg class="ico bell-off" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/><path d="M4 4l16 16"/></svg></div><div class="bar-item" id="clock" data-pop="pNC" data-align="center">Mon 27 Oct  02:58</div><div class="bar-item" id="todoBtn" data-pop="pTodo" data-align="center" title="To-do"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></div></div>
@@ -391,7 +405,7 @@
 <!-- logo menu (the Apple-menu equivalent) -->
 <div class="menu" id="logoMenu" style="top:36px;left:8px">
   <div class="lm-head">
-    <div class="lm-mark"><img src="../assets/logo/mark-crop.png" alt=""></div>
+    <div class="lm-mark"><img src="../assets/logo/mark.svg" alt=""></div>
     <div><div class="lm-name">PARALLAX</div><div class="lm-sub">Ubuntu 22.04 · Plasma 5.24</div></div>
   </div>
   <div class="lm-stats">
@@ -551,9 +565,9 @@
 
 <!-- lock -->
 <div class="overlay" id="lock"><div class="clock" id="lockClock">02:58</div><div class="date">Monday, 27 October</div>
-  <div class="pw">Enter Password</div><img src="../assets/logo/mark-crop.png" alt=""></div>
+  <div class="pw">Enter Password</div><img src="../assets/logo/mark.svg" alt=""></div>
 
-<div id="help"><div><b>Ctrl+Space</b> Spotlight</div><div><b>G</b> launchpad</div><div><b>L</b> lock</div><div><b>Esc</b> close</div><div>drag windows by the title</div></div>
+<div id="help"><div><b>Ctrl+Space</b> Spotlight</div><div><b>G</b> launchpad</div><div><b>L</b> lock</div><div><b>B</b> replay boot</div><div><b>Esc</b> close</div><div>drag windows by the title</div></div>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -625,6 +639,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { overlays.forEach(o => $(o).classList.remove('show')); closePops(); return; }
   if (e.ctrlKey && e.code === 'Space') { e.preventDefault(); toggle('#spotlight'); return; }
   if (/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
+  if (e.key === 'b') startBoot();
   if (e.key === 'l') toggle('#lock'); if (e.key === 'g') toggle('#launchpad');
 });
 
@@ -871,8 +886,30 @@ function tick() {
 }
 (function scheduleTick() { tick(); setTimeout(scheduleTick, 60000 - (Date.now() % 60000) + 50); })();
 const start = location.hash.slice(1); if (start) toggle('#' + start);
-setTimeout(() => { if (!dnd) $('#toast').classList.add('show'); }, 1200);
-setTimeout(() => $('#toast').classList.remove('show'), 6500);
+function scheduleToast() {
+  setTimeout(() => { if (!dnd) $('#toast').classList.add('show'); }, 1200);
+  setTimeout(() => $('#toast').classList.remove('show'), 6500);
+}
+
+/* boot: the splash page runs in an iframe and posts 'parallax:done' when its exit animation ends */
+let bootEl = null, bootTimer = 0, toastDone = false;
+function endBoot() {
+  if (!bootEl) return;
+  const el = bootEl; bootEl = null; clearTimeout(bootTimer);
+  document.documentElement.classList.remove('booting');          // desktop entrance animations start now
+  el.classList.add('out'); setTimeout(() => el.remove(), ms('--t-slow') + 80);
+  try { sessionStorage.setItem('parallax.booted', '1'); } catch (e) {}
+  if (!toastDone) { toastDone = true; scheduleToast(); }
+}
+function startBoot() {
+  if (bootEl) return;
+  document.documentElement.classList.add('booting');
+  bootEl = document.createElement('iframe'); bootEl.id = 'boot'; bootEl.title = 'Starting parallax';
+  bootEl.src = '../assets/splash/parallax-splash.html'; document.body.appendChild(bootEl);
+  bootTimer = setTimeout(endBoot, 12000);                       // never trap the user behind a broken splash
+}
+addEventListener('message', e => { if (e.data === 'parallax:done') endBoot(); });
+if (window.__boot) startBoot(); else { toastDone = true; scheduleToast(); }
 </script>
 </body>
 </html>

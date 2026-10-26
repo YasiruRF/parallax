@@ -11,7 +11,7 @@ palette with a single red accent.
 |---|---|
 | `theme/` | Colour scheme, Kvantum theme, Plasma look-and-feel, GTK theme, fonts |
 | `dock/` | Latte Dock layout |
-| `assets/` | Logo and wallpapers |
+| `assets/` | Logo pack (SVG + PNG sizes), wallpapers, boot splash |
 | `preview/` | Browser mock of the desktop (palette, fonts, dock, Spotlight, lock) |
 | `docs/` | Design guide and notes |
 | `packaging/` | `.deb` build |
