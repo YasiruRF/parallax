@@ -115,6 +115,12 @@
   .pop .back { cursor: default; }
   .cc-open { cursor: default; }
 
+  /* control center pages: drill-down slides left, back slides right, height animates */
+  .viewport { overflow: hidden; border-radius: 12px; transition: height .32s cubic-bezier(.2,.8,.2,1); }
+  .track { display: flex; align-items: flex-start; transition: transform .32s cubic-bezier(.2,.8,.2,1); }
+  .page { flex: 0 0 100%; min-width: 0; visibility: hidden; transition: visibility 0s .32s; }
+  .page.active { visibility: visible; transition-delay: 0s; }
+
   /* control center */
   #pCC { width: 340px; }
   .cc { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -200,39 +206,6 @@
 
 
 <!-- popovers -->
-<div class="pop" id="pWifi">
-  <h5><span class="back" data-back>‹&nbsp; Wi-Fi</span> <div class="sw on" data-sw="wifi"></div></h5>
-  <div id="wifiBody">
-    <div class="sub">Known network</div>
-    <div class="row"><div class="grow">Praxis-Lab</div><span class="meta">connected</span><svg width=16 height=16 class="ico" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r=".6"/></svg></div>
-    <hr><div class="sub">Other networks</div>
-    <div class="row"><div class="grow">Dialog 4G</div><svg width=16 height=16 class="ico" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r=".6"/></svg></div>
-    <div class="row"><div class="grow">SLT-Fiber-2G</div><svg width=16 height=16 class="ico" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r=".6"/></svg></div>
-    <div class="row"><div class="grow">Guest</div><svg width=16 height=16 class="ico" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r=".6"/></svg></div>
-    <hr><div class="row">Network Settings…</div>
-  </div>
-</div>
-<div class="pop" id="pBt">
-  <h5><span class="back" data-back>‹&nbsp; Bluetooth</span> <div class="sw on" data-sw="bt"></div></h5>
-  <div id="btBody">
-    <div class="sub">My devices</div>
-    <div class="row"><div class="grow">Headphones</div><span class="meta">82%</span></div>
-    <div class="row"><div class="grow">Mouse</div><span class="meta">64%</span></div>
-    <div class="row"><div class="grow">Keyboard</div><span class="meta">not connected</span></div>
-    <hr><div class="row">Bluetooth Settings…</div>
-  </div>
-</div>
-<div class="pop" id="pSound">
-  <h5><span class="back" data-back>‹&nbsp; Sound</span></h5>
-  <div class="row" style="gap:12px"><div class="slider"><i style="width:60%"></i></div></div>
-  <hr><div class="sub">Output</div>
-  <div class="row"><div class="grow">MacBook Speakers</div><span class="meta">selected</span></div>
-  <div class="row"><div class="grow">Headphones</div></div>
-  <hr><div class="sub">Input</div>
-  <div class="row"><div class="grow">Built-in Microphone</div><span class="meta">selected</span></div>
-  <div class="row"><div class="grow">Headphones Microphone</div></div>
-  <hr><div class="row">Sound Settings…</div>
-</div>
 <div class="pop" id="pBat">
   <h5>Battery <span class="meta" style="font:500 11px var(--font-mono);color:var(--mute)">87%</span></h5>
   <div class="row" style="gap:12px"><div class="bat"><i style="right:4px"></i></div><div class="grow">Power source: Battery<small style="display:block;color:var(--mute);font:500 11px var(--font-mono)">About 4 h 20 min remaining</small></div></div>
@@ -242,8 +215,8 @@
   <div class="row"><div class="grow">Browser</div></div>
   <hr><div class="row">Battery Settings…</div>
 </div>
-<div class="pop" id="pCC">
-  <div class="cc">
+<div class="pop" id="pCC"><div class="viewport" id="ccView"><div class="track" id="ccTrack">
+<div class="page active" id="pgMain"><div class="cc">
     <div class="tile2">
       <div class="row"><div class="ring on" id="ccWifi"><svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r=".6"/></svg></div><div class="grow cc-open" data-open="pWifi"><b>Wi-Fi &nbsp;›</b><small>Praxis-Lab</small></div></div>
       <div class="row"><div class="ring on" id="ccBt"><svg viewBox="0 0 24 24"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg></div><div class="grow cc-open" data-open="pBt"><b>Bluetooth &nbsp;›</b><small>On</small></div></div>
@@ -255,8 +228,41 @@
     <div class="tile2 span"><span class="lbl">Display</span><div class="row" style="padding:0"><div class="slider"><i style="width:72%"></i></div></div></div>
     <div class="tile2 span"><span class="lbl cc-open" data-open="pSound">Sound &nbsp;›</span><div class="row" style="padding:0"><div class="slider"><i style="width:60%"></i></div></div></div>
     <div class="tile2 span"><div class="np"><div class="art"></div><div class="grow"><b>Not playing</b><small>Music</small></div></div></div>
+  </div></div>
+<div class="page" id="pgWifi">
+  <h5><span class="back" data-back>‹&nbsp; Wi-Fi</span> <div class="sw on" data-sw="wifi"></div></h5>
+  <div id="wifiBody">
+    <div class="sub">Known network</div>
+    <div class="row"><div class="grow">Praxis-Lab</div><span class="meta">connected</span><svg width=16 height=16 class="ico" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r=".6"/></svg></div>
+    <hr><div class="sub">Other networks</div>
+    <div class="row"><div class="grow">Dialog 4G</div><svg width=16 height=16 class="ico" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r=".6"/></svg></div>
+    <div class="row"><div class="grow">SLT-Fiber-2G</div><svg width=16 height=16 class="ico" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r=".6"/></svg></div>
+    <div class="row"><div class="grow">Guest</div><svg width=16 height=16 class="ico" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r=".6"/></svg></div>
+    <hr><div class="row">Network Settings…</div>
   </div>
 </div>
+<div class="page" id="pgBt">
+  <h5><span class="back" data-back>‹&nbsp; Bluetooth</span> <div class="sw on" data-sw="bt"></div></h5>
+  <div id="btBody">
+    <div class="sub">My devices</div>
+    <div class="row"><div class="grow">Headphones</div><span class="meta">82%</span></div>
+    <div class="row"><div class="grow">Mouse</div><span class="meta">64%</span></div>
+    <div class="row"><div class="grow">Keyboard</div><span class="meta">not connected</span></div>
+    <hr><div class="row">Bluetooth Settings…</div>
+  </div>
+</div>
+<div class="page" id="pgSound">
+  <h5><span class="back" data-back>‹&nbsp; Sound</span></h5>
+  <div class="row" style="gap:12px"><div class="slider"><i style="width:60%"></i></div></div>
+  <hr><div class="sub">Output</div>
+  <div class="row"><div class="grow">MacBook Speakers</div><span class="meta">selected</span></div>
+  <div class="row"><div class="grow">Headphones</div></div>
+  <hr><div class="sub">Input</div>
+  <div class="row"><div class="grow">Built-in Microphone</div><span class="meta">selected</span></div>
+  <div class="row"><div class="grow">Headphones Microphone</div></div>
+  <hr><div class="row">Sound Settings…</div>
+</div>
+</div></div></div>
 
 <!-- windows -->
 <div class="win" id="w1" style="left:60px;top:70px;width:560px;height:360px;z-index:10">
@@ -366,8 +372,8 @@ document.addEventListener('keydown', e => {
 
 
 /* popovers: one open at a time, right-aligned under the clicked bar item */
-const pops = ['pWifi', 'pBt', 'pSound', 'pBat', 'pCC'];
-function closePops() { pops.forEach(id => $('#' + id).classList.remove('show')); document.querySelectorAll('[data-pop]').forEach(b => b.classList.remove('open')); }
+const pops = ['pBat', 'pCC'];
+function closePops() { pops.forEach(id => $('#' + id).classList.remove('show')); document.querySelectorAll('[data-pop]').forEach(b => b.classList.remove('open')); resetCC(); }
 document.querySelectorAll('[data-pop]').forEach(btn => btn.addEventListener('click', e => {
   e.stopPropagation();
   const pop = $('#' + btn.dataset.pop), was = pop.classList.contains('show');
@@ -386,16 +392,27 @@ document.querySelectorAll('.sw').forEach(sw => sw.addEventListener('click', e =>
 }));
 
 
-/* control center: round button toggles, text opens the detail list in place, back returns */
-let ccLeft = 0;
-function showAt(id, left) { closePops(); const p = $('#' + id); p.classList.add('show'); p.style.left = left + 'px'; }
+/* control center pages */
+const ccPages = { pWifi: 1, pBt: 2, pSound: 3 };
+function goPage(i) {
+  const vp = $('#ccView'), tr = $('#ccTrack'), pg = [...tr.children];
+  const cur = pg.find(p => p.classList.contains('active')) || pg[0];
+  vp.style.height = cur.offsetHeight + 'px'; vp.offsetHeight;   // pin current height so it can animate
+  pg.forEach((p, k) => p.classList.toggle('active', k === i));
+  tr.style.transform = `translateX(${-100 * i}%)`;
+  vp.style.height = pg[i].offsetHeight + 'px';
+}
+function resetCC() {
+  const vp = $('#ccView'), tr = $('#ccTrack'); if (!vp) return;
+  tr.style.transition = 'none'; vp.style.transition = 'none';
+  tr.style.transform = ''; vp.style.height = '';
+  [...tr.children].forEach((p, k) => p.classList.toggle('active', k === 0));
+  tr.offsetHeight; tr.style.transition = ''; vp.style.transition = '';
+}
 $('#ccWifi').addEventListener('click', e => { e.stopPropagation(); document.querySelector('[data-sw=wifi]').click(); });
 $('#ccBt').addEventListener('click', e => { e.stopPropagation(); document.querySelector('[data-sw=bt]').click(); });
-document.querySelectorAll('[data-open]').forEach(el => el.addEventListener('click', e => {
-  e.stopPropagation(); ccLeft = $('#pCC').getBoundingClientRect().left;
-  showAt(el.dataset.open, Math.min(ccLeft, innerWidth - 308));
-}));
-document.querySelectorAll('[data-back]').forEach(el => el.addEventListener('click', e => { e.stopPropagation(); showAt('pCC', ccLeft); }));
+document.querySelectorAll('[data-open]').forEach(el => el.addEventListener('click', e => { e.stopPropagation(); goPage(ccPages[el.dataset.open]); }));
+document.querySelectorAll('[data-back]').forEach(el => el.addEventListener('click', e => { e.stopPropagation(); goPage(0); }));
 
 /* draggable windows; clicking focuses */
 let z = 20;
