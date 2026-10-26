@@ -1,0 +1,83 @@
+# parallax: build plan
+
+macOS-style desktop for Ubuntu 22.04 on KDE Plasma 5.24 + Latte Dock, painted in the Praxis palette.
+Repo: github.com/YasiruRF/parallax (private). Upstream: msavox/cosmoduck-niri (archived approach).
+
+## Why we moved off niri
+The cosmoduck-niri rice was laggy (about 10 always-on Python/GTK daemons, 2 waybars, sleep-ordered
+startup), had duplicated top bars and an empty dock (autopin daemon lost the niri socket, spawn list
+ran twice), and the lock screen would not unlock (suspect: PAM file was just `auth include login`).
+The niri rice is uninstalled; user config backup is at `~/cosmoduck-userconfig-backup.tar.gz`.
+
+## Decisions (agreed 2026-10-27)
+| Area | Decision |
+|---|---|
+| Base | KDE Plasma 5.24 + Latte Dock, X11 session first, Wayland later |
+| Login | Keep GDM. Do NOT install sddm. GNOME session stays as fallback |
+| Shape | macOS shapes: rounded corners, soft shadows, blur |
+| Palette | Exact Praxis, dark only, no light mode |
+| Fonts | Geist (UI, 400/500/600), Geist Mono (small labels), Barlow Condensed 800 (big headings only) |
+| Icons | MacTahoe icons |
+| Window buttons | Traffic lights, red/yellow/green |
+| Branding | Generic. User adds the parallax logo later |
+| Keys | Super acts as Cmd (MSI Windows keyboard). Ctrl stays for in-app shortcuts |
+| Delivery | Theme package (.deb) + one setup script + uninstall script |
+| Hardware | Intel iGPU + RTX 3050, on-demand. `nvidia-smi` currently fails to reach the driver |
+
+Palette (from `praxis-design/Guide_ Colour.png`):
+
+| Token | Hex | Use |
+|---|---|---|
+| Ink | `#0B0B0C` | Page background, desktop |
+| Surface | `#111113` | Panels, windows, dock |
+| Raise | `#19191B` | Hover, inset |
+| Footer mark | `#151517` | Watermarks |
+| Off-white | `#ECECE9` | Text |
+| Mute | `#8D8D92` | Secondary text |
+| Accent | `#C1121F` | Fills, borders, focus, selection (one accent only) |
+| Accent text | `#EF4A4A` | Small red text, red over photos |
+| On accent | `#F4F1EE` | Text on red |
+| Hairline | `#FFFFFF` at 12% (28% strong) | Borders and dividers |
+
+Rules carried over from the guide: one accent, red is about 2% of the screen; hairlines do structure;
+no gradients except a scrim over photos; no em-dashes in any text we write.
+
+## Priorities (in order)
+1. Top bar + Apple-menu equivalent (global menu, logo menu, clock, quick toggles, workspace dots)
+2. Window look (traffic-light buttons, rounded, blur)
+3. Dock with hover zoom + Launchpad-style grid
+4. Spotlight (Super+Space), Mission Control, notification centre
+
+## Phases
+1. **Repo reset.** Move niri `build/` and `rice/` into `archive/niri-backport/`. New layout:
+   `theme/`, `dock/`, `install.sh`, `uninstall.sh`, `packaging/`. Move `praxis-design/` into `docs/`.
+2. **Install Plasma** (user runs sudo): `plasma-desktop kwin-x11 plasma-workspace plasma-nm plasma-pa
+   powerdevil bluedevil kscreen kde-config-gtk-style latte-dock qt5-style-kvantum
+   appmenu-gtk3-module plasma-widgets-addons fonts-inter`. 430 packages, no sddm. If asked for a
+   display manager, keep gdm3.
+3. **Palette and fonts.** Plasma colour scheme + Kvantum theme with the exact hexes. Install Geist,
+   Geist Mono, Barlow Condensed.
+4. **Window look.** Recolour MacTahoe (source in `~/Documents/MacTahoe-gtk-theme`) for Plasma
+   (Kvantum/Aurorae) and GTK. Rounded corners, blur, soft shadows, traffic-light buttons.
+5. **Top bar.** Panel with global menu, logo menu (Settings, Lock, Sleep, Shut down), clock, tray and
+   quick toggles, workspace dots.
+6. **Dock.** Latte floating dock, hover zoom, running indicators, Launchpad grid.
+7. **Spotlight and Mission Control.** Restyle KRunner on Super+Space, Overview on a hotkey,
+   notification centre.
+8. **Lock screen + test.** Style it, then actually test lock and unlock before calling it done.
+9. **Packaging.** `.deb` + `install.sh` + `uninstall.sh`, screenshot pass, push to the repo.
+
+## Notes and risks
+- X11 first because hybrid NVIDIA + Plasma 5.24 Wayland can be rough. Revisit Wayland after the theme works.
+- Global menu works for Qt apps and many GTK apps (needs `appmenu-gtk3-module`); Electron apps
+  (VS Code, Cursor, Chrome) will not show real menus.
+- Super is the Windows key here; no Cmd key. System shortcuts go on Super, app shortcuts stay on Ctrl.
+- Always have an uninstall path and test it. User runs sudo steps via `! sudo ...`.
+- Do not run `apt autoremove` blindly: it can remove packages the user relies on.
+
+## Status
+- [x] Old niri rice uninstalled, user config cleaned (backup kept)
+- [x] Repo created and pushed (YasiruRF/parallax)
+- [x] Design guide read, decisions agreed
+- [ ] Phase 2: user installs Plasma packages
+- [ ] Phases 1, 3 to 9
