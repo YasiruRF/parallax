@@ -2,9 +2,9 @@
    These mirror theme/colors/ParallaxDark.colors (the real Plasma colour scheme).
    Change a value in both places, or the preview will drift from the real desktop. */
 
-@font-face { font-family: "Geist"; src: url("../theme/fonts/Geist%5Bwght%5D.ttf"); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: "Geist Mono"; src: url("../theme/fonts/GeistMono%5Bwght%5D.ttf"); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: "Barlow Condensed"; src: url("../theme/fonts/BarlowCondensed-ExtraBold.ttf"); font-weight: 800; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("../theme/fonts/web/Geist%5Bwght%5D.woff2") format("woff2"), url("../theme/fonts/Geist%5Bwght%5D.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url("../theme/fonts/web/GeistMono%5Bwght%5D.woff2") format("woff2"), url("../theme/fonts/GeistMono%5Bwght%5D.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("../theme/fonts/web/BarlowCondensed-ExtraBold.woff2") format("woff2"), url("../theme/fonts/BarlowCondensed-ExtraBold.ttf") format("truetype"); font-weight: 800; font-display: swap; }
 
 :root {
   /* Praxis palette */

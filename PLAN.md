@@ -111,7 +111,7 @@ Budget: the desktop must idle with no runaway CPU, and every popover, dock zoom 
 7. **Idle work:** clock updates once a minute; nothing polls faster than it displays. Indexing (Baloo) stays off unless wanted.
 8. **Assets:** wallpapers and logos ship as optimised WebP/SVG, fonts are the variable files only.
 
-In the browser preview this is already applied: tokenised motion, dock positions read once per hover and written once per frame, minute-aligned clock, 44 KB wallpaper (was 1.1 MB), font preload.
+Measured results and the findings behind them are in `docs/performance.md`; re-run `tools/perf.py` after touching dock, popovers or window motion.
 
 ## Overnight build (started with the user asleep)
 Live notes: `docs/overnight-log.md`. Final report: `docs/OVERNIGHT-REPORT.md`. Overview of the current preview: `docs/ui-overview.jpg`.

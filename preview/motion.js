@@ -75,7 +75,7 @@ const Motion = (() => {
   }
 
   /* ---------- genie: the real window is cloned into horizontal strips, each moved along a curve ---------- */
-  const N = 40;                                   // strips
+  const N = 28;                                   // strips
   function sanitize(w) {
     const c = w.cloneNode(true);
     c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
