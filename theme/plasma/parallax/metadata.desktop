@@ -9,10 +9,7 @@ X-KDE-PluginInfo-EnabledByDefault=true
 X-Plasma-API=5.0
 
 [ContrastEffect]
-enabled=true
-contrast=0.12
-intensity=1.05
-saturation=1.1
+enabled=false
 
 [AdaptiveTransparency]
-enabled=true
+enabled=false

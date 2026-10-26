@@ -46,6 +46,7 @@ for f in "$ROOT"/theme/colors/*.colors; do install_file "$f" "$DATA/color-scheme
 install_tree "$ROOT/theme/plasma/parallax" "$DATA/plasma/desktoptheme/parallax"
 install_tree "$ROOT/theme/kvantum/Parallax" "$CONF/Kvantum/Parallax"
 install_file "$ROOT/assets/wallpapers/parallax-ink.png" "$DATA/wallpapers/parallax/contents/images/2560x1440.png"
+install_file "$ROOT/assets/logo/mark.svg" "$DATA/icons/hicolor/scalable/apps/parallax.svg"      # the launcher icon (name: parallax)
 install_file "$ROOT/theme/wallpaper-metadata.desktop" "$DATA/wallpapers/parallax/metadata.desktop"
 
 # optional pieces, installed when they exist in this checkout

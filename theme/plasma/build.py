@@ -15,8 +15,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, 'parallax')
 
 STYLE = '''<style type="text/css" id="current-color-scheme">
- .ColorScheme-Background { color:#111113; fill:currentColor; }
- .ColorScheme-Text { color:#ECECE9; fill:currentColor; }
+ .ColorScheme-Background { color:#111113; }
+ .ColorScheme-Text { color:#ECECE9; }
 </style>'''
 
 
@@ -31,7 +31,7 @@ def frame(radius, alpha, border=1.0, margin=None, inset=0):
         # each id carries its own drawing; the transparent rect pins the element's bounds
         return (f'<g id="{pid}"><rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#000" fill-opacity="0"/>{body}</g>')
 
-    def fill(d):  return f'<path class="ColorScheme-Background" fill-opacity="{a}" d="{d}"/>'
+    def fill(d):  return f'<path class="ColorScheme-Background" style="fill:currentColor" fill-opacity="{a}" d="{d}"/>'   # Plasma rewrites the style block, so the fill must be inline
     def line(d):  return f'<path class="ColorScheme-Text" fill="none" stroke="currentColor" stroke-opacity=".14" stroke-width="{border}" d="{d}"/>'
     h = border / 2
     parts = []
@@ -74,13 +74,11 @@ def main():
     # popups and dialogs: big radius, mostly opaque
     write('dialogs/background.svg', frame(18, 0.94))
     write('widgets/tooltip.svg', frame(10, 0.96, margin=7))
-    # panels: pill-like, glassy
-    write('widgets/panel-background.svg', frame(11, 0.88, margin=4))
+    # panels intentionally use Plasma's default frame: my nine-patch panel frame stitched with stair-step edges,
+    # and the default one follows the colours file anyway
     write('widgets/background.svg', frame(14, 0.92, margin=10))
     write('translucent/dialogs/background.svg', frame(18, 0.86))
-    write('translucent/widgets/panel-background.svg', frame(11, 0.78, margin=4))
     write('opaque/dialogs/background.svg', frame(18, 1.0))
-    write('opaque/widgets/panel-background.svg', frame(11, 1.0, margin=4))
     # colours come from the shared Parallax Dark scheme
     shutil.copy(os.path.join(HERE, '..', 'colors', 'ParallaxDark.colors'), os.path.join(OUT, 'colors'))
     with open(os.path.join(OUT, 'metadata.desktop'), 'w') as f:
@@ -95,13 +93,10 @@ X-KDE-PluginInfo-EnabledByDefault=true
 X-Plasma-API=5.0
 
 [ContrastEffect]
-enabled=true
-contrast=0.12
-intensity=1.05
-saturation=1.1
+enabled=false
 
 [AdaptiveTransparency]
-enabled=true
+enabled=false
 ''')
     print('wrote', OUT)
 

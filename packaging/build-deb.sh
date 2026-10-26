@@ -6,6 +6,7 @@
 # The package only places files under /usr/share and two commands under /usr/bin. It changes no user's settings:
 #   parallax-apply     switch the current user's Plasma profile to the theme (backs up what it changes)
 #   parallax-restore   put the previous settings back
+#   parallax-layout    rebuild the top bar in a running session (a fresh Plasma profile gets it automatically)
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VERSION="${PARALLAX_VERSION:-0.1.0}"
@@ -37,6 +38,8 @@ cp -a "$ROOT/assets/logo" "$STAGE/usr/share/parallax-desktop/logo"
 mkdir -p "$STAGE/usr/bin"
 install -m 0755 "$ROOT/theme/apply.sh"   "$STAGE/usr/bin/parallax-apply"
 install -m 0755 "$ROOT/theme/restore.sh" "$STAGE/usr/bin/parallax-restore"
+mkdir -p "$STAGE/usr/share/parallax-desktop/layout"; cp "$ROOT/theme/layout/top-bar.js" "$STAGE/usr/share/parallax-desktop/layout/"
+install -m 0755 "$ROOT/theme/layout/apply-layout.sh" "$STAGE/usr/bin/parallax-layout"
 
 # licences and notices
 mkdir -p "$STAGE/usr/share/doc/$PKG"

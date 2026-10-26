@@ -180,6 +180,8 @@ def main():
     open(os.path.join(c, 'splash', 'Splash.qml'), 'w').write(SPLASH)
     for n in ('mark', 'wordmark'):
         shutil.copy(os.path.join(REPO, 'assets', 'logo', n + '.svg'), os.path.join(c, 'splash', 'images', n + '.svg'))
+    os.makedirs(os.path.join(c, 'layouts'))
+    shutil.copy(os.path.join(REPO, 'theme', 'layout', 'top-bar.js'), os.path.join(c, 'layouts', 'org.kde.plasma.desktop-layout.js'))
     open(os.path.join(c, 'defaults'), 'w').write(DEFAULTS)
     json.dump(METADATA, open(os.path.join(OUT, 'metadata.json'), 'w'), indent=2)
     print('wrote', OUT)
