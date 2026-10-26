@@ -20,6 +20,10 @@
   --hairline: rgba(255, 255, 255, 0.12);
   --hairline-strong: rgba(255, 255, 255, 0.28);
 
+  /* the one hover/selection language, used by every interactive item */
+  --hover-bg: var(--accent);
+  --hover-fg: var(--on-accent);
+
   /* macOS traffic lights (user choice) */
   --tl-close: #ff5f57;
   --tl-min: #febc2e;
