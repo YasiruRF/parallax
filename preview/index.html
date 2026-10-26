@@ -17,7 +17,7 @@
   /* two compact floating pills (logo left, status right) that hug their content */
   #bar { position: fixed; top: 6px; left: 8px; right: 8px; height: 22px; z-index: 50; display: flex; align-items: center;
     justify-content: space-between; pointer-events: none; }
-  #bar .l, #bar .r { pointer-events: auto; display: flex; align-items: center; gap: 2px; height: 22px; padding: 0 3px; border-radius: 11px;
+  #bar .l, #bar .c, #bar .r { pointer-events: auto; display: flex; align-items: center; gap: 2px; height: 22px; padding: 0 3px; border-radius: 11px;
     background: rgba(11,11,12,.72); backdrop-filter: var(--blur); box-shadow: var(--shadow-small), 0 0 0 1px var(--hairline); }
   .bar-item { padding: 1px 8px; border-radius: 8px; height: 18px; display: flex; align-items: center; cursor: default; white-space: nowrap; }
   .bar-item:hover, .bar-item.open { background: var(--raise); }
@@ -214,11 +214,35 @@
   .bat-ico .lvl { fill: var(--offwhite); stroke: none; }
   .bar-item:hover .bat-ico, .bar-item.open .bat-ico { stroke: var(--hover-fg); }
   .bar-item:hover .bat-ico .lvl, .bar-item.open .bat-ico .lvl { fill: var(--hover-fg); }
+  #bar .c { position: absolute; left: 50%; transform: translateX(-50%); }
+
   /* workspace dots: bigger hit area, same red hover as everything else */
   .dots i { position: relative; cursor: default; transition: background .15s, opacity .15s, transform .15s; }
   .dots i::after { content: ""; position: absolute; inset: -7px -4px; }
   .dots i:hover { background: var(--hover-bg); opacity: 1; transform: scale(1.25); }
   .win { will-change: transform; }
+  /* notification centre (opens from the centred clock) */
+  #pNC { width: 360px; }
+  .nc-sub { display: block; font: 500 10px var(--font-mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--mute); padding: 6px 10px 2px; }
+  .nc-date { font: 600 20px var(--font-ui); padding: 0 10px 8px; }
+  #pNC .row small, .nc-note small { display: block; color: var(--mute); font: 500 11px var(--font-mono); margin-top: 2px; }
+  #pNC .row .ring.on { background: var(--accent); box-shadow: none; }
+  .cal-h { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 8px; font-weight: 600; }
+  .cal-h button { all: unset; width: 24px; height: 24px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--mute); }
+  .cal-h button:hover { background: var(--hover-bg); color: var(--hover-fg); }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 12px; padding: 0 4px 4px; }
+  .cal b { color: var(--mute); font: 500 10px var(--font-mono); padding: 4px 0; }
+  .cal i { font-style: normal; padding: 6px 0; border-radius: 50%; }
+  .cal i:hover { background: var(--hover-bg); color: var(--hover-fg); }
+  .cal i.today { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .nc-head { display: flex; justify-content: space-between; align-items: center; padding: 4px 10px 4px; }
+  .nc-clear { font: 500 11px var(--font-mono); color: var(--mute); padding: 2px 8px; border-radius: 8px; }
+  .nc-clear:hover { background: var(--hover-bg); color: var(--hover-fg); }
+  .row.note { align-items: flex-start; }
+  .row.note .appico { width: 30px; height: 30px; border-radius: 9px; background: var(--raise); box-shadow: inset 0 0 0 1px var(--hairline); display: flex; align-items: center; justify-content: center; flex: none; }
+  .row.note .appico svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  #ncList.dnd { opacity: .4; }
+  .nc-empty { padding: 20px; text-align: center; color: var(--mute); }
 </style>
 </head>
 <body>
@@ -229,12 +253,15 @@
   <div class="l">
     <div class="bar-item" id="logoBtn"><img id="logo" src="../assets/logo/mark-crop.png" alt="parallax"></div>
   </div>
+  <div class="c">
+    <div class="bar-item" id="clock" data-pop="pNC" data-align="center">Mon 27 Oct  02:58</div>
+  </div>
   <div class="r">
+    <div class="bar-item" id="dndIcon" style="display:none"><svg class="ico" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></div>
     <div class="dots" id="dots"><i class="on" data-ws="0" title="Desktop 1"></i><i data-ws="1" title="Desktop 2"></i><i data-ws="2" title="Desktop 3"></i><i data-ws="3" title="Desktop 4"></i></div>
     <div class="bar-item" id="spotBtn"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></div>
     <div class="bar-item" data-pop="pBat"><span id="batPct">87%</span><svg class="bat-ico" viewBox="0 0 28 14" width="22" height="11"><rect x=".75" y=".75" width="23.5" height="12.5" rx="4"/><path d="M26.2 5v4"/><rect x="3" y="3" width="16.5" height="8" rx="2.2" class="lvl"/></svg></div>
     <div class="bar-item" data-pop="pCC"><svg class="ico" viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></div>
-    <div class="bar-item" id="clock">Mon 27 Oct  02:58</div>
   </div>
 </div>
 
@@ -284,7 +311,7 @@
       <div class="row"><div class="ring on" id="ccBt"><svg viewBox="0 0 24 24"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg></div><div class="grow cc-open" data-open="pBt"><b>Bluetooth &nbsp;›</b><small>On</small></div></div>
     </div>
     <div class="tile2">
-      <div class="row"><div class="ring"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></div><div class="grow"><b>Focus</b><small>Off</small></div></div>
+      <div class="row"><div class="ring" id="ccFocus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></div><div class="grow"><b>Focus</b><small id="ccFocusTxt">Off</small></div></div>
       <div class="row"><div class="ring"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg></div><div class="grow"><b>Mirror</b></div></div>
     </div>
     <div class="tile2 span"><span class="lbl">Display</span><div class="row" style="padding:0"><div class="slider"><i style="width:72%"></i></div></div></div>
@@ -325,6 +352,24 @@
   <hr><div class="row">Sound Settings…</div>
 </div>
 </div></div></div>
+
+<div class="pop" id="pNC">
+  <span class="nc-sub">Today</span>
+  <div class="nc-date" id="ncDate">Tuesday, 27 October</div>
+  <div class="row"><div class="ring" id="ncMoon"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></div><div class="grow">Do Not Disturb<small id="ncDndTxt">Off</small></div><div class="sw" data-sw="dnd"></div></div>
+  <hr>
+  <div class="cal-h"><button id="calPrev">‹</button><span id="calTitle"></span><button id="calNext">›</button></div>
+  <div class="cal" id="calGrid"></div>
+  <hr>
+  <div class="nc-head"><span class="nc-sub" style="padding:0">Notifications</span><span class="nc-clear" id="ncClear">Clear</span></div>
+  <div id="ncList">
+    <div class="row note"><div class="appico"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></div><div class="grow"><b>Install complete</b><small>7 files in ~/.local/share</small></div><span class="meta">now</span></div>
+    <div class="row note"><div class="appico"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></div><div class="grow"><b>Team sync</b><small>Starts in 15 minutes</small></div><span class="meta">3m</span></div>
+    <div class="row note"><div class="appico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 10l3 2-3 2M12 15h5"/></svg></div><div class="grow"><b>Build finished</b><small>parallax · exit code 0</small></div><span class="meta">12m</span></div>
+    <div class="row note"><div class="appico"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></div><div class="grow"><b>3 updates available</b><small>Software</small></div><span class="meta">1h</span></div>
+  </div>
+  <div class="nc-empty" id="ncEmpty" style="display:none">No new notifications</div>
+</div>
 
 <!-- windows -->
 <div class="win" data-ws="0" id="w1" style="left:60px;top:70px;width:560px;height:360px;z-index:10">
@@ -443,7 +488,7 @@ document.addEventListener('keydown', e => {
 
 
 /* popovers: one open at a time, right-aligned under the clicked bar item */
-const pops = ['pBat', 'pCC'];
+const pops = ['pBat', 'pCC', 'pNC'];
 function closePops() { pops.forEach(id => $('#' + id).classList.remove('show')); document.querySelectorAll('[data-pop]').forEach(b => b.classList.remove('open')); resetCC(); }
 document.querySelectorAll('[data-pop]').forEach(btn => btn.addEventListener('click', e => {
   e.stopPropagation();
@@ -452,13 +497,15 @@ document.querySelectorAll('[data-pop]').forEach(btn => btn.addEventListener('cli
   if (was) return;
   const r = btn.getBoundingClientRect();
   pop.classList.add('show'); btn.classList.add('open');
-  pop.style.left = Math.min(r.right - pop.offsetWidth + 8, innerWidth - pop.offsetWidth - 8) + 'px';
+  pop.style.left = (btn.dataset.align === 'center' ? Math.max(8, r.left + r.width / 2 - pop.offsetWidth / 2)
+    : Math.min(r.right - pop.offsetWidth + 8, innerWidth - pop.offsetWidth - 8)) + 'px';
 }));
 document.addEventListener('click', e => { if (!e.target.closest('.pop')) closePops(); });
 document.querySelectorAll('.sw').forEach(sw => sw.addEventListener('click', e => {
   e.stopPropagation(); sw.classList.toggle('on');
   const on = sw.classList.contains('on'), k = sw.dataset.sw;
   if (k === 'wifi') { $('#wifiBody').classList.toggle('off', !on); $('#ccWifi').classList.toggle('on', on); }
+  if (k === 'dnd') setDnd(on);
   if (k === 'bt') { $('#btBody').classList.toggle('off', !on); $('#ccBt').classList.toggle('on', on); }
 }));
 
@@ -498,6 +545,37 @@ function setWs(n, animate = true) {
 document.querySelectorAll('#dots i').forEach(d => d.addEventListener('click', () => setWs(+d.dataset.ws)));
 setWs(0, false);
 
+/* do not disturb: one switch shared by the notification panel and Control Center's Focus tile */
+let dnd = false;
+function setDnd(on) {
+  dnd = on;
+  $('#dndIcon').style.display = on ? 'flex' : 'none';
+  $('#ncMoon').classList.toggle('on', on); $('#ccFocus').classList.toggle('on', on);
+  $('#ncDndTxt').textContent = on ? 'On · notifications silenced' : 'Off';
+  $('#ccFocusTxt').textContent = on ? 'Do Not Disturb' : 'Off';
+  $('#ncList').classList.toggle('dnd', on);
+  if (on) $('#toast').classList.remove('show');
+}
+$('#ccFocus').addEventListener('click', e => { e.stopPropagation(); document.querySelector('[data-sw=dnd]').click(); });
+
+/* notifications */
+$('#ncClear').addEventListener('click', e => { e.stopPropagation(); $('#ncList').innerHTML = ''; $('#ncEmpty').style.display = 'block'; });
+
+/* calendar */
+let calOff = 0;
+function renderCal() {
+  const now = new Date(), d = new Date(now.getFullYear(), now.getMonth() + calOff, 1);
+  const first = (d.getDay() + 6) % 7, days = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  $('#calTitle').textContent = d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+  let h = ['M','T','W','T','F','S','S'].map(x => `<b>${x}</b>`).join('') + '<span></span>'.repeat(first);
+  for (let i = 1; i <= days; i++) h += `<i class="${calOff === 0 && i === now.getDate() ? 'today' : ''}">${i}</i>`;
+  $('#calGrid').innerHTML = h;
+  $('#ncDate').textContent = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+$('#calPrev').addEventListener('click', e => { e.stopPropagation(); calOff--; renderCal(); });
+$('#calNext').addEventListener('click', e => { e.stopPropagation(); calOff++; renderCal(); });
+renderCal();
+
 /* draggable windows; clicking focuses */
 let z = 20;
 document.querySelectorAll('.win').forEach(w => {
@@ -522,7 +600,7 @@ function tick() {
 }
 tick(); setInterval(tick, 10000);
 const start = location.hash.slice(1); if (start) toggle('#' + start);
-setTimeout(() => $('#toast').classList.add('show'), 1200);
+setTimeout(() => { if (!dnd) $('#toast').classList.add('show'); }, 1200);
 setTimeout(() => $('#toast').classList.remove('show'), 6500);
 </script>
 </body>
