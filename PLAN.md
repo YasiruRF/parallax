@@ -112,6 +112,47 @@ Budget: the desktop must idle with no runaway CPU, and every popover, dock zoom 
 
 In the browser preview this is already applied: tokenised motion, dock positions read once per hover and written once per frame, minute-aligned clock, 44 KB wallpaper (was 1.1 MB), font preload.
 
+## Overnight build (started with the user asleep)
+Live notes: `docs/overnight-log.md`. Final report: `docs/OVERNIGHT-REPORT.md`. Overview of the current preview: `docs/ui-overview.jpg`.
+
+### Constraints I worked under
+- No sudo (needs a password). Everything that needs root is written to `scripts/morning.sh` and **not run**.
+- Nothing is written to the real `~/.config` or the GNOME session. Plasma is tested in a nested session with a throwaway `HOME`.
+- Questions I could not ask are answered with the recommended default (below) and re-listed in the report.
+
+### Facts found on this machine (they shape the plan)
+| Finding | Consequence |
+|---|---|
+| `/etc/pam.d/kde` does **not** exist (no package provides it) | Plasma's lock screen has no PAM service, so unlock would fail: the same class of bug that locked the user out of the niri session. The `.deb` ships `/etc/pam.d/kde`; the morning script verifies lock and unlock before anything else |
+| KWin 5.24 has Magic Lamp, Present Windows, Desktop Grid, Slide, Blur | Genie, overview, desktop switching and glass are native, no daemons |
+| KWin 5.24 has **no** Shake Cursor effect | Pointer-locate stays a preview feature; the real desktop needs a later decision |
+| MacTahoe GTK theme source is present, MacTahoe icon theme is not | GTK theme is generated from source; icons are cloned (network is available) |
+| Xephyr, Xvfb, `startplasma-x11`, `lookandfeeltool`, `sassc`, `fakeroot`, `dpkg-deb` all present | Nested testing and an unprivileged `.deb` build are possible |
+
+### Defaults I used for the questions I could not ask
+1. Real Plasma theme first, preview polish alternating.
+2. Test in a nested session I can screenshot, with a throwaway HOME.
+3. Top bar: three small Latte panels where possible; fall back to one transparent panel with pill-styled widgets.
+4. GTK apps: recolour MacTahoe to the palette.
+
+### Build order and what counts as done
+| # | Piece | Done when |
+|---|---|---|
+| 1 | Preview: wallpaper from the vector logo, Praxis footer in the logo menu, shake-to-find pointer | visible in preview, screenshotted |
+| 2 | Preview performance pass | `tools/perf.py` before/after table in the report, idle recalcs near zero |
+| 3 | Nested Plasma harness | screenshot of a nested Plasma session with a throwaway HOME |
+| 4 | Kvantum theme | `kvantumpreview` screenshot with the palette |
+| 5 | Plasma desktop theme (panel, popups, tooltips) | applied in nested session |
+| 6 | Window decoration (Aurorae, traffic lights, 18 px radius) | decorated window in nested session |
+| 7 | KWin config (Magic Lamp, Present Windows, Desktop Grid, Slide, Blur) | script writes it, effects load |
+| 8 | Look-and-feel package (defaults, panel layout, splash, lock screen) | `lookandfeeltool` applies it, greeter renders in `--testing` mode |
+| 9 | Latte dock layout | dock with zoom in nested session (best effort) |
+| 10 | GTK theme (MacTahoe recoloured) and icons | GTK app renders with palette |
+| 11 | Plymouth boot theme | files built; **untested** (needs a reboot and root) |
+| 12 | `.deb`, `install.sh` / `uninstall.sh` round trip, `scripts/morning.sh` | `.deb` builds, round trip leaves no residue |
+
+Anything not finished is listed as such in the report, not hidden.
+
 ## Notes and risks
 - X11 first because hybrid NVIDIA + Plasma 5.24 Wayland can be rough. Revisit Wayland after the theme works.
 - No global app menu (dropped by the user), so `appmenu-gtk3-module` is not needed.
@@ -123,5 +164,6 @@ In the browser preview this is already applied: tokenised motion, dock positions
 - [x] Old niri rice uninstalled, user config cleaned (backup kept)
 - [x] Repo created and pushed (YasiruRF/parallax)
 - [x] Design guide read, decisions agreed
-- [ ] Phase 2: user installs Plasma packages
-- [ ] Phases 1, 3 to 9
+- [x] Phase 2: Plasma packages installed by the user
+- [x] Browser preview of the whole UI (bar, dock, windows, motion, boot)
+- [ ] Real Plasma theme: see the overnight build table above
