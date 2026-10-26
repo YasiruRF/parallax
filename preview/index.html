@@ -267,8 +267,7 @@
   .row.note, .row.td { transition: transform var(--t-base) var(--ease-io), opacity var(--t-fast), height var(--t-base) var(--ease-io) .1s, padding var(--t-base) var(--ease-io) .1s, margin var(--t-base) var(--ease-io) .1s, background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease); overflow: hidden; }
   .row.note.out, .row.td.out { transform: translateX(110%); opacity: 0; height: 0 !important; padding-top: 0; padding-bottom: 0; margin: 0; }
   /* to-do pill (next to the clock) and dropdown */
-  /* clock pill = [spacer][clock][to-do icon]; spacer and icon are equal width, so the clock text is exactly centred */
-  #bar .cpill::before { content: ""; width: 30px; flex: none; }
+  /* clock pill = [bell][clock][to-do icon]; bell and icon are equal width, so the clock text is exactly centred */
   #todoBtn { width: 30px; padding: 0; justify-content: center; }
   #todoBtn .ico { width: 14px; height: 14px; flex: none; }
   #pTodo { width: 340px; }
@@ -360,6 +359,14 @@
   .app:hover .tip { transform: none; }
   .app.bounce .tile { animation: bounce var(--t-slow) var(--ease-io); }
   @keyframes bounce { 0%, 100% { translate: 0 0; } 35% { translate: 0 -18px; } 65% { translate: 0 0; } 82% { translate: 0 -6px; } }
+  /* notification bell: left of the clock, shows Do Not Disturb state; click toggles it */
+  #bellBtn { position: relative; width: 30px; padding: 0; justify-content: center; }
+  #bellBtn .ico { position: absolute; transition: opacity var(--t-fast) var(--ease), transform var(--t-fast) var(--ease), stroke var(--t-fast) var(--ease); }
+  #bellBtn .bell-off { opacity: 0; transform: scale(.7); }
+  #bellBtn.dnd .bell-on { opacity: 0; transform: scale(.7); }
+  #bellBtn.dnd .bell-off { opacity: 1; transform: none; }
+  #bellBtn.ring .bell-on { animation: ring var(--t-slow) var(--ease-io); transform-origin: 50% 15%; }
+  @keyframes ring { 20% { rotate: 14deg; } 40% { rotate: -11deg; } 60% { rotate: 7deg; } 80% { rotate: -3deg; } }
 </style>
 </head>
 <body>
@@ -371,10 +378,9 @@
     <div class="bar-item" id="logoBtn"><img id="logo" src="../assets/logo/mark-crop.png" alt="parallax"></div>
   </div>
   <div class="c">
-    <div class="cpill"><div class="bar-item" id="clock" data-pop="pNC" data-align="center">Mon 27 Oct  02:58</div><div class="bar-item" id="todoBtn" data-pop="pTodo" data-align="center" title="To-do"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></div></div>
+    <div class="cpill"><div class="bar-item" id="bellBtn" title="Notifications on. Click for Do Not Disturb"><svg class="ico bell-on" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><svg class="ico bell-off" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/><path d="M4 4l16 16"/></svg></div><div class="bar-item" id="clock" data-pop="pNC" data-align="center">Mon 27 Oct  02:58</div><div class="bar-item" id="todoBtn" data-pop="pTodo" data-align="center" title="To-do"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></div></div>
   </div>
   <div class="r">
-    <div class="bar-item" id="dndIcon" style="display:none"><svg class="ico" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></div>
     <div class="dots" id="dots"><i class="on" data-ws="0" title="Desktop 1"></i><i data-ws="1" title="Desktop 2"></i><i data-ws="2" title="Desktop 3"></i><i data-ws="3" title="Desktop 4"></i></div>
     <div class="bar-item" id="spotBtn"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></div>
     <div class="bar-item" data-pop="pBat"><span id="batPct">87%</span><svg class="bat-ico" viewBox="0 0 28 14" width="22" height="11"><rect x=".75" y=".75" width="23.5" height="12.5" rx="4"/><path d="M26.2 5v4"/><rect x="3" y="3" width="16.5" height="8" rx="2.2" class="lvl"/></svg></div>
@@ -689,13 +695,16 @@ setWs(0, false);
 let dnd = false;
 function setDnd(on) {
   dnd = on;
-  $('#dndIcon').style.display = on ? 'flex' : 'none';
+  $('#bellBtn').classList.toggle('dnd', on);
+  $('#bellBtn').title = on ? 'Do Not Disturb is on. Click to turn off' : 'Notifications on. Click for Do Not Disturb';
+  if (!on) { $('#bellBtn').classList.add('ring'); setTimeout(() => $('#bellBtn').classList.remove('ring'), ms('--t-slow')); }
   $('#ncMoon').classList.toggle('on', on); $('#ccFocus').classList.toggle('on', on);
   $('#ncDndTxt').textContent = on ? 'On · notifications silenced' : 'Off';
   $('#ccFocusTxt').textContent = on ? 'Do Not Disturb' : 'Off';
   $('#ncList').classList.toggle('dnd', on);
   if (on) $('#toast').classList.remove('show');
 }
+$('#bellBtn').addEventListener('click', e => { e.stopPropagation(); document.querySelector('[data-sw=dnd]').click(); });
 $('#ccFocus').addEventListener('click', e => { e.stopPropagation(); document.querySelector('[data-sw=dnd]').click(); });
 
 /* notifications */
