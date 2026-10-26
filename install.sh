@@ -31,6 +31,7 @@ install_tree() {  # install_tree <src dir> <dest dir>
 if command -v python3 >/dev/null 2>&1; then
   python3 "$ROOT/theme/plasma/build.py" >/dev/null
   python3 "$ROOT/theme/kvantum/build.py" >/dev/null
+  python3 "$ROOT/theme/aurorae/build.py" >/dev/null
 fi
 
 # fonts

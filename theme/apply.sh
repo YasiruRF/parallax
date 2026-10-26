@@ -50,7 +50,7 @@ fi
 
 # KWin: native effects instead of daemons (Magic Lamp = genie, Present Windows / Desktop Grid = Mission Control, Slide = desktops)
 w kwinrc Plugins magiclampEnabled true
-w kwinrc Plugins squashEnabled false
+w kwinrc Plugins kwin4_effect_squashEnabled false
 w kwinrc Plugins presentwindowsEnabled true
 w kwinrc Plugins desktopgridEnabled true
 w kwinrc Plugins slideEnabled true
