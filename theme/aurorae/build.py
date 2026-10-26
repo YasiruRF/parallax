@@ -86,6 +86,11 @@ RC = f'''[General]
 Name=Parallax
 Comment=Rounded titlebar with traffic-light buttons, Praxis palette
 AnimationTime=150
+ActiveTextColor=#ECECE9
+InactiveTextColor=#8D8D92
+ActiveTextShadowColor=#00000000
+InactiveTextShadowColor=#00000000
+TitleAlignment=Center
 
 [Layout]
 BorderLeft=1
