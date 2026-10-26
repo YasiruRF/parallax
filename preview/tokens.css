@@ -31,8 +31,8 @@
   --tl-off: #3a3a3d;
 
   /* macOS shape language */
-  --radius-window: 12px;
-  --radius-dock: 20px;
+  --radius-window: 18px;
+  --radius-dock: 22px;
   --radius-tile: 14px;
   --blur: saturate(140%) blur(24px);
   --shadow-window: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--hairline);

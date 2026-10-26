@@ -267,11 +267,10 @@
   .row.note, .row.td { transition: transform var(--t-base) var(--ease-io), opacity var(--t-fast), height var(--t-base) var(--ease-io) .1s, padding var(--t-base) var(--ease-io) .1s, margin var(--t-base) var(--ease-io) .1s, background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease); overflow: hidden; }
   .row.note.out, .row.td.out { transform: translateX(110%); opacity: 0; height: 0 !important; padding-top: 0; padding-bottom: 0; margin: 0; }
   /* to-do pill (next to the clock) and dropdown */
-  #todoBtn { gap: 7px; width: 210px; }
+  /* clock pill = [spacer][clock][to-do icon]; spacer and icon are equal width, so the clock text is exactly centred */
+  #bar .cpill::before { content: ""; width: 30px; flex: none; }
+  #todoBtn { width: 30px; padding: 0; justify-content: center; }
   #todoBtn .ico { width: 14px; height: 14px; flex: none; }
-  #todoText { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .cnt { font: 500 10px var(--font-mono); color: var(--mute); padding-left: 2px; }
-  #todoBtn:hover .cnt, #todoBtn.open .cnt { color: var(--hover-fg); }
   #pTodo { width: 340px; }
   .td-add { display: flex; align-items: center; gap: 8px; margin: 4px 6px 8px; padding: 0 12px; height: 34px; border-radius: 10px; background: var(--raise);
     box-shadow: inset 0 0 0 1px var(--hairline); transition: box-shadow var(--t-fast) var(--ease); }
@@ -312,6 +311,55 @@
   .pop h5 .back, .lp .tile, .app .tile, .sw {
     transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease); }
   .bar-item .ico, .bat-ico, .bat-ico .lvl, .app .tile svg { transition: stroke var(--t-fast) var(--ease), fill var(--t-fast) var(--ease); }
+  /* ---------- windows: shared motion, focus fade, traffic-light glyphs ---------- */
+  .win { scale: 1; opacity: 1; visibility: visible;
+    transition: transform var(--t-slow) var(--ease), scale var(--t-base) var(--ease), translate var(--t-base) var(--ease-io),
+      opacity var(--t-base) var(--ease), box-shadow var(--t-base) var(--ease), visibility 0s; }
+  .win.closed, .win.mini { visibility: hidden; pointer-events: none; opacity: 0;
+    transition: transform var(--t-slow) var(--ease), scale var(--t-base) var(--ease), translate var(--t-base) var(--ease-io),
+      opacity var(--t-base) var(--ease), box-shadow var(--t-base) var(--ease), visibility 0s var(--t-base); }
+  .win.closed { scale: .94; } .win.mini { scale: .15; }
+  .win.instant { transition: none; }
+  .win.resizing { transition: transform var(--t-slow) var(--ease), scale var(--t-base) var(--ease), opacity var(--t-base) var(--ease),
+      box-shadow var(--t-base) var(--ease), left var(--t-base) var(--ease), top var(--t-base) var(--ease),
+      width var(--t-base) var(--ease), height var(--t-base) var(--ease); }
+  .win.enter { animation: winIn var(--t-base) var(--ease) both; }
+  @keyframes winIn { from { opacity: 0; scale: .96; translate: 0 10px; } }
+  .win.dragging { box-shadow: 0 32px 80px rgba(0,0,0,.6), 0 0 0 1px var(--hairline-strong); transition: none; }
+  .title { cursor: grab; } .win.dragging .title { cursor: grabbing; }
+  .title b { transition: color var(--t-fast) var(--ease); }
+  .lights i { display: flex; align-items: center; justify-content: center; font: 700 9px/1 var(--font-ui); color: transparent; cursor: default;
+    transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease); }
+  .lights:hover i { color: rgba(0,0,0,.6); }
+  .lights i:nth-child(1)::before { content: "\00d7"; } .lights i:nth-child(2)::before { content: "\2212"; } .lights i:nth-child(3)::before { content: "+"; }
+  .win.inactive .lights:hover i:nth-child(1) { background: var(--tl-close); }
+  .win.inactive .lights:hover i:nth-child(2) { background: var(--tl-min); }
+  .win.inactive .lights:hover i:nth-child(3) { background: var(--tl-max); }
+
+  /* ---------- icons: file tiles match dock tiles; sidebar gets glyphs ---------- */
+  .file { padding: 8px 4px 6px; }
+  .file i, .file i.doc { display: flex; align-items: center; justify-content: center; width: 54px; height: 54px; margin: 0 auto 6px;
+    border-radius: var(--radius-tile); background: var(--raise); box-shadow: inset 0 0 0 1px var(--hairline);
+    transition: background-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease); }
+  .file i svg { width: 26px; height: 26px; fill: none; stroke: var(--offwhite); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: stroke var(--t-fast) var(--ease); }
+  .file:hover i, .file.sel i { background: rgba(255,255,255,.2); box-shadow: none; }
+  .file.sel { background: var(--hover-bg); color: var(--hover-fg); }
+  .side div:not(h6) { display: flex; align-items: center; gap: 8px; }
+  .side div svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---------- dock: same glass as the bar, popover-style tooltips, launch motion ---------- */
+  #dock { background: rgba(11,11,12,.72); animation: dockIn var(--t-slow) var(--ease) .15s both; }
+  @keyframes dockIn { from { opacity: 0; translate: 0 40px; } }
+  .app .tile { transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease), transform var(--t-fast) var(--ease); }
+  .app:active .tile { transform: scale(.92); }
+  .app::after { content: ""; position: absolute; bottom: -7px; width: 4px; height: 4px; border-radius: 50%; background: var(--offwhite);
+    transform: scale(0); opacity: 0; transition: transform var(--t-fast) var(--ease), opacity var(--t-fast) var(--ease); }
+  .app.run::after { transform: scale(1); opacity: 1; } .app.mini::after { opacity: .45; }
+  .app .tip { padding: 5px 11px; border-radius: 10px; background: rgba(17,17,19,.86); backdrop-filter: var(--blur); box-shadow: var(--shadow-small), 0 0 0 1px var(--hairline);
+    transform: translateY(6px); transition: opacity var(--t-fast) var(--ease), transform var(--t-fast) var(--ease); }
+  .app:hover .tip { transform: none; }
+  .app.bounce .tile { animation: bounce var(--t-slow) var(--ease-io); }
+  @keyframes bounce { 0%, 100% { translate: 0 0; } 35% { translate: 0 -18px; } 65% { translate: 0 0; } 82% { translate: 0 -6px; } }
 </style>
 </head>
 <body>
@@ -323,8 +371,7 @@
     <div class="bar-item" id="logoBtn"><img id="logo" src="../assets/logo/mark-crop.png" alt="parallax"></div>
   </div>
   <div class="c">
-    <div class="cpill"><div class="bar-item" id="clock" data-pop="pNC" data-align="center">Mon 27 Oct  02:58</div></div>
-    <div class="todo"><div class="bar-item" id="todoBtn" data-pop="pTodo" data-align="left"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg><span id="todoText"></span><span class="cnt" id="todoCnt"></span></div></div>
+    <div class="cpill"><div class="bar-item" id="clock" data-pop="pNC" data-align="center">Mon 27 Oct  02:58</div><div class="bar-item" id="todoBtn" data-pop="pTodo" data-align="center" title="To-do"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></div></div>
   </div>
   <div class="r">
     <div class="bar-item" id="dndIcon" style="display:none"><svg class="ico" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></div>
@@ -586,7 +633,7 @@ document.querySelectorAll('[data-pop]').forEach(btn => btn.addEventListener('cli
   if (was) return;
   const r = btn.getBoundingClientRect();
   pop.classList.add('show'); btn.classList.add('open');
-  pop.style.left = (btn.dataset.align === 'center' ? Math.max(8, r.left + r.width / 2 - pop.offsetWidth / 2)
+  pop.style.left = (btn.dataset.align === 'center' ? (c => Math.max(8, c.left + c.width / 2 - pop.offsetWidth / 2))((btn.closest('.cpill') || btn).getBoundingClientRect())
     : btn.dataset.align === 'left' ? Math.max(8, r.left - 8)
     : Math.min(r.right - pop.offsetWidth + 8, innerWidth - pop.offsetWidth - 8)) + 'px';
   pop.style.transformOrigin = (r.left + r.width / 2 - parseFloat(pop.style.left)) + 'px 0';
@@ -630,7 +677,8 @@ function setWs(n, animate = true) {
   ws = n;
   document.querySelectorAll('#dots i').forEach(d => d.classList.toggle('on', +d.dataset.ws === n));
   document.querySelectorAll('.win').forEach(w => {
-    w.classList.toggle('instant', !animate);
+    if (animate) w.classList.remove('instant');
+    else { w.classList.add('instant'); requestAnimationFrame(() => requestAnimationFrame(() => w.classList.remove('instant'))); }   // skip the animation once, then re-enable it
     w.style.transform = `translateX(${(+w.dataset.ws - n) * 110}vw)`;
   });
 }
@@ -702,8 +750,7 @@ const esc = x => x.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&
 const saveTodos = () => { try { localStorage.setItem(TD_KEY, JSON.stringify(todos)); } catch (e) {} };
 function updateBar() {
   const open = todos.filter(x => !x.d);
-  $('#todoText').textContent = open.length ? open[0].t : (todos.length ? 'All done' : 'Add a task');
-  $('#todoCnt').textContent = open.length || ''; $('#todoCnt').style.display = open.length ? '' : 'none';
+  $('#todoBtn').title = open.length ? `Next: ${open[0].t} (${open.length} open)` : (todos.length ? 'All done' : 'To-do');
   $('#tdEmpty').style.display = todos.length ? 'none' : 'block';
 }
 function renderTodos(newId) {
@@ -728,21 +775,84 @@ $('#tdInput').addEventListener('keydown', e => {
 $('#tdClear').addEventListener('click', e => { e.stopPropagation(); removeTodos(todos.filter(x => x.d).map(x => x.id)); });
 renderTodos();
 
-/* draggable windows; clicking focuses */
+/* window manager: focus, drag, close / minimise / maximise with motion, dock integration */
 let z = 20;
+const winOf = { Files: 'w1', Terminal: 'w2', Browser: 'w3' };
+const nameOf = id => Object.keys(winOf).find(k => winOf[k] === id);
+const dockEl = name => [...dock.querySelectorAll('.app')].find(a => a.querySelector('.tip').textContent === name);
+function syncDock() {
+  for (const [name, id] of Object.entries(winOf)) {
+    const w = $('#' + id), a = dockEl(name);
+    a.classList.toggle('run', !w.classList.contains('closed')); a.classList.toggle('mini', w.classList.contains('mini'));
+  }
+}
+function raise(w) { document.querySelectorAll('.win').forEach(o => o.classList.add('inactive')); w.classList.remove('inactive'); w.style.zIndex = ++z; }
+function closeWin(w) { w.classList.add('closed', 'inactive'); syncDock(); }
+function minWin(w) {
+  const a = dockEl(nameOf(w.id)), r = w.getBoundingClientRect(), ar = a.getBoundingClientRect();
+  w.style.translate = `${ar.left + ar.width / 2 - (r.left + r.width / 2)}px ${ar.top + ar.height / 2 - (r.top + r.height / 2)}px`;
+  w.classList.add('mini', 'inactive'); syncDock();
+}
+function animateRect(w, t) {
+  const r = w.getBoundingClientRect();
+  w.style.right = 'auto'; w.style.left = r.left + 'px'; w.style.top = r.top + 'px'; w.style.width = r.width + 'px'; w.style.height = r.height + 'px'; w.offsetWidth;
+  w.classList.add('resizing');
+  w.style.left = t.left + 'px'; w.style.top = t.top + 'px'; w.style.width = t.width + 'px'; w.style.height = t.height + 'px';
+  setTimeout(() => w.classList.remove('resizing'), ms('--t-base') + 60);
+}
+function maxWin(w) {
+  if (w._prev) { const p = w._prev; w._prev = null; animateRect(w, p); return; }
+  const r = w.getBoundingClientRect(); w._prev = { left: r.left, top: r.top, width: r.width, height: r.height };
+  animateRect(w, { left: 8, top: 38, width: innerWidth - 16, height: innerHeight - 38 - 100 });
+}
+function openFromDock(name) {
+  const w = $('#' + winOf[name]), a = dockEl(name), wasClosed = w.classList.contains('closed');
+  if (+w.dataset.ws !== ws) setWs(+w.dataset.ws);
+  w.classList.remove('closed', 'mini'); w.style.translate = ''; raise(w); syncDock();
+  if (wasClosed) { a.classList.add('bounce'); a.addEventListener('animationend', () => a.classList.remove('bounce'), { once: true }); }
+}
+Object.keys(winOf).forEach(n => { dockEl(n).onclick = () => openFromDock(n); });
+
 document.querySelectorAll('.win').forEach(w => {
   const t = w.querySelector('.title');
-  w.addEventListener('mousedown', () => {
-    document.querySelectorAll('.win').forEach(o => o.classList.add('inactive'));
-    w.classList.remove('inactive'); w.style.zIndex = ++z;
+  w.addEventListener('mousedown', () => raise(w));
+  w.querySelectorAll('.lights i').forEach((l, k) => {
+    l.addEventListener('mousedown', e => e.stopPropagation());
+    l.addEventListener('click', e => { e.stopPropagation(); [closeWin, minWin, maxWin][k](w); });
   });
+  t.addEventListener('dblclick', () => maxWin(w));
   t.addEventListener('mousedown', e => {
-    const ox = e.clientX - w.offsetLeft, oy = e.clientY - w.offsetTop;
+    const ox = e.clientX - w.offsetLeft, oy = e.clientY - w.offsetTop; w.classList.add('dragging'); w.style.right = 'auto';
     const move = m => { w.style.left = m.clientX - ox + 'px'; w.style.top = Math.max(38, m.clientY - oy) + 'px'; };
-    const up = () => { document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); };
+    const up = () => { w.classList.remove('dragging'); document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); };
     document.addEventListener('mousemove', move); document.addEventListener('mouseup', up);
   });
 });
+
+/* file and sidebar glyphs; click a file to select it */
+const GLYPH = {
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  doc: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/>',
+  home: '<path d="M3 11l9-7 9 7v9H3z"/>', down: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+  pics: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/>', disk: '<rect x="3" y="8" width="18" height="8" rx="2"/>',
+};
+document.querySelectorAll('.file i').forEach(i => { i.innerHTML = `<svg viewBox="0 0 24 24">${i.classList.contains('doc') ? GLYPH.doc : GLYPH.folder}</svg>`; });
+document.querySelectorAll('.side div').forEach(d => {
+  const g = { Home: 'home', Documents: 'folder', Downloads: 'down', Pictures: 'pics', 'New Volume': 'disk' }[d.textContent.trim()];
+  if (g) d.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 24 24">${GLYPH[g]}</svg>`);
+});
+document.querySelectorAll('.file').forEach(f => f.addEventListener('click', e => {
+  e.stopPropagation(); const was = f.classList.contains('sel');
+  document.querySelectorAll('.file.sel').forEach(o => o.classList.remove('sel')); f.classList.toggle('sel', !was);
+}));
+
+/* entrance: windows settle in one after another */
+document.querySelectorAll('.win').forEach((w, i) => {
+  if (+w.dataset.ws !== 0) return;
+  w.classList.add('enter'); w.style.animationDelay = i * 90 + 'ms';
+  w.addEventListener('animationend', () => { w.classList.remove('enter'); w.style.animationDelay = ''; }, { once: true });
+});
+syncDock();
 
 /* live clock + a notification after a moment */
 function tick() {
