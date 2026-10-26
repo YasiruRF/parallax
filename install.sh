@@ -33,6 +33,7 @@ if command -v python3 >/dev/null 2>&1; then
   python3 "$ROOT/theme/kvantum/build.py" >/dev/null
   python3 "$ROOT/theme/aurorae/build.py" >/dev/null
   python3 "$ROOT/theme/look-and-feel/build.py" >/dev/null
+  python3 "$ROOT/theme/latte/build.py" >/dev/null
 fi
 
 # fonts
@@ -47,6 +48,7 @@ install_tree "$ROOT/theme/plasma/parallax" "$DATA/plasma/desktoptheme/parallax"
 install_tree "$ROOT/theme/kvantum/Parallax" "$CONF/Kvantum/Parallax"
 install_file "$ROOT/assets/wallpapers/parallax-ink.png" "$DATA/wallpapers/parallax/contents/images/2560x1440.png"
 install_file "$ROOT/assets/logo/mark.svg" "$DATA/icons/hicolor/scalable/apps/parallax.svg"      # the launcher icon (name: parallax)
+install_file "$ROOT/theme/latte/Parallax.layout.latte" "$DATA/parallax-desktop/latte/Parallax.layout.latte"
 install_file "$ROOT/theme/wallpaper-metadata.desktop" "$DATA/wallpapers/parallax/metadata.desktop"
 
 # optional pieces, installed when they exist in this checkout

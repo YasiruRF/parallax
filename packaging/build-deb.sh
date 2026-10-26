@@ -15,7 +15,7 @@ STAGE="$ROOT/packaging/build/${PKG}_${VERSION}"
 OUT="$ROOT/dist"
 
 rm -rf "$STAGE"; mkdir -p "$STAGE/DEBIAN" "$OUT"
-for g in plasma kvantum aurorae look-and-feel; do python3 "$ROOT/theme/$g/build.py" >/dev/null; done
+for g in plasma kvantum aurorae look-and-feel latte; do python3 "$ROOT/theme/$g/build.py" >/dev/null; done
 
 put() { mkdir -p "$STAGE/$2"; cp -a "$1" "$STAGE/$2/"; }          # put <src> <dest dir under the package root>
 putdir() { mkdir -p "$STAGE/$2"; cp -a "$1/." "$STAGE/$2/"; }
@@ -38,6 +38,7 @@ cp -a "$ROOT/assets/logo" "$STAGE/usr/share/parallax-desktop/logo"
 mkdir -p "$STAGE/usr/bin"
 install -m 0755 "$ROOT/theme/apply.sh"   "$STAGE/usr/bin/parallax-apply"
 install -m 0755 "$ROOT/theme/restore.sh" "$STAGE/usr/bin/parallax-restore"
+mkdir -p "$STAGE/usr/share/parallax-desktop/latte"; cp "$ROOT/theme/latte/Parallax.layout.latte" "$STAGE/usr/share/parallax-desktop/latte/"
 mkdir -p "$STAGE/usr/share/parallax-desktop/layout"; cp "$ROOT/theme/layout/top-bar.js" "$STAGE/usr/share/parallax-desktop/layout/"
 install -m 0755 "$ROOT/theme/layout/apply-layout.sh" "$STAGE/usr/bin/parallax-layout"
 

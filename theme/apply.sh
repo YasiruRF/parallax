@@ -11,7 +11,7 @@ WALLPAPER="$(find_share wallpapers/parallax || true)"
 mkdir -p "$BK"
 
 # files this script edits (relative to $CONF)
-TOUCHED="kdeglobals plasmarc kwinrc kscreenlockerrc ksplashrc kcminputrc Kvantum/kvantum.kvconfig gtk-3.0/settings.ini gtk-4.0/settings.ini"
+TOUCHED="kdeglobals plasmarc kwinrc kscreenlockerrc ksplashrc kcminputrc lattedockrc latte/Parallax.layout.latte autostart/org.kde.latte-dock.desktop Kvantum/kvantum.kvconfig gtk-3.0/settings.ini gtk-4.0/settings.ini"
 for f in $TOUCHED; do
   mkdir -p "$(dirname "$BK/$f")"
   if [ -e "$CONF/$f" ]; then [ -e "$BK/$f" ] || cp "$CONF/$f" "$BK/$f"; else : > "$BK/$f.absent"; fi
@@ -69,6 +69,26 @@ w kscreenlockerrc Greeter Theme org.parallax.desktop
 [ -n "$WALLPAPER" ] && kwriteconfig5 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "file://$WALLPAPER"
 w ksplashrc KSplash Theme org.parallax.desktop
 w ksplashrc KSplash Engine KSplashQML
+
+# dock: the Latte layout, with only the launchers that exist on this machine, started by Plasma sessions only (OnlyShowIn=KDE)
+LATTE_SRC="$(find_share parallax-desktop/latte/Parallax.layout.latte || true)"
+if [ -n "$LATTE_SRC" ] && command -v latte-dock >/dev/null 2>&1; then
+  have() { for d in /usr/share/applications "$DATA/applications" /var/lib/snapd/desktop/applications /var/lib/flatpak/exports/share/applications; do [ -f "$d/$1" ] && return 0; done; return 1; }
+  L=""; for a in org.gnome.Nautilus.desktop org.kde.dolphin.desktop firefox.desktop google-chrome.desktop org.gnome.Terminal.desktop org.kde.konsole.desktop code.desktop org.kde.systemsettings.desktop; do
+    have "$a" && L="${L:+$L,}applications:$a"; done
+  mkdir -p "$CONF/latte" "$CONF/autostart"
+  sed "s|^launchers59=.*|launchers59=$L|" "$LATTE_SRC" > "$CONF/latte/Parallax.layout.latte"
+  w lattedockrc UniversalSettings singleModeLayoutName Parallax
+  w lattedockrc UniversalSettings currentLayout Parallax
+  cat > "$CONF/autostart/org.kde.latte-dock.desktop" <<'AUTO'
+[Desktop Entry]
+Type=Application
+Name=Latte Dock
+Exec=latte-dock
+OnlyShowIn=KDE;
+X-GNOME-Autostart-enabled=true
+AUTO
+fi
 
 # tell running apps the config changed (harmless when nothing is running)
 qdbus org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
