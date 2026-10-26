@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Parallax
+Description=Mark, wordmark and a thin red progress line on Ink
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/parallax
+ScriptFile=/usr/share/plymouth/themes/parallax/parallax.script

@@ -1,0 +1,51 @@
+# Parallax boot splash for Plymouth (script module). UNTESTED on real hardware: needs a reboot and root.
+# Ink background, the mark, the wordmark, and a thin red progress line that follows boot progress.
+
+Window.SetBackgroundTopColor(0.043, 0.043, 0.047);     # #0B0B0C
+Window.SetBackgroundBottomColor(0.043, 0.043, 0.047);
+
+screen_w = Window.GetWidth();
+screen_h = Window.GetHeight();
+cx = screen_w / 2;
+
+mark_image = Image("mark.png");
+mark = Sprite(mark_image);
+mark.SetX(cx - mark_image.GetWidth() / 2);
+mark.SetY(screen_h * 0.5 - mark_image.GetHeight() * 0.95);
+mark.SetOpacity(0);
+
+word_image = Image("wordmark.png");
+word = Sprite(word_image);
+word.SetX(cx - word_image.GetWidth() / 2);
+word.SetY(mark.GetY() + mark_image.GetHeight() + 28);
+word.SetOpacity(0);
+
+bar_bg_image = Image("bar-bg.png");
+bar_bg = Sprite(bar_bg_image);
+bar_bg.SetX(cx - bar_bg_image.GetWidth() / 2);
+bar_bg.SetY(word.GetY() + word_image.GetHeight() + 34);
+bar_bg.SetOpacity(0);
+
+bar_fill_image = Image("bar-fill.png");
+bar_fill = Sprite();
+bar_fill.SetX(bar_bg.GetX());
+bar_fill.SetY(bar_bg.GetY());
+
+# fade everything in over the first ~60 frames
+frame = 0;
+fun refresh_callback() {
+    frame++;
+    t = frame / 60;
+    if (t > 1) t = 1;
+    mark.SetOpacity(t);
+    word.SetOpacity(t);
+    bar_bg.SetOpacity(t);
+}
+Plymouth.SetRefreshFunction(refresh_callback);
+
+fun boot_progress_callback(duration, progress) {
+    w = Math.Int(bar_fill_image.GetWidth() * progress);
+    if (w < 1) w = 1;
+    bar_fill.SetImage(bar_fill_image.Scale(w, bar_fill_image.GetHeight()));
+}
+Plymouth.SetBootProgressFunction(boot_progress_callback);

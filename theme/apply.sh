@@ -5,6 +5,9 @@ set -euo pipefail
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 CONF="${XDG_CONFIG_HOME:-$HOME/.config}"
 STATE="$DATA/parallax"; BK="$STATE/backup"
+find_share() { for d in "$DATA" /usr/share; do [ -e "$d/$1" ] && { echo "$d/$1"; return; }; done; return 1; }   # user copy first, then system-wide
+COLORS="$(find_share color-schemes/ParallaxDark.colors)" || { echo "parallax: colour scheme not found (install first)" >&2; exit 1; }
+WALLPAPER="$(find_share wallpapers/parallax || true)"
 mkdir -p "$BK"
 
 # files this script edits (relative to $CONF)
@@ -18,7 +21,7 @@ w()  { kwriteconfig5 --file "$1" --group "$2" --key "$3" "$4"; }
 
 # look: palette. KDE apps read the colour VALUES from kdeglobals (not the scheme name), so merge every
 # group/key of the scheme file into it, exactly as plasma-apply-colorscheme does.
-python3 - "$DATA/color-schemes/ParallaxDark.colors" <<'PY'
+python3 - "$COLORS" <<'PY'
 import configparser, subprocess, sys
 c = configparser.RawConfigParser(); c.optionxform = str; c.read(sys.argv[1])
 for section in c.sections():
@@ -38,10 +41,10 @@ w kdeglobals General fixed "Geist Mono,10,-1,5,50,0,0,0,0,0"
 w kdeglobals WM activeFont "Geist,10,-1,5,63,0,0,0,0,0"
 mkdir -p "$CONF/Kvantum"; w Kvantum/kvantum.kvconfig General theme Parallax
 w plasmarc Theme name parallax
-[ -f "$DATA/wallpapers/parallax/contents/images/2560x1440.png" ] && w kdeglobals General parallaxWallpaper "$DATA/wallpapers/parallax"
+[ -n "$WALLPAPER" ] && w kdeglobals General parallaxWallpaper "$WALLPAPER"
 
 # window decoration (installed only when the Aurorae theme exists)
-if [ -d "$DATA/aurorae/themes/parallax" ]; then
+if find_share aurorae/themes/parallax >/dev/null; then
   w kwinrc org.kde.kdecoration2 library org.kde.kwin.aurorae
   w kwinrc org.kde.kdecoration2 theme __aurorae__svg__parallax
   w kwinrc org.kde.kdecoration2 ButtonsOnLeft XIA
@@ -63,7 +66,7 @@ w kwinrc Windows FocusPolicy ClickToFocus
 
 # lock screen and boot splash (the greeter reads its own wallpaper setting)
 w kscreenlockerrc Greeter Theme org.parallax.desktop
-kwriteconfig5 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "file://$DATA/wallpapers/parallax"
+[ -n "$WALLPAPER" ] && kwriteconfig5 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "file://$WALLPAPER"
 w ksplashrc KSplash Theme org.parallax.desktop
 w ksplashrc KSplash Engine KSplashQML
 
