@@ -19,4 +19,4 @@ apt-get install -y build-essential cmake ninja-build meson pkg-config git gcc-14
   xutils-dev libjxl-dev libspng-dev libheif-dev libffi-dev libexpat1-dev libxml2-dev xcb-proto \
   python3-xcbgen libcap-dev libfontconfig-dev libfreetype-dev libxcb-keysyms1-dev libxcb-shape0-dev \
   libxcb-xkb-dev libx11-xcb-dev libxfixes-dev libxrender-dev libxi-dev libxcomposite-dev libdbus-1-dev \
-  libpolkit-agent-1-dev libopengl-dev libreadline-dev
+  libpolkit-agent-1-dev libopengl-dev libreadline-dev bison flex glslang-dev libxkbregistry-dev

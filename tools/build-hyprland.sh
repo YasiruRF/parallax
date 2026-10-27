@@ -54,6 +54,7 @@ step_tools() {
 step_wayland() {
   meson_build wayland https://gitlab.freedesktop.org/wayland/wayland.git 1.26.0 -Ddocumentation=false -Dtests=false
   meson_build wayland-protocols https://gitlab.freedesktop.org/wayland/wayland-protocols.git 1.49 -Dtests=false
+  meson_build libxkbcommon https://github.com/xkbcommon/libxkbcommon.git xkbcommon-1.11.0 -Denable-docs=false -Denable-tools=false -Denable-bash-completion=false
   meson_build libinput https://gitlab.freedesktop.org/libinput/libinput.git 1.32.0 -Ddocumentation=false -Dtests=false -Ddebug-gui=false -Dlibwacom=false
 }
 step_lua() {
@@ -80,6 +81,16 @@ step_xcberrors() {
   [ -d "$SRC/xcb-errors" ] || git -c advice.detachedHead=false clone -q --recurse-submodules https://gitlab.freedesktop.org/xorg/lib/libxcb-errors.git "$SRC/xcb-errors"
   (cd "$SRC/xcb-errors" && ./autogen.sh --prefix="$PREFIX" >/dev/null && make -j"$JOBS" >/dev/null && make install >/dev/null); mark xcb-errors
 }
+step_glslang() {
+  done_ glslang && return 0
+  echo "== glslang"
+  local t; t=$(git ls-remote --tags --refs https://github.com/KhronosGroup/glslang.git | awk -F/ '{print $3}' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+  fetch glslang https://github.com/KhronosGroup/glslang.git "$t"
+  (cd "$SRC/glslang" && python3 update_glslang_sources.py >/dev/null)
+  cmake -S "$SRC/glslang" -B "$SRC/glslang/build" "${CMK[@]}" -DENABLE_OPT=ON -DBUILD_TESTING=OFF >/dev/null
+  cmake --build "$SRC/glslang/build" -j"$JOBS" >/dev/null
+  cmake --install "$SRC/glslang/build" >/dev/null; mark glslang
+}
 step_hypr() {
   meson_build libdisplay-info https://gitlab.freedesktop.org/emersion/libdisplay-info.git 0.3.0
   local gh=https://github.com/hyprwm
@@ -101,6 +112,6 @@ step_hyprland() {
   cmake --install "$SRC/Hyprland/build" >/dev/null; mark hyprland
 }
 
-STEPS=("$@"); [ ${#STEPS[@]} -gt 0 ] || STEPS=(tools wayland lua xcberrors hypr hyprland)
+STEPS=("$@"); [ ${#STEPS[@]} -gt 0 ] || STEPS=(tools wayland lua xcberrors glslang hypr hyprland)
 for s in "${STEPS[@]}"; do "step_$s"; done
 echo "built: $PREFIX"
