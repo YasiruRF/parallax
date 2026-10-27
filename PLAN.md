@@ -233,7 +233,7 @@ Plasma 5.24 could not float panels or place custom widgets, so the design in `pr
 
 | Area | Decision |
 |---|---|
-| Compositor | Hyprland built from source (no 24.04 package). Needs gcc 14 (`g++-14` from the repos) and the hypr* libraries |
+| Compositor | Hyprland built from source (no 24.04 package). Needs gcc 15 (ubuntu-toolchain-r PPA; g++-14 lacks C++23 library features) (`g++-14` from the repos) and the hypr* libraries |
 | Shell | Quickshell (QML). Needs Qt 6.6+; 24.04 has 6.4.2, so Qt is installed per-user with `aqtinstall` |
 | Motion | Option B: a C++ Hyprland plugin draws the real window through a genie mesh. Quickshell handles the dock spring, Mission Control and popovers. Shake-to-find is checked against the Hyprland source first |
 | Scope | Three-pill bar, dock with zoom, Control Center, to-do, logo menu, launcher, hyprlock |

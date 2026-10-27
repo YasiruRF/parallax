@@ -3,8 +3,10 @@
 # Hyprland and Quickshell are not in the 24.04 repos; tools/build-hyprland.sh builds them as your user.
 set -euo pipefail
 [ "$(id -u)" = 0 ] || { echo "run with sudo"; exit 1; }
+apt-get install -y software-properties-common
+add-apt-repository -y ppa:ubuntu-toolchain-r/test   # gcc 15: Hyprland needs libstdc++ 15 (append_range, C++26)
 apt-get update
-apt-get install -y build-essential cmake ninja-build meson pkg-config git gcc-14 g++-14 \
+apt-get install -y build-essential cmake ninja-build meson pkg-config git gcc-15 g++-15 \
   libwayland-dev wayland-protocols libdrm-dev libinput-dev libxkbcommon-dev libxkbcommon-x11-dev \
   libpixman-1-dev libcairo2-dev libpango1.0-dev libgbm-dev libegl-dev libgles-dev libgl-dev libvulkan-dev \
   libseat-dev libudev-dev libdisplay-info-dev libliftoff-dev libxcb-composite0-dev libxcb-ewmh-dev \

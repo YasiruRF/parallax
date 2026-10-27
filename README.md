@@ -9,7 +9,7 @@ The reference design is the browser preview in `preview/`; the real desktop foll
 
 | Layer | Choice |
 |---|---|
-| Compositor | Hyprland, built from source (not in the 24.04 repos), gcc 14 |
+| Compositor | Hyprland, built from source (not in the 24.04 repos), gcc 15 |
 | Shell (bar, dock, Control Center, to-do, logo menu, launcher) | Quickshell (QML), on a user-local Qt 6.6+ |
 | Genie, window motion | C++ Hyprland plugin in `plugin/` |
 | Lock screen | hyprlock |

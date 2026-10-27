@@ -9,7 +9,7 @@ mkdir -p "$PREFIX" "$SRC"
 export PATH="$PREFIX/venv/bin:$PREFIX/bin:$PATH"
 export PKG_CONFIG_PATH="$PREFIX/lib/pkgconfig:$PREFIX/lib/x86_64-linux-gnu/pkgconfig:$PREFIX/share/pkgconfig"
 export LD_LIBRARY_PATH="$PREFIX/lib:$PREFIX/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-export CC=gcc-14 CXX=g++-14
+export CC=gcc-15 CXX=g++-15
 export CMAKE_PREFIX_PATH="$PREFIX"
 # CMake resolves libs in the order pkg-config prints -L paths, which lets the older system libinput win.
 # This wrapper moves the private prefix first.
@@ -100,6 +100,7 @@ step_hypr() {
   cmake_build hyprland-protocols $gh/hyprland-protocols.git v0.8.0
   cmake_build hyprgraphics $gh/hyprgraphics.git v0.5.1
   cmake_build hyprcursor $gh/hyprcursor.git v0.1.13
+  cmake_build hyprwire $gh/hyprwire.git v0.3.1
   cmake_build aquamarine $gh/aquamarine.git v0.15.1
 }
 step_hyprland() {
