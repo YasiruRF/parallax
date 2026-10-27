@@ -261,7 +261,8 @@ Scope {
                                 title: "Bluetooth  ›"; boldTitle: true; sub: ccPop.adapter && ccPop.adapter.enabled ? "On" : "Off"; onClicked: Ui.ccPage = "bt" }
                             PRow { id: rFocus; leading: [ Ring { icon: "moon"; on: Ui.focusMode; hot: rFocus.hovered; onToggled: Ui.focusMode = !Ui.focusMode } ]
                                 title: "Focus"; boldTitle: true; sub: Ui.focusMode ? "On" : "Off"; onClicked: Ui.focusMode = !Ui.focusMode }
-                            PRow { leading: [ Ring { icon: "mirror" } ]; title: "Mirror"; boldTitle: true; sub: "Not connected" }
+                            PRow { id: rMirror; leading: [ Ring { icon: "mirror"; on: Ui.mirroring; hot: rMirror.hovered; onToggled: Ui.toggleMirror() } ]
+                                title: "Mirror"; boldTitle: true; sub: !Ui.canMirror ? "Not connected" : Ui.mirroring ? "Mirroring" : "Off"; onClicked: Ui.toggleMirror() }
                             PRow { leading: [ Ring { icon: "funnel" } ]; title: "Minimise effect"; boldTitle: true; sub: Ui.genie ? "Genie" : "Scale"; onClicked: Ui.genie = !Ui.genie
                                 Sw { on: Ui.genie; onToggled: Ui.genie = !Ui.genie } }
                             PRow { leading: [ Ring { icon: "pointer" } ]; title: "Shake to find pointer"; boldTitle: true; sub: Ui.shake ? "On" : "Off"; onClicked: Ui.shake = !Ui.shake

@@ -34,6 +34,22 @@ Singleton {
     }
     function closeAll() { pop = ""; launcher = ""; }
 
+    // screen mirroring: the focused display is mirrored onto every other connected display
+    readonly property var monitors: Hyprland.monitors.values
+    readonly property bool canMirror: monitors.length > 1
+    readonly property bool mirroring: monitors.some(m => { const v = m.lastIpcObject.mirrorOf; return v !== undefined && v !== null && v !== "none" && v !== "" })
+    function toggleMirror() {
+        if (!canMirror) return
+        const src = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : monitors[0].name
+        const on = !mirroring
+        monitors.forEach(m => {
+            if (m.name === src) return
+            // on: mirror the source onto this display; off: an empty mirror returns it to the extended layout
+            const code = 'hl.monitor({ output = "' + m.name + '", mode = "preferred", position = "auto", scale = "auto", mirror = "' + (on ? src : "") + '" })'
+            Quickshell.execDetached(["hyprctl", "eval", code])
+        })
+    }
+
     // Hyprland 0.56 is configured in Lua, so dispatchers are Lua expressions
     function hypr(expr) { Hyprland.dispatch(expr) }
     function gotoWorkspace(i) { hypr("hl.dsp.focus({ workspace = " + i + " })") }
