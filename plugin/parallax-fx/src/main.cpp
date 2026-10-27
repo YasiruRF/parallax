@@ -49,6 +49,8 @@ namespace {
         CBox                         icon; // target, global logical
         PHLMONITORREF                mon;
         bool                         reverse = false;
+        bool                         launch  = false; // a new window growing out of its dock icon (reverse genie, then reveal)
+        PHLWINDOWREF                 window;
         Clock::time_point            t0      = Clock::now();
     };
 
@@ -165,6 +167,14 @@ namespace {
 
     void finish(const SAnim& a) {
         damageAnim(a);
+        if (a.launch) {
+            // reveal the real window where the animation ended
+            if (const auto w = a.window.lock()) {
+                w->alpha(Desktop::View::WINDOW_ALPHA_LAYOUT)->setValueAndWarp(1.F);
+                g_pHyprRenderer->damageWindow(w);
+            }
+            return;
+        }
         if (!a.reverse) return; // minimise: the window was already moved away
         // restore: bring the real window back to the desktop the user is looking at, then focus it
         const auto  mon = Desktop::focusState()->monitor();
@@ -223,6 +233,42 @@ namespace {
         g_anims.push_back(a);
     }
 
+    // ---- launch: a new window grows out of its dock icon ----
+    struct SPending { PHLWINDOWREF win; Clock::time_point due; };
+    std::vector<SPending> g_pending;
+
+    void queueLaunch(PHLWINDOW w) {
+        if (!w || w->m_isX11 && w->isX11OverrideRedirect()) return;
+        if (g_icons.find(lower(w->m_class)) == g_icons.end()) return; // only apps that have a dock icon
+        g_pending.push_back({w, Clock::now() + std::chrono::milliseconds(70)}); // let the first frame land
+    }
+
+    void runPending() {
+        const auto now = Clock::now();
+        for (auto it = g_pending.begin(); it != g_pending.end();) {
+            if (it->due > now) { ++it; continue; }
+            const auto w = it->win.lock();
+            it           = g_pending.erase(it);
+            if (!w || !w->m_isMapped || w->isHidden()) continue;
+            const auto mon = w->m_monitor.lock();
+            if (!mon) continue;
+            w->finishAnimation(); // jump to the final geometry
+            w->alpha(Desktop::View::WINDOW_ALPHA_FADE)->setValueAndWarp(1.F); // the snapshot must show the finished window
+            SAnim a;
+            a.addr    = addrOf(w);
+            a.window  = w;
+            a.mon     = mon;
+            a.reverse = true;
+            a.launch  = true;
+            a.icon    = iconFor(w, mon);
+            a.snap    = g_pHyprRenderer->makeSnapshotFB(w);
+            a.bb      = w->getFullWindowBoundingBox();
+            if (!a.snap) continue;
+            w->alpha(Desktop::View::WINDOW_ALPHA_LAYOUT)->setValueAndWarp(0.F); // hidden while the animation plays
+            g_anims.push_back(a);
+        }
+    }
+
     // ---- shake to find the pointer ----
     struct SSample { double x, y; Clock::time_point t; };
     std::deque<SSample> g_samples;
@@ -268,6 +314,7 @@ namespace {
     }
 
     void onTick() {
+        runPending();
         for (const auto& a : g_anims) damageAnim(a);
         if (g_enlarged && Clock::now() - g_enlargeAt > std::chrono::milliseconds(650)) {
             g_enlarged = false;
@@ -301,7 +348,7 @@ namespace {
     }
 
     SP<SHyprCtlCommand> g_cmd;
-    CHyprSignalListener g_stage, g_move, g_tick;
+    CHyprSignalListener g_stage, g_move, g_tick, g_open;
 }
 
 APICALL EXPORT std::string PLUGIN_API_VERSION() { return HYPRLAND_API_VERSION; }
@@ -318,11 +365,14 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
     g_stage = Event::bus()->m_events.render.stage.listen([](eRenderStage s) { onRenderStage(s); });
     g_move  = Event::bus()->m_events.input.mouse.move.listen([](Vector2D p, Event::SCallbackInfo& i) { onMouseMove(p, i); });
     g_tick  = Event::bus()->m_events.tick.listen([] { onTick(); });
+    g_open  = Event::bus()->m_events.window.openLate.listen([](PHLWINDOW w) { queueLaunch(w); });
     return {"parallax-fx", "Genie minimise and shake-to-find for parallax", "parallax", "0.1"};
 }
 
 APICALL EXPORT void PLUGIN_EXIT() {
     g_pHyprRenderer->m_renderPass.removeAllOfType("CGeniePass");
+    for (auto& a : g_anims)
+        if (const auto w = a.window.lock()) w->alpha(Desktop::View::WINDOW_ALPHA_LAYOUT)->setValueAndWarp(1.F);
     g_anims.clear();
     g_snaps.clear();
     if (g_enlarged) setCursorSize(g_baseSize);
