@@ -109,7 +109,7 @@ hl.bind("XF86AudioPrev",         hl.dsp.exec_cmd("playerctl previous"),         
 if hl.plugin and hl.plugin.hyprbars then
     hl.config({
         plugin = { hyprbars = {
-            bar_height = 38, bar_color = 0xff151517, ["col.text"] = 0xffecece9,
+            bar_height = 38, bar_color = 0xff151517, col = { text = 0xffecece9 },
             bar_text_font = "Geist", bar_text_size = 13, bar_text_weight = "semibold", bar_text_align = "center",
             bar_buttons_alignment = "left", bar_padding = 14, bar_button_padding = 8,
             bar_part_of_window = true, bar_precedence_over_border = true,
