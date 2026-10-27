@@ -154,7 +154,17 @@ namespace {
         float m_t;
     };
 
+    // renderTexture only paints inside the damage region, so every frame of an animation must damage its area
+    void damageAnim(const SAnim& a) {
+        CBox u = a.bb;
+        u.expand(40);
+        const double x0 = std::min(u.x, a.icon.x - 40), y0 = std::min(u.y, a.icon.y - 40);
+        const double x1 = std::max(u.x + u.w, a.icon.x + a.icon.w + 40), y1 = std::max(u.y + u.h, a.icon.y + a.icon.h + 40);
+        g_pHyprRenderer->damageBox(CBox{x0, y0, x1 - x0, y1 - y0});
+    }
+
     void finish(const SAnim& a) {
+        damageAnim(a);
         if (!a.reverse) return; // minimise: the window was already moved away
         // restore: bring the real window back to the desktop the user is looking at, then focus it
         const auto  mon = Desktop::focusState()->monitor();
@@ -258,6 +268,7 @@ namespace {
     }
 
     void onTick() {
+        for (const auto& a : g_anims) damageAnim(a);
         if (g_enlarged && Clock::now() - g_enlargeAt > std::chrono::milliseconds(650)) {
             g_enlarged = false;
             setCursorSize(g_baseSize); // settles back

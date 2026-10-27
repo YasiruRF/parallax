@@ -71,12 +71,12 @@ Scope {
 
             // entrance: rises from below on first show
             property real rise: 40
-            opacity: 0
+            property real fadeIn: 0
             Component.onCompleted: { enter.start(); pub.restart() }
             ParallelAnimation {
                 id: enter
                 PauseAnimation { duration: 150 }
-                NumberAnimation { target: win; property: "opacity"; to: 1; duration: Theme.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.ease }
+                NumberAnimation { target: win; property: "fadeIn"; to: 1; duration: Theme.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.ease }
                 NumberAnimation { target: win; property: "rise"; to: 0; duration: Theme.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.ease }
             }
 
@@ -85,6 +85,7 @@ Scope {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: -win.rise
+                opacity: win.fadeIn
                 width: strip.width + 20
                 height: 68
                 radius: Theme.radiusDock

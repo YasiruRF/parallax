@@ -37,7 +37,7 @@ hl.config({
         blur = { enabled = true, size = 10, passes = 2, vibrancy = 0.2, noise = 0.0 },
     },
     animations = { enabled = true },
-    misc = { force_default_wallpaper = 0, disable_hyprland_logo = true, disable_splash_rendering = true, background_color = 0x0b0b0c },
+    misc = { force_default_wallpaper = 0, disable_hyprland_logo = true, disable_splash_rendering = true, background_color = 0xff0b0b0c },
     input = { kb_layout = "us", follow_mouse = 1, touchpad = { natural_scroll = true } },
     dwindle = { preserve_split = true },
 })

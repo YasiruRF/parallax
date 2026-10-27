@@ -60,7 +60,7 @@ Scope {
                 id: box
                 visible: win.spot || (fade.running && Ui.launcher === "")
                 width: Math.min(620, win.width * 0.92)
-                height: input.height + (results.count > 0 ? results.height : 0)
+                height: input.height + (list.count > 0 ? results.height : 0)
                 x: (win.width - width) / 2
                 y: win.height * 0.18 - 10 * (1 - win.amount)
                 scale: 0.97 + 0.03 * win.amount
