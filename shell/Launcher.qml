@@ -112,7 +112,7 @@ Scope {
                                 const m = model[currentIndex]
                                 if (!m) return
                                 if (m.calc) { Ui.exec("printf %s '" + box.calcResult + "' | wl-copy"); Ui.launcher = ""; return }
-                                m.execute(); Ui.launcher = ""
+                                Ui.launchEntry(m); Ui.launcher = ""
                             }
                             // #results div: padding 9px 20px, hairline on top, red when selected or hovered
                             delegate: Hit {
@@ -149,7 +149,7 @@ Scope {
                         color: Theme.offwhite; font.family: Theme.fontUi; font.pixelSize: 13; font.weight: Font.Medium; font.variableAxes: ({ "wght": Font.Medium })
                         selectionColor: Theme.accent
                         Keys.onEscapePressed: Ui.launcher = ""
-                        Keys.onReturnPressed: { const m = l.matches(text, true); if (m.length) { m[0].execute(); Ui.launcher = "" } }
+                        Keys.onReturnPressed: { const m = l.matches(text, true); if (m.length) { Ui.launchEntry(m[0]); Ui.launcher = "" } }
                         Label { anchors.verticalCenter: parent.verticalCenter; visible: padField.text === ""; text: "Search"; color: Theme.mute }
                     }
                 }
@@ -192,7 +192,7 @@ Scope {
                         }
                         Label { anchors { top: tile.bottom; topMargin: 8 } x: 0; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter
                             text: cell.modelData.name; font.pixelSize: 12; elide: Text.ElideRight }
-                        MouseArea { id: cm; x: tile.x; width: 72; height: 72 + 8 + 16; hoverEnabled: true; onClicked: { cell.modelData.execute(); Ui.launcher = "" } }
+                        MouseArea { id: cm; x: tile.x; width: 72; height: 72 + 8 + 16; hoverEnabled: true; onClicked: { Ui.launchEntry(cell.modelData); Ui.launcher = "" } }
                     }
                 }
             }

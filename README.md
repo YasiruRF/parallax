@@ -32,7 +32,10 @@ Check before installing: `tools/verify-config.sh` (Hyprland's own parser on the 
 | Super+L | Lock |
 | Super+D | Hide all windows (again to bring them back) |
 | Super+H | Minimise |
-| Super+Up / Down / Left / Right | Maximise / restore / tile left / tile right |
+| Super+Up / Down | Maximise over the other tiles / back into its tile |
+| Super+Left / Right, Super+Shift+Up / Down | Move the window one tile over |
+| Super+Ctrl+arrows | Focus the tile beside, above or below |
+| Super+F | Float a window out of the tiles (and back) |
 | Super+1..9 | Nth app in the dock |
 | Super+PageUp/PageDown, Ctrl+Alt+Left/Right | Previous / next workspace (+Shift moves the window) |
 | Super+Shift+Left/Right | Move window to the other monitor |
@@ -40,7 +43,12 @@ Check before installing: `tools/verify-config.sh` (Hyprland's own parser on the 
 | Alt+F4, Alt+F10, Alt+F2 | Close, toggle maximise, run (Spotlight) |
 | Ctrl+Alt+Del | Power and log-out menu |
 | Print, Shift+Print, Alt+Print | Screenshot of a region, the screen, the window (to ~/Pictures/Screenshots and the clipboard) |
-| Super+drag, Super+right-drag | Move, resize a window |
+| Super+drag, Super+right-drag | Move (swap tiles), resize a window |
+| Right-click a dock icon | Its windows, New Window, Quit (Trash: Open, Empty Trash) |
+
+Windows tile (Hyprland's dwindle layout): each new window splits the focused one. Dialogs, password prompts and file pickers
+float. Mouse and touchpad settings (speed, acceleration, natural scrolling, tap to click, ...) are read from GNOME Settings
+each time the session starts.
 
 Undo: `./uninstall.sh` and `sudo ./scripts/uninstall-root.sh`. GNOME stays as the fallback session.
 Logs: `~/.local/share/parallax/log/` (`hyprland.out`, `shell.log`).

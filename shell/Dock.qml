@@ -18,6 +18,21 @@ Scope {
         { name: "Settings", icon: "org.gnome.Settings", cmd: "gnome-control-center", ids: ["org.gnome.settings", "gnome-control-center"] }
     ]
 
+    // right-click menu (DockMenu.qml): which icon it belongs to, what it can do, and where it opens
+    property var menuItem: null
+    property var menuDef: null
+    property var menuScreen: null
+    property real menuX: 0
+    function openMenu(win, item, def) {
+        if (menuItem === item) { menuItem = null; return }
+        item.hot = false
+        menuDef = def
+        menuScreen = win.screen
+        menuX = (win.screen.width - win.width) / 2 + item.mapToItem(win.contentItem, item.width / 2, 0).x   // the dock is centred
+        menuItem = item
+    }
+    DockMenu { owner: dock }
+
     // a window belongs to an icon by its Wayland app id; hidden ones (minimised, Show desktop) count as minimised
     function windowsFor(ids) { return Hyprland.toplevels.values.filter(t => ids.indexOf(Ui.appId(t)) >= 0) }
 
@@ -111,8 +126,9 @@ Scope {
                             running: wins.length > 0
                             minimized: wins.length > 0 && wins.every(w => Ui.hidden(w))
                             onActivated: dock.activate(pin, modelData, wins)
-                            onLaunchNew: { pin.bounce(); if (modelData.cmd) Ui.exec(modelData.cmd) }
-                            Tip { text: pin.label; shown: pin.hot; inv: 1 / pin.s }
+                            onLaunchNew: { pin.bounce(); if (modelData.cmd) Ui.launch(modelData.cmd) }
+                            onMenuRequested: dock.openMenu(win, pin, { kind: modelData.special || "app", cmd: modelData.cmd })
+                            Tip { text: pin.label; shown: pin.hot && dock.menuItem !== pin; inv: 1 / pin.s }
                         }
                     }
                     Repeater {
@@ -121,21 +137,24 @@ Scope {
                             id: ex
                             required property string modelData
                             readonly property var wins: dock.windowsFor([modelData])
-                            label: { const e = DesktopEntries.heuristicLookup(modelData); return e ? e.name : modelData }
+                            readonly property var entry: DesktopEntries.heuristicLookup(modelData)
+                            label: entry ? entry.name : modelData
                             ids: [modelData]
-                            icon: { const e = DesktopEntries.heuristicLookup(modelData); return e && e.icon ? e.icon : modelData }
+                            icon: entry && entry.icon ? entry.icon : modelData
                             running: true
                             minimized: wins.length > 0 && wins.every(w => Ui.hidden(w))
                             onActivated: dock.activate(ex, { cmd: "", ids: [modelData] }, wins)
-                            Tip { text: ex.label; shown: ex.hot; inv: 1 / ex.s }
+                            onMenuRequested: dock.openMenu(win, ex, { kind: "app", cmd: "", entry: ex.entry })
+                            Tip { text: ex.label; shown: ex.hot && dock.menuItem !== ex; inv: 1 / ex.s }
                         }
                     }
                     Item { width: 5; height: 52; Rectangle { x: 2; y: 6; width: 1; height: 40; color: Theme.hairline } }   // .sep: margin 6px 2px
                     DockItem {
                         id: trash
                         label: "Trash"; icon: "user-trash"
-                        onActivated: { bounce(); Ui.exec("nautilus trash:///") }
-                        Tip { text: trash.label; shown: trash.hot; inv: 1 / trash.s }
+                        onActivated: { bounce(); Ui.launch("nautilus trash:///") }
+                        onMenuRequested: dock.openMenu(win, trash, { kind: "trash" })
+                        Tip { text: trash.label; shown: trash.hot && dock.menuItem !== trash; inv: 1 / trash.s }
                     }
                 }
 
@@ -167,7 +186,7 @@ Scope {
     // already in front -> minimise it (or, with several windows, step to the next one). Middle-click opens a new one.
     function activate(item, def, wins) {
         if (def.special === "launchpad") { Ui.launcher = Ui.launcher === "launchpad" ? "" : "launchpad"; return }
-        if (wins.length === 0) { item.bounce(); if (def.cmd) Ui.exec(def.cmd); return }
+        if (wins.length === 0) { item.bounce(); if (def.cmd) Ui.launch(def.cmd); return }
         const rank = t => { const i = Ui.mru.indexOf(String(t.address)); return i < 0 ? 1e6 : i }
         const byRecent = wins.slice().sort((a, b) => rank(a) - rank(b))
         const front = byRecent[0]

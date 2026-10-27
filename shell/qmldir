@@ -5,6 +5,7 @@ BarItem BarItem.qml
 Bar Bar.qml
 BatteryGlyph BatteryGlyph.qml
 DockItem DockItem.qml
+DockMenu DockMenu.qml
 Dock Dock.qml
 Glass Glass.qml
 Glyph Glyph.qml

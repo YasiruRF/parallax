@@ -1,5 +1,5 @@
 -- parallax: Hyprland 0.56 config. Values mirror preview/tokens.css; change them in both places.
--- Keys follow Windows (see the "keys" section). Title bars are the apps' own (GTK header bars with traffic lights on the left).
+-- Windows tile (dwindle). Keys follow Ubuntu 24.04 (see the "keys" section). Title bars are the apps' own (GTK header bars with traffic lights on the left).
 local P = os.getenv("PARALLAX_PREFIX") or (os.getenv("HOME") .. "/.local/parallax")
 local terminal    = "x-terminal-emulator"
 local fileManager = "nautilus"
@@ -7,8 +7,15 @@ local fileManager = "nautilus"
 -- 1.25 matches the GNOME session on this laptop (~/.config/monitors.xml): 1920x1080 panels, 1536x864 logical
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1.25 })
 
+-- one pointer everywhere: the macOS cursor theme (installed by install.sh) for Hyprland itself, XWayland apps and, through
+-- gsettings, GTK apps. Apps on the cursor-shape protocol (GTK 4, Firefox, Chromium/Electron) get Hyprland's, so the same.
+hl.env("XCURSOR_THEME", "macOS")
 hl.env("XCURSOR_SIZE", "24")
+hl.env("HYPRCURSOR_THEME", "macOS")
 hl.env("HYPRCURSOR_SIZE", "24")
+-- Electron (VS Code, ...) and Chromium run as Wayland clients: under XWayland they are drawn at 1x and stretched to 1.25 (blurry)
+hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
+hl.env("NIXOS_OZONE_WL", "1")
 hl.env("XDG_CURRENT_DESKTOP", "Hyprland:GNOME")   -- see bin/parallax-session
 hl.env("XDG_SESSION_TYPE", "wayland")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
@@ -17,10 +24,10 @@ hl.env("GTK_THEME", "Parallax")
 hl.on("hyprland.start", function()
     -- the genie plugin loads after the compositor is up
     hl.exec_cmd("hyprctl plugin load " .. P .. "/lib/hypr/libparallax-fx.so")
+    -- session environment for D-Bus activated apps and portals, polkit agent, keyring, XDG autostart (Hyprland runs none)
+    hl.exec_cmd("parallax-autostart")
     -- one process draws wallpaper, bar, dock, popovers, launcher and the window switcher
     hl.exec_cmd("parallax-shell")
-    -- polkit agent, keyring, and XDG autostart entries (Hyprland runs none by itself)
-    hl.exec_cmd("parallax-autostart")
 end)
 
 hl.config({
@@ -48,10 +55,58 @@ hl.config({
     },
     render = { direct_scanout = 1 },         -- fullscreen games and video skip composition
     debug = { disable_logs = true },
-    input = { kb_layout = "us", follow_mouse = 1, float_switch_override_focus = 0, touchpad = { natural_scroll = true } },
-    dwindle = { preserve_split = true },
+    input = { kb_layout = "us", follow_mouse = 1, float_switch_override_focus = 0 },   -- mouse and touchpad: see "pointer" below
+    -- new windows split the focused tile, the new one to the right/below; splits keep their direction when windows close
+    dwindle = { preserve_split = true, force_split = 2 },
     binds = { allow_workspace_cycles = true },
 })
+
+-- ---------- pointer: the mouse and touchpad settings from GNOME Settings (gsettings), so the two sessions feel the same ----------
+-- GNOME hands its speed (-1..1) and acceleration profile straight to libinput, as Hyprland's sensitivity and accel_profile do.
+local function gs(schema, key)
+    local f = io.popen("gsettings get org.gnome.desktop.peripherals." .. schema .. " " .. key .. " 2>/dev/null")
+    if not f then return nil end
+    local v = f:read("*l"); f:close()
+    return v and (v:gsub("^'(.*)'$", "%1")) or nil
+end
+local function bool(v, def) if v == "true" then return true elseif v == "false" then return false end return def end
+local function profile(v) return (v == "flat" or v == "adaptive") and v or "" end   -- "default": libinput's own (adaptive)
+local mouse = {
+    sensitivity = tonumber(gs("mouse", "speed") or "") or 0,
+    accel_profile = profile(gs("mouse", "accel-profile")),
+    natural_scroll = bool(gs("mouse", "natural-scroll"), false),
+    left_handed = bool(gs("mouse", "left-handed"), false),
+}
+hl.config({ input = mouse })
+local tpLeft = gs("touchpad", "left-handed")                         -- 'mouse' follows the mouse setting
+local touchpad = {
+    sensitivity = tonumber(gs("touchpad", "speed") or "") or 0,
+    accel_profile = profile(gs("touchpad", "accel-profile")),
+    natural_scroll = bool(gs("touchpad", "natural-scroll"), true),
+    tap_to_click = bool(gs("touchpad", "tap-to-click"), true),
+    tap_and_drag = bool(gs("touchpad", "tap-and-drag"), true),
+    drag_lock = bool(gs("touchpad", "tap-and-drag-lock"), false),
+    disable_while_typing = bool(gs("touchpad", "disable-while-typing"), true),
+    middle_button_emulation = bool(gs("touchpad", "middle-click-emulation"), false),
+    clickfinger_behavior = gs("touchpad", "click-method") == "fingers",
+    scroll_method = bool(gs("touchpad", "edge-scrolling-enabled"), false) and "edge" or "2fg",
+    left_handed = tpLeft == "right" or (tpLeft ~= "left" and mouse.left_handed),
+}
+hl.config({ input = { touchpad = { natural_scroll = touchpad.natural_scroll, tap_to_click = touchpad.tap_to_click,
+    disable_while_typing = touchpad.disable_while_typing, clickfinger_behavior = touchpad.clickfinger_behavior } } })
+-- speed and acceleration have no touchpad-wide setting in Hyprland, so each touchpad gets its own device section
+-- (Hyprland's device name: lowercase, spaces and commas as dashes)
+local devs = io.open("/proc/bus/input/devices")
+if devs then
+    for name in devs:read("*a"):gmatch('N: Name="([^"\n]+)"') do
+        if name:lower():find("touchpad", 1, true) then
+            local t = { name = (name:lower():gsub("[ ,]", "-")) }
+            for k, v in pairs(touchpad) do t[k] = v end
+            hl.device(t)
+        end
+    end
+    devs:close()
+end
 
 -- motion: --ease decelerates, --ease-io leaves. fast .2s, base .4s, slow .6s (speed unit is 100ms)
 hl.curve("ease",   { type = "bezier", points = { {0.22, 0.8}, {0.2, 1} } })
@@ -68,8 +123,13 @@ hl.animation({ leaf = "border",        enabled = true, speed = 2, bezier = "ease
 hl.animation({ leaf = "layers",        enabled = true, speed = 4, bezier = "ease", style = "fade" })
 hl.animation({ leaf = "workspaces",    enabled = true, speed = 6, bezier = "ease", style = "slide" })
 
--- every window floats and stacks like on Windows/macOS; clicking one brings it to the front
-hl.window_rule({ name = "float-all", match = { class = ".*" }, float = true, center = true })
+-- windows tile (dwindle): nothing overlaps, so nothing is drawn twice. Dialogs float on their own (Hyprland floats modal and
+-- fixed-size windows); these few are added because they are small helper windows that would otherwise take half the screen.
+hl.window_rule({ name = "float-polkit",  match = { class = "^(polkit-gnome-authentication-agent-1|org.gnome.polkit.*)$" }, float = true, center = true })
+hl.window_rule({ name = "float-portal",  match = { class = "^(xdg-desktop-portal-gtk|xdg-desktop-portal-gnome)$" }, float = true, center = true })
+hl.window_rule({ name = "float-pip",     match = { title = "^(Picture-in-Picture|Picture in picture)$" }, float = true, pin = true })
+-- tiled windows sit side by side with 8px gaps: their shadows would only darken the gaps, so only floating ones get one
+hl.window_rule({ name = "shadow-tiled",  match = { float = false }, no_shadow = true })
 
 -- blur (CSS backdrop-filter) on the shell's glass: bar, dock, popovers, and the launcher's dim while it is open.
 -- ignore_alpha 0.6 keeps the soft shadows around cards (alpha < .55) out of the blur, so only the glass itself pays for it.
@@ -88,6 +148,8 @@ end
 -- ---------- keys: Ubuntu 24.04 (GNOME) defaults ----------
 -- Shell actions go through Hyprland global shortcuts: instant, no process started per key press.
 local function shell(name) return hl.dsp.global("quickshell:" .. name) end
+-- start an app with launch feedback: the plugin spins the pointer until its first window opens (as the dock does)
+local function launch(cmd) return function() hl.exec_cmd("hyprctl parallax busy on"); hl.exec_cmd(cmd) end end
 
 -- Tapping Super alone opens the overview (Activities = Mission Control; type to search). Any Super combo, or a Super+drag,
 -- marks the press as used, so letting go of Super then does nothing.
@@ -107,37 +169,15 @@ hl.bind("SUPER + Super_L", function()
     superUsed = false
 end, { release = true })
 
--- tiling as in GNOME: Super+Left/Right halves, Super+Up maximise, Super+Down restore. The size before snapping is kept per window.
-local saved = {}
-local function area(m)
-    local s, r = m.scale or 1, m.reserved or {}
-    local x, y = m.x + (r.left or 0), m.y + (r.top or 0)
-    return x, y, m.width / s - (r.left or 0) - (r.right or 0), m.height / s - (r.top or 0) - (r.bottom or 0)
-end
-local function place(w, x, y, ww, hh)
-    hl.dispatch(hl.dsp.window.resize({ x = math.floor(ww), y = math.floor(hh), window = "address:" .. w.address }))
-    hl.dispatch(hl.dsp.window.move({ x = math.floor(x), y = math.floor(y), window = "address:" .. w.address }))
-end
-local function snap(where)
-    local w = hl.get_active_window()
-    if not w or not w.monitor then return end
-    if w.fullscreen ~= 0 then hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "unset" })) end
-    if not saved[w.address] then saved[w.address] = { w.at.x, w.at.y, w.size.x, w.size.y } end
-    local g = 8
-    local x, y, aw, ah = area(w.monitor)
-    if where == "left" then place(w, x + g, y + g, aw / 2 - g * 1.5, ah - g * 2)
-    else place(w, x + aw / 2 + g / 2, y + g, aw / 2 - g * 1.5, ah - g * 2) end
-end
-local function restoreOrMinimize()
-    local w = hl.get_active_window()
-    if not w then return end
-    if w.fullscreen ~= 0 then hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "unset" })); return end
-    local s = saved[w.address]
-    if s then saved[w.address] = nil; place(w, s[1], s[2], s[3], s[4]) end
-end
+-- tiling: Super+Left/Right move the window one tile over (GNOME's "view split on left/right"), Super+Up maximises it over the
+-- other tiles, Super+Down puts it back in its tile. Super+Shift+Up/Down and Super+Ctrl+arrows: see the keys below.
 local function maximize()
     local w = hl.get_active_window()
     if w and w.fullscreen == 0 then hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "set" })) end
+end
+local function restore()
+    local w = hl.get_active_window()
+    if w and w.fullscreen ~= 0 then hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "unset" })) end
 end
 
 -- Hide all windows (Super+D, as on Ubuntu): park this desktop's windows on a hidden workspace; pressing it again brings them back
@@ -162,17 +202,27 @@ super("A",           shell("start"))                            -- Show Applicat
 super("S",           shell("quicksettings"))                    -- Quick Settings (Control Center)
 super("V",           shell("notifications"))                    -- notification list + calendar
 super("M",           shell("notifications"))
-super("E",           hl.dsp.exec_cmd(fileManager))              -- Home folder
+superFn("E",         launch(fileManager))                       -- Home folder
 super("L",           hl.dsp.exec_cmd("parallax-lock"))          -- Lock screen
 superFn("D",         showDesktop)                               -- Hide all normal windows
 superFn("H",         function() local w = hl.get_active_window(); if w then hl.exec_cmd("hyprctl parallax minimize " .. w.address) end end)
-superFn("Left",      function() snap("left") end)               -- View split on left / right
-superFn("Right",     function() snap("right") end)
+super("Left",        hl.dsp.window.move({ direction = "left" }))  -- View split on left / right: move the tile over
+super("Right",       hl.dsp.window.move({ direction = "right" }))
 superFn("Up",        maximize)                                  -- Maximise
-superFn("Down",      restoreOrMinimize)                         -- Restore
+superFn("Down",      restore)                                   -- Restore
+super("CTRL + Left",  hl.dsp.focus({ direction = "left" }))     -- focus the tile beside / above / below
+super("CTRL + Right", hl.dsp.focus({ direction = "right" }))
+super("CTRL + Up",    hl.dsp.focus({ direction = "up" }))
+super("CTRL + Down",  hl.dsp.focus({ direction = "down" }))
+super("SHIFT + Up",   hl.dsp.window.move({ direction = "up" }))
+super("SHIFT + Down", hl.dsp.window.move({ direction = "down" }))
+super("F",           hl.dsp.window.float({ action = "toggle" })) -- take a window out of the tiles (and back)
 super("Tab",         shell("switchNext"))                       -- Switch applications
 super("SHIFT + Tab", shell("switchPrev"))
-hl.bind("SUPER + Super_L", shell("switchCommit"), { release = true, non_consuming = true })
+-- letting go of Super/Alt picks the window in the switcher. transparent: Hyprland otherwise "shadows" a bind whose key is
+-- still held when another bind fires (Tab), so the release never arrived and the switcher never switched.
+-- ignore_mods: on release the modifier state already differs from the press; the shell ignores a commit with nothing open.
+hl.bind("Super_L", shell("switchCommit"), { release = true, non_consuming = true, transparent = true, ignore_mods = true })
 super("SHIFT + Left",  hl.dsp.window.move({ monitor = "l" }))   -- Move window one monitor left / right
 super("SHIFT + Right", hl.dsp.window.move({ monitor = "r" }))
 super("Page_Up",       hl.dsp.focus({ workspace = "r-1" }))      -- Switch to workspace left / right
@@ -193,10 +243,10 @@ hl.bind("ALT + F10",           hl.dsp.window.fullscreen({ mode = "maximized", ac
 hl.bind("ALT + F2",            shell("spotlight"))              -- Run a command
 hl.bind("ALT + Tab",           shell("switchNext"))             -- Switch applications
 hl.bind("ALT + SHIFT + Tab",   shell("switchPrev"))
-hl.bind("ALT + Alt_L",         shell("switchCommit"), { release = true, non_consuming = true })
+hl.bind("Alt_L",               shell("switchCommit"), { release = true, non_consuming = true, transparent = true, ignore_mods = true })
 hl.bind("ALT + Escape",        shell("switchCancel"))
 hl.bind("CTRL + ALT + Delete", shell("power"))                  -- Log out / power options
-hl.bind("CTRL + ALT + T",      hl.dsp.exec_cmd(terminal))       -- Terminal
+hl.bind("CTRL + ALT + T",      launch(terminal))                -- Terminal
 -- screenshots: Print = region to clipboard + ~/Pictures/Screenshots, Shift+Print = whole screen, Alt+Print = active window
 hl.bind("Print",               hl.dsp.exec_cmd("parallax-shot region"))
 hl.bind("SHIFT + Print",       hl.dsp.exec_cmd("parallax-shot screen"))

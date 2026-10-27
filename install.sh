@@ -58,6 +58,22 @@ else
   echo "   skipped (needs git access to fetch MacTahoe-icon-theme, or a checkout at ~/Documents/MacTahoe-icon-theme)"; ICONS=0
 fi
 
+echo "== pointer (macOS cursor theme, ful1e5/apple_cursor, GPL-3.0)"
+# pinned release, checked against its hash; only cursor images and an index.theme are unpacked
+CUR_URL="https://github.com/ful1e5/apple_cursor/releases/download/v2.0.1/macOS.tar.xz"
+CUR_SHA="9c6e5e13b068ce51a9e90a9abd6ce232ec7d25d4ceb05aa8ac76efbb99c76762"
+CUR_TMP="$(mktemp -d)"
+if curl -fsSL "$CUR_URL" -o "$CUR_TMP/c.tar.xz" && echo "$CUR_SHA  $CUR_TMP/c.tar.xz" | sha256sum -c --quiet - \
+   && tar xJf "$CUR_TMP/c.tar.xz" -C "$CUR_TMP" --no-same-owner ./macOS ./LICENSE; then
+  protect "$HOME/.local/share/icons/macOS"
+  mkdir -p "$HOME/.local/share/icons"; rm -rf "$HOME/.local/share/icons/macOS"
+  cp -a "$CUR_TMP/macOS" "$HOME/.local/share/icons/macOS"; cp "$CUR_TMP/LICENSE" "$HOME/.local/share/icons/macOS/LICENSE"
+  CURSOR=1
+else
+  echo "   skipped (could not download $CUR_URL); the default pointer stays"; CURSOR=0
+fi
+rm -rf "$CUR_TMP"
+
 echo "== GTK theme"
 if command -v sassc >/dev/null && python3 "$REPO/theme/gtk/build.py" --out "$DATA/gtk-out" >/dev/null 2>&1; then
   protect "$HOME/.themes/Parallax"
@@ -66,6 +82,7 @@ if command -v sassc >/dev/null && python3 "$REPO/theme/gtk/build.py" --out "$DAT
     protect "$f"; mkdir -p "$(dirname "$f")"
     printf '[Settings]\ngtk-theme-name=Parallax\ngtk-application-prefer-dark-theme=1\ngtk-font-name=Geist 10\ngtk-decoration-layout=close,minimize,maximize:\n' > "$f"
     [ "${ICONS:-0}" = 1 ] && echo 'gtk-icon-theme-name=Parallax' >> "$f"
+    [ "${CURSOR:-0}" = 1 ] && printf 'gtk-cursor-theme-name=macOS\ngtk-cursor-theme-size=24\n' >> "$f"
   done
 else
   echo "   skipped (needs sassc and the MacTahoe checkout); apps will use the default theme"
@@ -80,6 +97,11 @@ done
 if command -v gsettings >/dev/null; then
   [ -f "$DATA/button-layout.orig" ] || gsettings get org.gnome.desktop.wm.preferences button-layout > "$DATA/button-layout.orig" 2>/dev/null || true
   gsettings set org.gnome.desktop.wm.preferences button-layout 'close,minimize,maximize:' 2>/dev/null || true
+  # GTK apps take the pointer from gsettings, so they match the compositor's (hypr/hyprland.lua XCURSOR_THEME)
+  if [ "${CURSOR:-0}" = 1 ]; then
+    [ -f "$DATA/cursor-theme.orig" ] || gsettings get org.gnome.desktop.interface cursor-theme > "$DATA/cursor-theme.orig" 2>/dev/null || true
+    gsettings set org.gnome.desktop.interface cursor-theme 'macOS' 2>/dev/null || true
+  fi
 fi
 
 echo

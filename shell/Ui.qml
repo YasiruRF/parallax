@@ -90,6 +90,9 @@ Singleton {
     function hypr(expr) { Hyprland.dispatch(expr) }
     function gotoWorkspace(i) { hypr("hl.dsp.focus({ workspace = " + i + " })") }
     function exec(cmd) { Quickshell.execDetached(["sh", "-c", cmd]) }
+    // start an app: the pointer spins (plugin "busy") until its first window opens, so a slow start is visible
+    function launch(cmd) { plugin(["busy", "on"]); exec(cmd) }
+    function launchEntry(e) { if (!e) return; plugin(["busy", "on"]); e.execute() }
     // the plugin owns genie and shake-to-find; it is told through its own hyprctl command
     function plugin(args) { Quickshell.execDetached(["hyprctl", "parallax"].concat(args.map(a => String(a)))) }
 

@@ -25,10 +25,11 @@ Scope {
 
     function skip() { if (playing && t < tDone) { clock.stop(); clock.from = tDone; clock.duration = (tEnd - tDone) * 1000; clock.start() } }
 
-    // once per login: the marker lives in the runtime dir, so a restarted shell does not replay it
+    // once per login: the marker is named after this Hyprland instance, so a restarted shell does not replay it but the
+    // next login does (the runtime dir outlives a logout while the user's services keep running)
     Process {
         running: true
-        command: ["sh", "-c", "f=\"${XDG_RUNTIME_DIR:-/tmp}/parallax-splash-shown\"; if [ -e \"$f\" ] || [ -n \"$PARALLAX_NO_SPLASH\" ]; then echo skip; else touch \"$f\"; echo play; fi"]
+        command: ["sh", "-c", "f=\"${XDG_RUNTIME_DIR:-/tmp}/parallax-splash-${HYPRLAND_INSTANCE_SIGNATURE:-x}\"; if [ -e \"$f\" ] || [ -n \"$PARALLAX_NO_SPLASH\" ]; then echo skip; else touch \"$f\"; echo play; fi"]
         stdout: StdioCollector { onStreamFinished: { if (text.trim() === "play") sp.start(); else Ui.splash = false } }
     }
     function start() { Ui.splash = true; playing = true; clock.from = 0; clock.duration = tEnd * 1000; clock.restart() }
@@ -76,7 +77,9 @@ Scope {
             anchors { top: true; left: true; right: true; bottom: true }
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
-            visible: sp.playing
+            // up from the shell's very first frame (Ui.splash starts true), not only once the play/skip check has answered:
+            // otherwise the wallpaper showed for a moment between the login screen and the splash
+            visible: Ui.splash || sp.playing
             WlrLayershell.namespace: "parallax-splash"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: sp.playing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
@@ -96,6 +99,8 @@ Scope {
                 MouseArea { anchors.fill: parent; hoverEnabled: true; onClicked: sp.skip()
                     onPositionChanged: m => { win.mx = m.x / win.ww - 0.5; win.my = m.y / win.wh - 0.5 } }
 
+                // solid ink under the gradient: the Canvas paints a frame late, and the first frame must already cover the desktop
+                Rectangle { anchors.fill: parent; color: Theme.ink }
                 // .stage background: radial-gradient(ellipse 60% 55% at 50% 46%, #141012 0%, #0B0B0C 70%), painted once
                 Canvas {
                     anchors.fill: parent

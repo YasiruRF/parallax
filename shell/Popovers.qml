@@ -103,10 +103,10 @@ Scope {
             }
         }
         Rule { inset: 8 }
-        MenuItem { title: "About This Computer"; onClicked: { Ui.pop = ""; Ui.exec("gnome-control-center about") } }
-        MenuItem { title: "System Settings…"; onClicked: { Ui.pop = ""; Ui.exec("gnome-control-center") } }
-        MenuItem { title: "Software…"; onClicked: { Ui.pop = ""; Ui.exec("gnome-software || snap-store") } }
-        MenuItem { title: "Recent Items"; hint: "›"; onClicked: { Ui.pop = ""; Ui.exec("nautilus recent:///") } }
+        MenuItem { title: "About This Computer"; onClicked: { Ui.pop = ""; Ui.launch("gnome-control-center about") } }
+        MenuItem { title: "System Settings…"; onClicked: { Ui.pop = ""; Ui.launch("gnome-control-center") } }
+        MenuItem { title: "Software…"; onClicked: { Ui.pop = ""; Ui.launch("gnome-software || snap-store") } }
+        MenuItem { title: "Recent Items"; hint: "›"; onClicked: { Ui.pop = ""; Ui.launch("nautilus recent:///") } }
         Rule { inset: 8 }
         Row {
             width: parent.width; spacing: 4
@@ -133,7 +133,7 @@ Scope {
         Hit {
             id: foot
             width: parent.width; height: 30; radius: 10
-            onClicked: { Ui.pop = ""; Ui.exec("xdg-open https://praxiscompetitive.site") }
+            onClicked: { Ui.pop = ""; Ui.launch("xdg-open https://praxiscompetitive.site") }
             Row { anchors.centerIn: parent; spacing: 10
                 Label { anchors.verticalCenter: parent.verticalCenter; text: "Made by"; mono: true; caps: true; font.pixelSize: 10; font.letterSpacing: 1.5; color: foot.hovered ? Theme.hoverFg : Theme.mute }
                 Image { anchors.verticalCenter: parent.verticalCenter; height: 16; width: 56; fillMode: Image.PreserveAspectFit; sourceSize.height: 32; smooth: true
@@ -166,7 +166,7 @@ Scope {
         Sub { text: "Using significant energy" }
         PRow { title: batPop.hog || "–" }
         Rule {}
-        PRow { title: "Battery Settings…"; onClicked: { Ui.pop = ""; Ui.exec("gnome-control-center power") } }
+        PRow { title: "Battery Settings…"; onClicked: { Ui.pop = ""; Ui.launch("gnome-control-center power") } }
     }
 
     // ---------- notification centre (#pNC) ----------
@@ -361,7 +361,7 @@ Scope {
                                 RowIco { name: "wifi"; color: net.fg; opacity: 0.4 + 0.6 * net.modelData.signalStrength } }
                         }
                         Rule {}
-                        PRow { title: "Network Settings…"; onClicked: { Ui.pop = ""; Ui.exec("gnome-control-center wifi") } } }
+                        PRow { title: "Network Settings…"; onClicked: { Ui.pop = ""; Ui.launch("gnome-control-center wifi") } } }
                 }
                 // bluetooth
                 Column { id: pgBt; width: viewport.width
@@ -374,7 +374,7 @@ Scope {
                             onClicked: modelData.connected = !modelData.connected }
                     }
                     Rule {}
-                    PRow { title: "Bluetooth Settings…"; onClicked: { Ui.pop = ""; Ui.exec("gnome-control-center bluetooth") } }
+                    PRow { title: "Bluetooth Settings…"; onClicked: { Ui.pop = ""; Ui.launch("gnome-control-center bluetooth") } }
                 }
                 // sound
                 Column { id: pgSound; width: viewport.width
@@ -397,7 +397,7 @@ Scope {
                             onClicked: Pipewire.preferredDefaultAudioSource = modelData }
                     }
                     Rule {}
-                    PRow { title: "Sound Settings…"; onClicked: { Ui.pop = ""; Ui.exec("gnome-control-center sound") } }
+                    PRow { title: "Sound Settings…"; onClicked: { Ui.pop = ""; Ui.launch("gnome-control-center sound") } }
                 }
             }
         }

@@ -21,6 +21,7 @@ Item {
     readonly property bool hovered: tp.containsMouse
     signal activated()
     signal launchNew()
+    signal menuRequested()             // right-click: Dock.qml opens DockMenu.qml above this icon
 
     width: 52; height: 52
     transformOrigin: Item.Bottom
@@ -60,8 +61,8 @@ Item {
             Text { renderType: Text.NativeRendering; anchors.centerIn: parent; text: it.label.charAt(0).toUpperCase(); color: it.hovered ? Theme.hoverFg : Theme.offwhite
                 font.family: Theme.fontDisplay; font.weight: Font.ExtraBold; font.pixelSize: 22 }
         }
-        MouseArea { id: tp; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.MiddleButton
-            onClicked: m => m.button === Qt.MiddleButton ? it.launchNew() : it.activated() }
+        MouseArea { id: tp; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+            onClicked: m => m.button === Qt.RightButton ? it.menuRequested() : m.button === Qt.MiddleButton ? it.launchNew() : it.activated() }
     }
 
     // running dot

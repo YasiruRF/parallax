@@ -6,6 +6,8 @@
 //   hyprctl parallax icon <class> x y w h         the shell reports each dock icon's rectangle (global, logical px)
 //   hyprctl parallax genie on|off                 genie mesh or plain scale
 //   hyprctl parallax shake on|off                 shake-to-find pointer
+//   hyprctl parallax busy on|off                  launch feedback: the pointer spins ("progress") until the app's first
+//                                                 window opens, or for at most 10s (the shell and key binds send "on")
 //
 // The genie is the preview's algorithm (preview/motion.js): the window snapshot is cut into N strips; the bottom
 // is pulled toward the icon first and the top follows, the body bends toward the icon column.
@@ -21,6 +23,7 @@
 #include <hyprland/src/event/EventBus.hpp>
 #include <hyprland/src/state/MonitorState.hpp>
 #include <hyprland/src/pointer/cursor/CursorManager.hpp>
+#include <hyprland/src/pointer/cursor/CursorShapeOverrideController.hpp>
 #include <hyprland/src/desktop/state/FocusState.hpp>
 #include <hyprland/src/protocols/XDGShell.hpp>
 
@@ -316,8 +319,25 @@ namespace {
         setCursorSize(g_baseSize * 5);
     }
 
+    // ---- launch feedback: the busy pointer ----
+    // lowest override group, so resize edges and drags still show their own cursor while an app loads
+    bool              g_busy = false;
+    Clock::time_point g_busyUntil;
+    void setBusy(bool on) {
+        if (on) {
+            g_busyUntil = Clock::now() + std::chrono::seconds(10);
+            if (g_busy) return;
+            g_busy = true;
+            Pointer::Cursor::overrideController->setOverride("progress", Pointer::Cursor::CURSOR_OVERRIDE_UNKNOWN);
+        } else if (g_busy) {
+            g_busy = false;
+            Pointer::Cursor::overrideController->unsetOverride(Pointer::Cursor::CURSOR_OVERRIDE_UNKNOWN);
+        }
+    }
+
     void runMinimizeRequests();
     void onTick() {
+        if (g_busy && Clock::now() > g_busyUntil) setBusy(false);
         runPending();
         runMinimizeRequests();
         for (const auto& a : g_anims) damageAnim(a);
@@ -349,7 +369,8 @@ namespace {
         }
         if (cmd == "genie") { g_genie = a != "off"; return "ok"; }
         if (cmd == "shake") { g_shake = a != "off"; return "ok"; }
-        return "usage: parallax minimize|restore <address> | icon <class> x y w h | genie on|off | shake on|off";
+        if (cmd == "busy") { setBusy(a != "off"); return "ok"; }
+        return "usage: parallax minimize|restore <address> | icon <class> x y w h | genie on|off | shake on|off | busy on|off";
     }
 
     // The yellow traffic light in a GTK header bar sends xdg_toplevel.set_minimized, which Hyprland ignores.
@@ -393,7 +414,7 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
     g_stage = Event::bus()->m_events.render.stage.listen([](eRenderStage s) { onRenderStage(s); });
     g_move  = Event::bus()->m_events.input.mouse.move.listen([](Vector2D p, Event::SCallbackInfo& i) { onMouseMove(p, i); });
     g_tick  = Event::bus()->m_events.tick.listen([] { onTick(); });
-    g_open  = Event::bus()->m_events.window.openLate.listen([](PHLWINDOW w) { queueLaunch(w); watchMinimize(w); });
+    g_open  = Event::bus()->m_events.window.openLate.listen([](PHLWINDOW w) { setBusy(false); queueLaunch(w); watchMinimize(w); });
     g_close = Event::bus()->m_events.window.close.listen([](PHLWINDOW w) { // free the snapshot of a window closed while minimised
         const auto a = addrOf(w);
         g_snaps.erase(a);
@@ -411,4 +432,5 @@ APICALL EXPORT void PLUGIN_EXIT() {
     g_snaps.clear();
     g_minReq.clear();
     if (g_enlarged) setCursorSize(g_baseSize);
+    setBusy(false);
 }
