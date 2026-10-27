@@ -269,7 +269,13 @@ Still not done: the first real run on the user's machine (GDM session or `parall
 | QML property and enum names for Quickshell services, layer shell, window | Checked against the installed qmltypes. **Fixed** three real bugs: `opacity` on a `PanelWindow` (not a property), `results.count` in the launcher, a fragile `parent.parent` in the battery glyph |
 | Battery `percentage` range | OK: energy / capacity, a 0 to 1 fraction |
 | Session start | Now uses `start-hyprland --path ... --` (the wrapper Hyprland asks for) |
-| Dock stroke glyphs vs theme icons | Design choice, unchanged: pinned apps follow the HTML, other running apps use theme icons |
-| Launch grow-from-icon animation | **Not implemented** (only minimise and restore use the dock icon) |
-| Mission Control across desktops | **Not implemented**: current desktop only |
+| Dock icons | **Changed on request**: all dock and Launchpad icons now come from the recoloured MacTahoe icon theme (off-white, ink, red accent) with no tile behind them. The stroke glyphs remain for bar and popover chrome |
+| Launch grow-from-icon animation | **Built** in `parallax-fx`: a new window with a known dock icon is hidden via its layout alpha while a reverse genie plays, then revealed. Compiles; runtime unverified |
+| Mission Control | **Rebuilt per the design**: miniatures of every desktop's windows in the strip, desktop click stays in the overview, centred last row. Windows of other desktops are not thumbnailed (as in the design). Unverified at runtime |
 | `hyprctl parallax ...`, genie drawing, shake cursor sizing, every QML popover | **Compile and lint clean only. Runtime behaviour is unverified** |
+
+### Built after the pause (2026-10-27)
+- Recoloured MacTahoe icon theme: `theme/icons/build.py` (copies MacTahoe's default variant itself rather than running its installer, then maps neutrals to the Praxis ramp and every saturated hue to the red ramp). Verified visually on a 10-icon sample. Installed by `install.sh`, used by the shell (`//@ pragma IconTheme Parallax`) and GTK.
+- Mission Control rewrite, launch animation, "Recent Items" row in the logo menu, edge and corner window resizing (`resize_on_border`), optional Plymouth boot splash scripts, NOTICE rewritten for the Hyprland stack.
+- Still intentionally static, as in the design: Control Center "Mirror" tile.
+- Still unverified at runtime: everything listed above. The first real login is the test.

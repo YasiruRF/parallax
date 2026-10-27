@@ -27,7 +27,7 @@ hl.config({
     general = {
         gaps_in = 8, gaps_out = 14, border_size = 1,
         col = { active_border = "rgba(ffffff47)", inactive_border = "rgba(ffffff1f)" },
-        layout = "dwindle",
+        layout = "dwindle", resize_on_border = true, extend_border_grab_area = 12, hover_icon_on_border = true,
     },
     decoration = {
         rounding = 18, rounding_power = 4,
