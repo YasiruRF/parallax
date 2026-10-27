@@ -1,0 +1,25 @@
+singleton Theme Theme.qml
+singleton Ui Ui.qml
+singleton Notifs Notifs.qml
+BarItem BarItem.qml
+Bar Bar.qml
+BatteryGlyph BatteryGlyph.qml
+DockItem DockItem.qml
+Dock Dock.qml
+Glass Glass.qml
+Glyph Glyph.qml
+Hit Hit.qml
+Label Label.qml
+Launcher Launcher.qml
+MissionControl MissionControl.qml
+Popovers Popovers.qml
+Pop Pop.qml
+PRow PRow.qml
+Ring Ring.qml
+Rule Rule.qml
+Sl Sl.qml
+Sub Sub.qml
+Sw Sw.qml
+Tip Tip.qml
+Toast Toast.qml
+Wallpaper Wallpaper.qml
