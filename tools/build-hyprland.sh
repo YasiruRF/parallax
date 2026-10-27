@@ -9,6 +9,7 @@ mkdir -p "$PREFIX" "$SRC"
 export PATH="$PREFIX/venv/bin:$PREFIX/bin:$PATH"
 export PKG_CONFIG_PATH="$PREFIX/lib/pkgconfig:$PREFIX/lib/x86_64-linux-gnu/pkgconfig:$PREFIX/share/pkgconfig"
 export LD_LIBRARY_PATH="$PREFIX/lib:$PREFIX/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+QT="$PREFIX/qt/6.8.3/gcc_64"
 export CC=gcc-15 CXX=g++-15
 export CMAKE_PREFIX_PATH="$PREFIX"
 # CMake resolves libs in the order pkg-config prints -L paths, which lets the older system libinput win.
@@ -91,6 +92,19 @@ step_glslang() {
   cmake --build "$SRC/glslang/build" -j"$JOBS" >/dev/null
   cmake --install "$SRC/glslang/build" >/dev/null; mark glslang
 }
+step_qt() {
+  [ -x "$QT/bin/qmake" ] && return 0
+  "$PREFIX/venv/bin/aqt" install-qt linux desktop 6.8.3 linux_gcc_64 -m qtshadertools qtimageformats qt5compat -O "$PREFIX/qt"
+}
+step_quickshell() {
+  done_ quickshell && return 0
+  echo "== quickshell"
+  fetch quickshell https://github.com/quickshell-mirror/quickshell.git v0.3.2
+  cmake -S "$SRC/quickshell" -B "$SRC/quickshell/build" "${CMK[@]}" -DCMAKE_PREFIX_PATH="$QT;$PREFIX" \
+    -DCRASH_HANDLER=OFF -DINSTALL_QML_PREFIX=lib/qml -DDISTRIBUTOR="parallax" >/dev/null
+  cmake --build "$SRC/quickshell/build" -j"$JOBS" >/dev/null
+  cmake --install "$SRC/quickshell/build" >/dev/null; mark quickshell
+}
 step_hypr() {
   meson_build libdisplay-info https://gitlab.freedesktop.org/emersion/libdisplay-info.git 0.3.0
   local gh=https://github.com/hyprwm
@@ -113,6 +127,6 @@ step_hyprland() {
   cmake --install "$SRC/Hyprland/build" >/dev/null; mark hyprland
 }
 
-STEPS=("$@"); [ ${#STEPS[@]} -gt 0 ] || STEPS=(tools wayland lua xcberrors glslang hypr hyprland)
+STEPS=("$@"); [ ${#STEPS[@]} -gt 0 ] || STEPS=(tools wayland lua xcberrors glslang hypr hyprland qt quickshell)
 for s in "${STEPS[@]}"; do "step_$s"; done
 echo "built: $PREFIX"
