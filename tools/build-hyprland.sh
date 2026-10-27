@@ -130,6 +130,25 @@ step_hyprland() {
   cmake --install "$SRC/Hyprland/build" >/dev/null; mark hyprland
 }
 
-STEPS=("$@"); [ ${#STEPS[@]} -gt 0 ] || STEPS=(tools wayland lua xcberrors glslang hypr hyprland qt quickshell)
+step_plugins() {
+  local shim="-include $(cd "$(dirname "$0")" && pwd)/compat/libstdcxx15.hpp"
+  local repo; repo="$(cd "$(dirname "$0")/.." && pwd)"
+  # title bars: hyprbars from hyprland-plugins (v0.56.0 supports Hyprland 0.56 and its Lua config)
+  if ! done_ hyprbars; then
+    echo "== hyprbars"
+    fetch hyprland-plugins https://github.com/hyprwm/hyprland-plugins.git v0.56.0
+    sed -i 's/CMAKE_CXX_STANDARD 23/CMAKE_CXX_STANDARD 26/' "$SRC/hyprland-plugins/hyprbars/CMakeLists.txt"
+    cmake -S "$SRC/hyprland-plugins/hyprbars" -B "$SRC/hyprland-plugins/hyprbars/build" "${CMK[@]}" -DCMAKE_CXX_FLAGS="$shim" >/dev/null
+    cmake --build "$SRC/hyprland-plugins/hyprbars/build" -j"$JOBS" >/dev/null
+    mkdir -p "$PREFIX/lib/hypr"; cp "$SRC/hyprland-plugins/hyprbars/build/libhyprbars.so" "$PREFIX/lib/hypr/"; mark hyprbars
+  fi
+  # genie and shake-to-find: our own plugin; always rebuilt (it is small and changes often)
+  echo "== parallax-fx"
+  cmake -S "$repo/plugin/parallax-fx" -B "$SRC/parallax-fx-build" "${CMK[@]}" -DCMAKE_CXX_FLAGS="$shim" >/dev/null
+  cmake --build "$SRC/parallax-fx-build" -j"$JOBS"
+  mkdir -p "$PREFIX/lib/hypr"; cp "$SRC/parallax-fx-build/libparallax-fx.so" "$PREFIX/lib/hypr/"
+}
+
+STEPS=("$@"); [ ${#STEPS[@]} -gt 0 ] || STEPS=(tools wayland lua xcberrors glslang hypr hyprland qt quickshell plugins)
 for s in "${STEPS[@]}"; do "step_$s"; done
 echo "built: $PREFIX"
