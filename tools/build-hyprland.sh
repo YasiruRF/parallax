@@ -108,8 +108,8 @@ step_hyprland() {
   echo "== Hyprland 0.56.2"
   [ -d "$SRC/Hyprland" ] || git -c advice.detachedHead=false clone -q --recurse-submodules --depth 1 --branch v0.56.2 https://github.com/hyprwm/Hyprland.git "$SRC/Hyprland"
   git -C "$SRC/Hyprland" submodule update --init --recursive -q
-  cmake -S "$SRC/Hyprland" -B "$SRC/Hyprland/build" "${CMK[@]}" -DNO_TESTS=ON >/dev/null
-  cmake --build "$SRC/Hyprland/build" -j"$JOBS"
+  cmake -S "$SRC/Hyprland" -B "$SRC/Hyprland/build" "${CMK[@]}" -DNO_TESTS=ON -DCMAKE_CXX_FLAGS="-include $(cd "$(dirname "$0")" && pwd)/compat/libstdcxx15.hpp" >/dev/null
+  cmake --build "$SRC/Hyprland/build" -j"$JOBS" -- -k 0
   cmake --install "$SRC/Hyprland/build" >/dev/null; mark hyprland
 }
 
