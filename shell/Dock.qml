@@ -48,10 +48,12 @@ Scope {
             anchors { bottom: true }
             margins { bottom: 10 }
             implicitWidth: strip.width + 20 + 120
-            implicitHeight: 52 + 16 + 52
+            implicitHeight: 160          // pill (68) + room for the 1.75x magnified icons and their tooltips
             color: "transparent"
             exclusionMode: ExclusionMode.Ignore
-            mask: Region { item: glass }
+            // input and hover cover the pill plus the space the magnified icons grow into, so the zoom does not collapse
+            Item { id: hitArea; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: -win.rise; width: glass.width; height: glass.height + 48 }
+            mask: Region { item: hitArea }
             WlrLayershell.namespace: "parallax-dock"
             WlrLayershell.layer: WlrLayer.Top
 
@@ -135,25 +137,26 @@ Scope {
                     }
                 }
 
-                // pointer tracking: centres are read when the pointer enters (scaling does not move layout)
-                MouseArea {
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    acceptedButtons: Qt.NoButton
-                    property var centres: []
-                    onEntered: centres = win.items().map(it => it.mapToItem(glass, it.width / 2, 0).x)
-                    onPositionChanged: m => {
-                        const its = win.items()
-                        let best = 1e9, hot = -1
-                        for (let i = 0; i < its.length; i++) {
-                            const d = m.x - (centres[i] !== undefined ? centres[i] : 0)
-                            its[i].target = 1 + 0.75 * Math.exp(-(d * d) / 6050)
-                            if (Math.abs(d) < best) { best = Math.abs(d); hot = i }
-                        }
-                        its.forEach((it, i) => it.hot = i === hot)
+            }
+
+            // pointer tracking: centres are read when the pointer enters (scaling does not move layout)
+            MouseArea {
+                anchors.fill: hitArea
+                hoverEnabled: true
+                acceptedButtons: Qt.NoButton
+                property var centres: []
+                onEntered: centres = win.items().map(it => it.mapToItem(hitArea, it.width / 2, 0).x)
+                onPositionChanged: m => {
+                    const its = win.items()
+                    let best = 1e9, hot = -1
+                    for (let i = 0; i < its.length; i++) {
+                        const d = m.x - (centres[i] !== undefined ? centres[i] : 0)
+                        its[i].target = 1 + 0.75 * Math.exp(-(d * d) / 6050)
+                        if (Math.abs(d) < best) { best = Math.abs(d); hot = i }
                     }
-                    onExited: win.items().forEach(it => { it.target = 1; it.hot = false })
+                    its.forEach((it, i) => it.hot = i === hot)
                 }
+                onExited: win.items().forEach(it => { it.target = 1; it.hot = false })
             }
         }
     }

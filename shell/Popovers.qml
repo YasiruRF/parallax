@@ -26,13 +26,16 @@ Scope {
             visible: Ui.pop !== "" && Ui.popScreen === modelData.name || closing.running
             WlrLayershell.namespace: "parallax-pop"
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.keyboardFocus: Ui.pop === "todo" ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+            WlrLayershell.keyboardFocus: Ui.pop !== "" ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
             // keep the window alive while the leave animation plays
             Timer { id: closing; interval: Theme.base }
             Connections { target: Ui; function onPopChanged() { if (Ui.pop === "") closing.restart() } }
 
-            MouseArea { anchors.fill: parent; onClicked: Ui.pop = "" }
+            // input is limited to the area below the bar, so the bar stays clickable (switch popovers with one click)
+            Item { id: catcher; y: 34; width: parent.width; height: parent.height - 34 }
+            mask: Region { item: catcher }
+            MouseArea { anchors.fill: catcher; onClicked: Ui.pop = "" }
             Item { anchors.fill: parent; focus: true; Keys.onEscapePressed: Ui.pop = "" }
 
             // ---------- logo menu ----------
@@ -208,6 +211,7 @@ Scope {
                         verticalAlignment: Text.AlignVCenter
                         color: Theme.offwhite; font.family: Theme.fontUi; font.pixelSize: 13; font.weight: Font.Medium
                         maximumLength: 80; selectByMouse: true
+                        Keys.onEscapePressed: Ui.pop = ""
                         onAccepted: { if (text.trim() !== "") { Ui.addTodo(text.trim()); text = "" } }
                         Connections { target: Ui; function onPopChanged() { if (Ui.pop === "todo") input.forceActiveFocus() } }
                         Label { visible: !input.text && !input.activeFocus; text: "Add a task"; color: Theme.mute }

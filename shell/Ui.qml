@@ -55,7 +55,7 @@ Singleton {
     function gotoWorkspace(i) { hypr("hl.dsp.focus({ workspace = " + i + " })") }
     function exec(cmd) { Quickshell.execDetached(["sh", "-c", cmd]) }
     // the plugin owns genie and shake-to-find; it is told through its own hyprctl command
-    function plugin(args) { Quickshell.execDetached(["hyprctl", "parallax"].concat(args)) }
+    function plugin(args) { Quickshell.execDetached(["hyprctl", "parallax"].concat(args.map(a => String(a)))) }
 
     onGenieChanged: plugin(["genie", genie ? "on" : "off"])
     onShakeChanged: plugin(["shake", shake ? "on" : "off"])

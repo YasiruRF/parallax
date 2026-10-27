@@ -81,6 +81,7 @@ Scope {
                             verticalAlignment: Text.AlignVCenter
                             color: Theme.offwhite; font.family: Theme.fontUi; font.pixelSize: 20; font.weight: Font.Medium
                             onTextChanged: list.currentIndex = 0
+                            Keys.onEscapePressed: Ui.launcher = ""
                             Keys.onDownPressed: list.currentIndex = Math.min(list.count - 1, list.currentIndex + 1)
                             Keys.onUpPressed: list.currentIndex = Math.max(0, list.currentIndex - 1)
                             Keys.onReturnPressed: list.launch()
@@ -133,6 +134,7 @@ Scope {
                         anchors { fill: parent; leftMargin: 12; rightMargin: 12 }
                         verticalAlignment: Text.AlignVCenter
                         color: Theme.offwhite; font.family: Theme.fontUi; font.pixelSize: 13; font.weight: Font.Medium
+                        Keys.onEscapePressed: Ui.launcher = ""
                         Keys.onReturnPressed: { const m = l.matches(text); if (m.length) { m[0].execute(); Ui.launcher = "" } }
                         Label { visible: padField.text === ""; text: "Search"; color: Theme.mute }
                     }

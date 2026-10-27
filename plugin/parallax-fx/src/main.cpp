@@ -70,8 +70,10 @@ namespace {
                 if (w == Desktop::focusState()->window()) return w;
             return nullptr;
         }
+        // callers pass the address with or without a 0x prefix (Quickshell reports it bare)
+        const std::string want = addr.rfind("0x", 0) == 0 ? addr : "0x" + addr;
         for (auto& w : Desktop::windowState()->windows())
-            if (addrOf(w) == addr) return w;
+            if (addrOf(w) == want) return w;
         return nullptr;
     }
 
@@ -238,7 +240,7 @@ namespace {
     std::vector<SPending> g_pending;
 
     void queueLaunch(PHLWINDOW w) {
-        if (!w || w->m_isX11 && w->isX11OverrideRedirect()) return;
+        if (!w || (w->m_isX11 && w->isX11OverrideRedirect())) return;
         if (g_icons.find(lower(w->m_class)) == g_icons.end()) return; // only apps that have a dock icon
         g_pending.push_back({w, Clock::now() + std::chrono::milliseconds(70)}); // let the first frame land
     }
@@ -348,7 +350,7 @@ namespace {
     }
 
     SP<SHyprCtlCommand> g_cmd;
-    CHyprSignalListener g_stage, g_move, g_tick, g_open;
+    CHyprSignalListener g_stage, g_move, g_tick, g_open, g_close;
 }
 
 APICALL EXPORT std::string PLUGIN_API_VERSION() { return HYPRLAND_API_VERSION; }
@@ -366,6 +368,11 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
     g_move  = Event::bus()->m_events.input.mouse.move.listen([](Vector2D p, Event::SCallbackInfo& i) { onMouseMove(p, i); });
     g_tick  = Event::bus()->m_events.tick.listen([] { onTick(); });
     g_open  = Event::bus()->m_events.window.openLate.listen([](PHLWINDOW w) { queueLaunch(w); });
+    g_close = Event::bus()->m_events.window.close.listen([](PHLWINDOW w) { // free the snapshot of a window closed while minimised
+        const auto a = addrOf(w);
+        g_snaps.erase(a);
+        g_boxes.erase(a);
+    });
     return {"parallax-fx", "Genie minimise and shake-to-find for parallax", "parallax", "0.1"};
 }
 
