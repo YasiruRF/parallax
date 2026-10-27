@@ -1,23 +1,23 @@
 # Third-party components
 
-parallax configures and themes existing software. Each component keeps its own license; verify the upstream
+parallax configures, builds and themes existing software. Each component keeps its own license; verify the upstream
 `LICENSE` before redistributing.
 
 | Component | Upstream | License (verify upstream) | How it is used |
 |---|---|---|---|
-| KDE Plasma, KWin (Magic Lamp, Present Windows, Desktop Grid, Slide) | https://kde.org | GPL-2.0-or-later and others | the desktop itself |
-| Latte Dock | https://github.com/KDE/latte-dock | GPL-2.0-or-later | the dock; layout generated from Latte's default |
-| Kvantum | https://github.com/tsujan/Kvantum | GPL-3.0-or-later | Qt widget style |
-| KvMojave (Kvantum theme) | Tsu Jan, shipped with Kvantum | GPL-3.0 | recoloured into the Parallax Kvantum theme |
-| Breeze look-and-feel (lock screen, components) | KDE Visual Design Group | LGPL-2.0-or-later / GPL-2.0-or-later | lock screen logic copied, clock restyled |
+| Hyprland and the hypr* libraries (hyprutils, hyprlang, hyprcursor, hyprgraphics, hyprwire, aquamarine, hyprland-protocols) | https://github.com/hyprwm | BSD-3-Clause | the compositor, built from source |
+| hyprlock | https://github.com/hyprwm/hyprlock | BSD-3-Clause | lock screen |
+| hyprbars (hyprland-plugins) | https://github.com/hyprwm/hyprland-plugins | BSD-3-Clause | window title bars with traffic lights |
+| Quickshell | https://github.com/quickshell-mirror/quickshell | LGPL-3.0 | the shell UI runtime |
+| Qt 6 | https://www.qt.io | LGPL-3.0 / GPL | installed per user with aqtinstall |
+| wayland, wayland-protocols, libinput, libxkbcommon, libdisplay-info | freedesktop.org | MIT | newer builds than Ubuntu 24.04 ships |
+| Lua 5.5, glslang, sdbus-c++ | lua.org, KhronosGroup, Kistler-Group | MIT, BSD-3 / Apache-2.0, LGPL-2.1 | build dependencies of Hyprland and hyprlock |
 | MacTahoe GTK theme | https://github.com/vinceliuice/MacTahoe-gtk-theme | GPL-3.0 | generated and recoloured into the Parallax GTK theme |
-| Geist, Geist Mono | https://github.com/vercel/geist-font | OFL-1.1 | UI fonts (full and Latin-subset WOFF2) |
+| MacTahoe icon theme | https://github.com/vinceliuice/MacTahoe-icon-theme | GPL-3.0 | generated and recoloured into the Parallax icon theme |
+| Geist, Geist Mono | https://github.com/vercel/geist-font | OFL-1.1 | UI fonts |
 | Barlow Condensed | https://github.com/jpt/barlow | OFL-1.1 | lock-screen time and large headings |
 
-Theme files derived from KvMojave, MacTahoe or Breeze are covered by those components' licenses (GPL-3.0 or compatible).
+Theme files derived from MacTahoe are covered by its license (GPL-3.0). The generated GTK and icon themes are built at install time
+and are not committed. No Apple artwork is used.
 The Praxis colour palette is taken from the Praxis design guide in `docs/praxis-design/`; the Praxis logo is used with permission
-of its owner in the logo menu footer of the preview.
-
-## Icons
-`theme/icons/build.py` generates the Parallax icon theme from vinceliuice's MacTahoe-icon-theme (GPL-3.0) by recolouring it to the Parallax palette.
-The generated theme is a derivative and stays GPL-3.0. The icons are not committed; they are built at install time. No Apple artwork is used.
+of its owner in the logo menu footer.
