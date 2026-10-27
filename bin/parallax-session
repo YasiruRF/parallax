@@ -1,0 +1,7 @@
+#!/bin/sh
+# Started by GDM (or by parallax-tty). Runs Hyprland with the parallax config.
+. "$(dirname "$(readlink -f "$0")")/parallax-env"
+export XDG_CURRENT_DESKTOP=Hyprland XDG_SESSION_DESKTOP=Hyprland XDG_SESSION_TYPE=wayland
+export MOZ_ENABLE_WAYLAND=1 QT_QPA_PLATFORM="wayland;xcb" SDL_VIDEODRIVER=wayland
+mkdir -p "$PARALLAX_DATA/log"
+exec Hyprland -c "$PARALLAX_DATA/hypr/hyprland.lua" >"$PARALLAX_DATA/log/hyprland.out" 2>&1

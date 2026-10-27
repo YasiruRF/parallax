@@ -13,10 +13,12 @@ hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
 hl.env("XDG_SESSION_TYPE", "wayland")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 hl.env("QT_QPA_PLATFORMTHEME", "gtk3")
-hl.env("GTK_THEME", "Parallax-Dark")
+hl.env("GTK_THEME", "Parallax")
 hl.env("LD_LIBRARY_PATH", P .. "/lib:" .. P .. "/qt/6.8.3/gcc_64/lib")
 
 hl.on("hyprland.start", function()
+    -- plugins load after the compositor is up; the reload then applies their config below.
+    hl.exec_cmd("hyprctl plugin load " .. P .. "/lib/hypr/libhyprbars.so; hyprctl plugin load " .. P .. "/lib/hypr/libparallax-fx.so; hyprctl reload")
     -- one process draws wallpaper, bar, dock, popovers and launcher: no helper daemons, no sleep ordering
     hl.exec_cmd("parallax-shell")
 end)
@@ -75,7 +77,7 @@ hl.bind(mod .. " + Q",             hl.dsp.window.close())
 hl.bind(mod .. " + W",             hl.dsp.window.close())
 hl.bind(mod .. " + F",             hl.dsp.window.fullscreen({ mode = "maximized" }))
 hl.bind(mod .. " + SHIFT + Q",     shell("shell logout"))
-hl.bind(mod .. " + CTRL + Q",      hl.dsp.exec_cmd("hyprlock"))
+hl.bind(mod .. " + CTRL + Q",      hl.dsp.exec_cmd("parallax-lock"))
 hl.bind(mod .. " + space",         shell("launcher spotlight"))
 hl.bind(mod .. " + L",             shell("launcher launchpad"))
 hl.bind(mod .. " + M",             shell("mc toggle"))
@@ -102,3 +104,22 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"
 hl.bind("XF86AudioPlay",         hl.dsp.exec_cmd("playerctl play-pause"),                           { locked = true })
 hl.bind("XF86AudioNext",         hl.dsp.exec_cmd("playerctl next"),                                 { locked = true })
 hl.bind("XF86AudioPrev",         hl.dsp.exec_cmd("playerctl previous"),                             { locked = true })
+
+-- window title bars (hyprbars): 38px bar, traffic lights on the left, centred title. Only configured once the plugin is loaded.
+if hl.plugin and hl.plugin.hyprbars then
+    hl.config({
+        plugin = { hyprbars = {
+            bar_height = 38, bar_color = 0xff151517, ["col.text"] = 0xffecece9,
+            bar_text_font = "Geist", bar_text_size = 13, bar_text_weight = "semibold", bar_text_align = "center",
+            bar_buttons_alignment = "left", bar_padding = 14, bar_button_padding = 8,
+            bar_part_of_window = true, bar_precedence_over_border = true,
+            inactive_button_color = 0xff3a3a3d, icon_on_hover = true,
+            on_double_click = [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })']],
+        } },
+    })
+    local dark = "rgba(00000099)"
+    hl.plugin.hyprbars.add_button({ bg_color = "rgb(ff5f57)", fg_color = dark, size = 12, icon = "×", action = "hyprctl dispatch 'hl.dsp.window.close()'" })
+    hl.plugin.hyprbars.add_button({ bg_color = "rgb(febc2e)", fg_color = dark, size = 12, icon = "−", action = "hyprctl parallax minimize active" })
+    hl.plugin.hyprbars.add_button({ bg_color = "rgb(28c840)", fg_color = dark, size = 12, icon = "+",
+        action = [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })']] })
+end

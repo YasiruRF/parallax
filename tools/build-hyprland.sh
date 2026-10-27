@@ -130,6 +130,11 @@ step_hyprland() {
   cmake --install "$SRC/Hyprland/build" >/dev/null; mark hyprland
 }
 
+step_lock() {
+  # hyprlock needs sdbus-c++ >= 2, newer than the 1.4 in 24.04
+  cmake_build sdbus-cpp https://github.com/Kistler-Group/sdbus-cpp.git v2.3.1 -DSDBUSCPP_BUILD_DOCS=OFF -DSDBUSCPP_BUILD_TESTS=OFF -DSDBUSCPP_BUILD_EXAMPLES=OFF -DBUILD_SHARED_LIBS=ON
+  cmake_build hyprlock https://github.com/hyprwm/hyprlock.git v0.9.6
+}
 step_plugins() {
   local shim="-include $(cd "$(dirname "$0")" && pwd)/compat/libstdcxx15.hpp"
   local repo; repo="$(cd "$(dirname "$0")/.." && pwd)"
@@ -149,6 +154,6 @@ step_plugins() {
   mkdir -p "$PREFIX/lib/hypr"; cp "$SRC/parallax-fx-build/libparallax-fx.so" "$PREFIX/lib/hypr/"
 }
 
-STEPS=("$@"); [ ${#STEPS[@]} -gt 0 ] || STEPS=(tools wayland lua xcberrors glslang hypr hyprland qt quickshell plugins)
+STEPS=("$@"); [ ${#STEPS[@]} -gt 0 ] || STEPS=(tools wayland lua xcberrors glslang hypr hyprland qt quickshell plugins lock)
 for s in "${STEPS[@]}"; do "step_$s"; done
 echo "built: $PREFIX"

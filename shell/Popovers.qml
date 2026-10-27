@@ -89,7 +89,7 @@ Scope {
                 Row {
                     width: parent.width; spacing: 4
                     Repeater {
-                        model: [ { n: "Lock", i: "lock", c: "hyprlock" }, { n: "Sleep", i: "moon", c: "systemctl suspend" },
+                        model: [ { n: "Lock", i: "lock", c: "parallax-lock" }, { n: "Sleep", i: "moon", c: "systemctl suspend" },
                                  { n: "Restart", i: "restart", c: "systemctl reboot" }, { n: "Shut down", i: "power", c: "systemctl poweroff" } ]
                         Hit {
                             required property var modelData

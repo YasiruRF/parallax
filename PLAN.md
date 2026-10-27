@@ -241,3 +241,27 @@ Plasma 5.24 could not float panels or place custom widgets, so the design in `pr
 | Removal | `scripts/remove-plasma.sh` purges parallax-desktop, Latte, Plasma and KDE packages. GNOME and GDM stay |
 
 Risk accepted: the plugin uses Hyprland internals and will need rebuilding on Hyprland updates. Pin the Hyprland tag it was built against.
+
+### Status at pause (2026-10-27)
+Built and compiling, **never run**: the compositor has not been started with this config and the QML has only been syntax-linted (`qmllint`), not run in Quickshell.
+
+| Piece | State |
+|---|---|
+| Hyprland 0.56.2, Quickshell 0.3.2, Qt 6.8.3, hyprlock 0.9.6, hyprbars v0.56.0 | built into `~/.local/parallax` by `tools/build-hyprland.sh` |
+| `plugin/parallax-fx` (genie, scale minimise, restore, shake-to-find) | compiles; untested. Uses a snapshot framebuffer drawn as 28 axis-aligned strips |
+| `shell/` (bar, popovers, dock, launcher, Mission Control, toast, wallpaper) | written, lint-clean, untested |
+| `hypr/hyprland.lua`, `hypr/hyprlock.conf` | written; Lua syntax checked only against the shipped example |
+| `bin/` (`parallax-session`, `-shell`, `-lock`, `-env`) | written, not installed |
+
+Not done yet:
+- `install.sh` / `uninstall.sh` (copy shell, hypr, assets, fonts, bin into `~/.local/share/parallax`; link `~/.config/quickshell/parallax`; build the GTK theme with `theme/gtk/build.py`)
+- root step: `/usr/share/wayland-sessions/parallax.desktop` and `/etc/pam.d/hyprlock` (use `common-auth`, not `login`: the niri lock failure was a bad PAM file)
+- first real run on a spare TTY or via GDM, then fix whatever breaks
+
+Known risks to check on first run:
+- hyprbars button order with `bar_buttons_alignment = "left"` may come out reversed
+- `special:minimized` as a hidden parking workspace, and `workspace = <id>` on restore
+- dock tiles use stroke glyphs for pinned apps (as in the HTML) but theme icons for other running apps
+- launch "grow from icon" animation is not implemented; only minimise/restore use the dock icon
+- Mission Control shows the current desktop only
+- Super+H, the Hyprland Lua dispatcher strings (`hl.dsp.*`) and `hyprctl parallax ...` are unverified at runtime

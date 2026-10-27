@@ -55,10 +55,24 @@ Scope {
             WlrLayershell.namespace: "parallax-dock"
             WlrLayershell.layer: WlrLayer.Top
 
+            // tell the plugin where each icon is, so minimise flies a window into the right one
+            function items() { const a = []; for (let i = 0; i < strip.children.length; i++) if (strip.children[i].isDockItem === true) a.push(strip.children[i]); return a }
+            function publish() {
+                if (modelData !== Quickshell.screens[0]) return
+                const ox = modelData.x + (modelData.width - win.width) / 2, oy = modelData.y + modelData.height - 10 - win.height
+                items().forEach(it => {
+                    const p = it.mapToItem(win.contentItem, 0, 0)
+                    it.ids.forEach(id => Ui.plugin(["icon", id, Math.round(ox + p.x), Math.round(oy + p.y), 52, 52]))
+                })
+            }
+            Timer { id: pub; interval: 400; onTriggered: win.publish() }
+            Connections { target: strip; function onWidthChanged() { pub.restart() } }
+            Connections { target: Hyprland.toplevels; function onValuesChanged() { pub.restart() } }
+
             // entrance: rises from below on first show
             property real rise: 40
             opacity: 0
-            Component.onCompleted: enter.start()
+            Component.onCompleted: { enter.start(); pub.restart() }
             ParallelAnimation {
                 id: enter
                 PauseAnimation { duration: 150 }
@@ -88,6 +102,7 @@ Scope {
                             required property var modelData
                             readonly property var wins: dock.windowsFor(modelData.ids)
                             label: modelData.name
+                            ids: modelData.ids
                             glyph: modelData.glyph
                             running: wins.length > 0
                             minimized: wins.length > 0 && wins.every(w => dock.isMinimized(w))
@@ -102,6 +117,7 @@ Scope {
                             required property string modelData
                             readonly property var wins: dock.windowsFor([modelData])
                             label: modelData
+                            ids: [modelData]
                             themeIcon: modelData
                             running: true
                             minimized: wins.length > 0 && wins.every(w => dock.isMinimized(w))
@@ -124,10 +140,9 @@ Scope {
                     hoverEnabled: true
                     acceptedButtons: Qt.NoButton
                     property var centres: []
-                    function items() { const a = []; for (let i = 0; i < strip.children.length; i++) if (strip.children[i].isDockItem === true) a.push(strip.children[i]); return a }
-                    onEntered: centres = items().map(it => it.mapToItem(glass, it.width / 2, 0).x)
+                    onEntered: centres = win.items().map(it => it.mapToItem(glass, it.width / 2, 0).x)
                     onPositionChanged: m => {
-                        const its = items()
+                        const its = win.items()
                         let best = 1e9, hot = -1
                         for (let i = 0; i < its.length; i++) {
                             const d = m.x - (centres[i] !== undefined ? centres[i] : 0)
@@ -136,7 +151,7 @@ Scope {
                         }
                         its.forEach((it, i) => it.hot = i === hot)
                     }
-                    onExited: items().forEach(it => { it.target = 1; it.hot = false })
+                    onExited: win.items().forEach(it => { it.target = 1; it.hot = false })
                 }
             }
         }

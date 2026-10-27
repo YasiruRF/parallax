@@ -157,7 +157,9 @@ namespace {
     void finish(const SAnim& a) {
         if (!a.reverse) return; // minimise: the window was already moved away
         // restore: bring the real window back to the desktop the user is looking at, then focus it
-        dispatch("hl.dsp.window.move({ workspace = 'current', follow = false, window = 'address:" + a.addr + "' })");
+        const auto  mon = Desktop::focusState()->monitor();
+        const auto  ws  = mon && mon->m_activeWorkspace ? std::to_string(mon->m_activeWorkspace->m_id) : std::string("1");
+        dispatch("hl.dsp.window.move({ workspace = '" + ws + "', follow = false, window = 'address:" + a.addr + "' })");
         dispatch("hl.dsp.focus({ window = 'address:" + a.addr + "' })");
         g_snaps.erase(a.addr);
     }

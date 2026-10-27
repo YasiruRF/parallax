@@ -8,6 +8,7 @@ Item {
     property string label
     property string glyph              // stroke icon name (pinned apps follow the design)
     property string themeIcon          // icon-theme name (other running apps)
+    property var ids: []               // Wayland app ids this icon stands for (lowercase)
     property bool running: false
     property bool minimized: false
     property real target: 1
