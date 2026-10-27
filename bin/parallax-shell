@@ -4,7 +4,8 @@
 mkdir -p "$PARALLAX_DATA/log"
 n=0; t0=$(date +%s)
 while :; do
-  qs -c parallax >>"$PARALLAX_DATA/log/shell.log" 2>&1 && exit 0
+  # the QML import path for Quickshell's own modules is scoped to this one process
+  QML_IMPORT_PATH="$PARALLAX_PREFIX/lib/qml" qs -c parallax >>"$PARALLAX_DATA/log/shell.log" 2>&1 && exit 0
   [ $(( $(date +%s) - t0 )) -gt 60 ] && { n=0; t0=$(date +%s); }
   n=$((n+1)); [ $n -ge 5 ] && exit 1
   sleep 1

@@ -52,7 +52,7 @@ Scope {
                     active: Ui.pop === "logo" && Ui.popScreen === perScreen.sn
                     pad: 8
                     Image {
-                        source: Qt.resolvedUrl("../assets/logo/" + (logoItem.hovered || logoItem.active ? "mark-white" : "mark") + ".svg")
+                        source: Qt.resolvedUrl("assets/logo/" + (logoItem.hovered || logoItem.active ? "mark-white" : "mark") + ".svg")
                         sourceSize.height: 60
                         height: 15
                         fillMode: Image.PreserveAspectFit

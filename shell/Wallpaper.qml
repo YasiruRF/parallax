@@ -16,7 +16,7 @@ Scope {
             WlrLayershell.layer: WlrLayer.Background
             Image {
                 anchors.fill: parent
-                source: Qt.resolvedUrl("../assets/wallpapers/parallax-ink.webp")
+                source: Qt.resolvedUrl("assets/wallpapers/parallax-ink.webp")
                 fillMode: Image.PreserveAspectCrop
                 smooth: true
                 asynchronous: true

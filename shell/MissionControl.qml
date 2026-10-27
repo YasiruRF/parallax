@@ -67,7 +67,7 @@ Scope {
                         readonly property bool on: win.curWs === index + 1
                         readonly property real k: 156 / win.width
                         width: 156; height: 92; radius: 12; color: Theme.ink; clip: true
-                        Image { anchors.fill: parent; source: Qt.resolvedUrl("../assets/wallpapers/parallax-ink.webp"); fillMode: Image.PreserveAspectCrop; sourceSize.width: 320; asynchronous: true }
+                        Image { anchors.fill: parent; source: Qt.resolvedUrl("assets/wallpapers/parallax-ink.webp"); fillMode: Image.PreserveAspectCrop; sourceSize.width: 320; asynchronous: true }
                         Repeater {
                             model: win.shown ? win.winsOn(space.index + 1) : []
                             Rectangle {

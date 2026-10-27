@@ -45,7 +45,7 @@ Scope {
                     spacing: 12; leftPadding: 10; topPadding: 8; bottomPadding: 10
                     Rectangle {
                         width: 46; height: 46; radius: 13; color: Theme.ink; border.width: 1; border.color: Theme.hairline; clip: true
-                        Image { anchors.centerIn: parent; width: 42; height: 42; fillMode: Image.PreserveAspectFit; sourceSize.height: 168; smooth: true; source: Qt.resolvedUrl("../assets/logo/mark.svg") }
+                        Image { anchors.centerIn: parent; width: 42; height: 42; fillMode: Image.PreserveAspectFit; sourceSize.height: 168; smooth: true; source: Qt.resolvedUrl("assets/logo/mark.svg") }
                     }
                     Column {
                         anchors.verticalCenter: parent.verticalCenter; spacing: 4
@@ -111,7 +111,7 @@ Scope {
                 Item { width: parent.width; height: 30
                     Row { anchors.centerIn: parent; spacing: 10
                         Label { text: "Made by"; mono: true; caps: true; color: Theme.mute; font.pixelSize: 10; font.letterSpacing: 1.5; anchors.verticalCenter: parent.verticalCenter }
-                        Image { height: 16; width: 56; fillMode: Image.PreserveAspectFit; smooth: true; opacity: 0.85; source: Qt.resolvedUrl("../assets/logo/praxis-white.png") } }
+                        Image { height: 16; width: 56; fillMode: Image.PreserveAspectFit; smooth: true; opacity: 0.85; source: Qt.resolvedUrl("assets/logo/praxis-white.png") } }
                     MouseArea { anchors.fill: parent; onClicked: Ui.exec("xdg-open https://praxiscompetitive.site") } }
             }
 
@@ -229,7 +229,7 @@ Scope {
                         fg: modelData.done ? (hovered ? Theme.hoverFg : Theme.mute) : (hovered ? Theme.hoverFg : Theme.offwhite)
                         leading: [ Rectangle { width: 16; height: 16; radius: 5; color: modelData.done ? Theme.accent : "transparent"
                             border.width: modelData.done ? 0 : 1.5; border.color: Theme.hairlineStrong
-                            Glyph { anchors.centerIn: parent; visible: modelData.done; name: "check"; size: 12; color: Theme.onAccent } } ]
+                            Glyph { anchors.centerIn: parent; visible: modelData.done; name: "check"; size: 12; color: Theme.textOnAccent } } ]
                         onClicked: m => { if (m.button === Qt.RightButton) Ui.removeTodo(index); else Ui.toggleTodo(index) }
                     }
                 }
@@ -267,9 +267,11 @@ Scope {
                                 title: "Focus"; boldTitle: true; sub: Ui.focusMode ? "On" : "Off"; onClicked: Ui.focusMode = !Ui.focusMode }
                             PRow { id: rMirror; leading: [ Ring { icon: "mirror"; on: Ui.mirroring; hot: rMirror.hovered; onToggled: Ui.toggleMirror() } ]
                                 title: "Mirror"; boldTitle: true; sub: !Ui.canMirror ? "Not connected" : Ui.mirroring ? "Mirroring" : "Off"; onClicked: Ui.toggleMirror() }
-                            PRow { leading: [ Ring { icon: "funnel" } ]; title: "Minimise effect"; boldTitle: true; sub: Ui.genie ? "Genie" : "Scale"; onClicked: Ui.genie = !Ui.genie
+                            PRow { leading: [ Ring { icon: "funnel" } ]
+                                title: "Minimise effect"; boldTitle: true; sub: Ui.genie ? "Genie" : "Scale"; onClicked: Ui.genie = !Ui.genie
                                 Sw { on: Ui.genie; onToggled: Ui.genie = !Ui.genie } }
-                            PRow { leading: [ Ring { icon: "pointer" } ]; title: "Shake to find pointer"; boldTitle: true; sub: Ui.shake ? "On" : "Off"; onClicked: Ui.shake = !Ui.shake
+                            PRow { leading: [ Ring { icon: "pointer" } ]
+                                title: "Shake to find pointer"; boldTitle: true; sub: Ui.shake ? "On" : "Off"; onClicked: Ui.shake = !Ui.shake
                                 Sw { on: Ui.shake; onToggled: Ui.shake = !Ui.shake } }
                             Rule {}
                             Item { width: parent.width; height: 48
@@ -282,7 +284,7 @@ Scope {
                                 Sl { x: 10; y: 22; width: parent.width - 20; value: ccPop.sink ? ccPop.sink.audio.volume : 0; onMoved: v => { if (ccPop.sink) ccPop.sink.audio.volume = v } } }
                             Rule {}
                             PRow { leading: [ Rectangle { width: 30; height: 30; radius: 9; color: Theme.ink; border.width: 1; border.color: Theme.hairline; clip: true
-                                    Image { anchors.centerIn: parent; width: 27; height: 27; fillMode: Image.PreserveAspectFit; sourceSize.height: 108; smooth: true; source: Qt.resolvedUrl("../assets/logo/mark.svg") } } ]
+                                    Image { anchors.centerIn: parent; width: 27; height: 27; fillMode: Image.PreserveAspectFit; sourceSize.height: 108; smooth: true; source: Qt.resolvedUrl("assets/logo/mark.svg") } } ]
                                 title: ccPop.player ? ccPop.player.trackTitle : "Not playing"; sub: ccPop.player ? ccPop.player.trackArtist : "Music"
                                 onClicked: if (ccPop.player) ccPop.player.togglePlaying() }
                         }

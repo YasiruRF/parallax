@@ -82,6 +82,7 @@ Singleton {
     FileView {
         id: todoFile
         path: ui.dataDir + "/todo.json"
+        printErrors: false
         onLoaded: { try { ui.todos = JSON.parse(text()) } catch (e) { ui.todos = [] } }
         onLoadFailed: ui.todos = []
     }

@@ -17,6 +17,7 @@ sudo ./scripts/install-root.sh                                       # GDM sessi
 Optional boot splash (rebuilds the initramfs): `sudo ./scripts/install-plymouth.sh` (undo: `sudo ./scripts/uninstall-plymouth.sh`).
 
 Then log out and choose **Parallax** from the gear icon on the GDM login screen, or from a text console (Ctrl+Alt+F3) run `parallax-tty`.
+Check before installing: `tools/qml-smoke.sh` loads the whole shell in Quickshell on a private virtual display and drives every popover, Control Center page, Spotlight, Launchpad and Mission Control (no compositor or session is touched).
 Undo: `./uninstall.sh` and `sudo ./scripts/uninstall-root.sh`. GNOME stays as the fallback session.
 Logs: `~/.local/share/parallax/log/` (`hyprland.out`, `shell.log`).
 

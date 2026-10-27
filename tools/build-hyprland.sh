@@ -98,10 +98,11 @@ step_qt() {
 }
 step_quickshell() {
   done_ quickshell && return 0
-  echo "== quickshell"
+  echo "== quickshell"   # Qt is reached through RPATH below, so no global LD_LIBRARY_PATH is needed
   fetch quickshell https://github.com/quickshell-mirror/quickshell.git v0.3.2
   cmake -S "$SRC/quickshell" -B "$SRC/quickshell/build" "${CMK[@]}" -DCMAKE_PREFIX_PATH="$QT;$PREFIX" \
-    -DCRASH_HANDLER=OFF -DINSTALL_QML_PREFIX=lib/qml -DDISTRIBUTOR="parallax" >/dev/null
+    -DCRASH_HANDLER=OFF -DINSTALL_QML_PREFIX=lib/qml \
+    -DCMAKE_INSTALL_RPATH="$PREFIX/lib;$QT/lib" -DCMAKE_BUILD_RPATH="$PREFIX/lib;$QT/lib" -DDISTRIBUTOR="parallax" >/dev/null
   cmake --build "$SRC/quickshell/build" -j"$JOBS" >/dev/null
   cmake --install "$SRC/quickshell/build" >/dev/null; mark quickshell
 }

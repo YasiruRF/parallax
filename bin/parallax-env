@@ -1,9 +1,6 @@
 #!/bin/sh
-# Sourced by the other parallax scripts: private prefix on PATH and library paths.
+# Sourced by the other parallax scripts. Only PATH and two locations: the binaries find their libraries through RPATH,
+# so nothing here leaks a private Qt or libwayland into the apps launched from the desktop.
 export PARALLAX_PREFIX="${PARALLAX_PREFIX:-$HOME/.local/parallax}"
 export PARALLAX_DATA="${PARALLAX_DATA:-$HOME/.local/share/parallax}"
-export PATH="$PARALLAX_PREFIX/bin:$PARALLAX_PREFIX/qt/6.8.3/gcc_64/bin:$HOME/.local/bin:$PATH"
-export LD_LIBRARY_PATH="$PARALLAX_PREFIX/lib:$PARALLAX_PREFIX/qt/6.8.3/gcc_64/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-export QML_IMPORT_PATH="$PARALLAX_PREFIX/lib/qml${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
-export QML2_IMPORT_PATH="$QML_IMPORT_PATH"
-export QT_PLUGIN_PATH="$PARALLAX_PREFIX/qt/6.8.3/gcc_64/plugins${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}"
+export PATH="$PARALLAX_PREFIX/bin:$HOME/.local/bin:$PATH"

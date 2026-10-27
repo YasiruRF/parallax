@@ -21,7 +21,9 @@ protect() {
 }
 
 echo "== files"
-for d in shell hypr bin assets; do rm -rf "$DATA/$d"; cp -a "$REPO/$d" "$DATA/$d"; done
+# Quickshell will not load files outside the shell folder, so shell/assets (a symlink to ../assets in the repo) is copied as real files
+rm -rf "$DATA/shell" "$DATA/assets"; cp -aL "$REPO/shell" "$DATA/shell"
+for d in hypr bin; do rm -rf "$DATA/$d"; cp -a "$REPO/$d" "$DATA/$d"; done
 mkdir -p "$DATA/theme"; cp -a "$REPO/theme/colors" "$DATA/theme/"
 chmod +x "$DATA/bin/"*
 
@@ -53,7 +55,7 @@ fi
 echo "== GTK theme"
 if command -v sassc >/dev/null && python3 "$REPO/theme/gtk/build.py" --out "$DATA/gtk-out" >/dev/null 2>&1; then
   protect "$HOME/.themes/Parallax"
-  mkdir -p "$HOME/.themes"; rm -rf "$HOME/.themes/Parallax"; cp -a "$DATA/gtk-out/Parallax" "$HOME/.themes/Parallax"
+  mkdir -p "$HOME/.themes"; rm -rf "$HOME/.themes/Parallax"; cp -a "$DATA/gtk-out/Parallax" "$HOME/.themes/Parallax"; rm -rf "$DATA/gtk-out"
   for f in "$HOME/.config/gtk-3.0/settings.ini" "$HOME/.config/gtk-4.0/settings.ini"; do
     protect "$f"; mkdir -p "$(dirname "$f")"
     printf '[Settings]\ngtk-theme-name=Parallax\ngtk-application-prefer-dark-theme=1\ngtk-font-name=Geist 10\n' > "$f"

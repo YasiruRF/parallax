@@ -11,11 +11,11 @@ QtObject {
     readonly property color mute: "#8d8d92"
     readonly property color accent: "#c1121f"
     readonly property color accentText: "#ef4a4a"
-    readonly property color onAccent: "#f4f1ee"
+    readonly property color textOnAccent: "#f4f1ee"
     readonly property color hairline: Qt.rgba(1, 1, 1, 0.12)
     readonly property color hairlineStrong: Qt.rgba(1, 1, 1, 0.28)
     readonly property color hoverBg: accent
-    readonly property color hoverFg: onAccent
+    readonly property color hoverFg: textOnAccent
 
     readonly property color barBg: Qt.rgba(11 / 255, 11 / 255, 12 / 255, 0.88)
     readonly property color menuBg: Qt.rgba(17 / 255, 17 / 255, 19 / 255, 0.86)
