@@ -82,9 +82,10 @@ Scope {
                     }
                 }
                 Rule {}
-                PRow { title: "About This Computer"; onClicked: Ui.exec("gnome-control-center about || true"); }
+                PRow { title: "About This Computer"; onClicked: { Ui.pop = ""; Ui.exec("gnome-control-center about") } }
                 PRow { title: "System Settings…"; onClicked: { Ui.pop = ""; Ui.exec("gnome-control-center") } }
                 PRow { title: "Software…"; onClicked: { Ui.pop = ""; Ui.exec("gnome-software || snap-store") } }
+                PRow { title: "Recent Items"; meta: "›"; onClicked: { Ui.pop = ""; Ui.exec("nautilus recent:///") } }
                 Rule {}
                 Row {
                     width: parent.width; spacing: 4

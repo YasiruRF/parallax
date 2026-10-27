@@ -8,11 +8,11 @@ import Quickshell.Hyprland
 // parallax shell: wallpaper, bar, dock, popovers, launcher, Mission Control, notifications. One process.
 ShellRoot {
     Wallpaper {}
+    MissionControl {}   // before Bar and Dock: same layer, created first, so it stays underneath them
     Bar {}
     Dock {}
     Popovers {}
     Launcher {}
-    MissionControl {}
     Toast {}
 
     IpcHandler {
