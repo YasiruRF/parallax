@@ -2,37 +2,31 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
+import QtQml
 
 // Floating dock at the bottom: glass pill, 52px tiles, 8px gaps, hover magnification.
 Scope {
     id: dock
 
-    // pinned apps follow preview/index.html; `ids` match Wayland app ids (lowercase)
+    // pinned apps follow preview/index.html (icons: recoloured MacTahoe names in the Parallax theme); `ids` match Wayland app ids (lowercase)
     readonly property var pinned: [
-        { name: "Launchpad", icon: "view-app-grid", cmd: "", ids: [], special: "launchpad" },
+        { name: "Launchpad", icon: "com.system76.CosmicLauncher", cmd: "", ids: [], special: "launchpad" },
         { name: "Files", icon: "org.gnome.Nautilus", cmd: "nautilus", ids: ["org.gnome.nautilus", "nautilus"] },
         { name: "Browser", icon: "firefox", cmd: "firefox", ids: ["firefox", "firefox_firefox"] },
         { name: "Terminal", icon: "org.gnome.Terminal", cmd: "x-terminal-emulator", ids: ["org.gnome.terminal", "gnome-terminal-server", "kitty", "alacritty"] },
-        { name: "Code", icon: "visual-studio-code", cmd: "code", ids: ["code", "code-url-handler"] },
+        { name: "Code", icon: "visual-studio-code", cmd: "code", ids: ["code", "code-url-handler", "code-insiders", "com.visualstudio.code"] },
         { name: "Settings", icon: "org.gnome.Settings", cmd: "gnome-control-center", ids: ["org.gnome.settings", "gnome-control-center"] }
     ]
 
-    function windowsFor(ids) {
-        const out = [], t = Hyprland.toplevels.values
-        for (let i = 0; i < t.length; i++) {
-            const c = String(t[i].lastIpcObject["class"] || "").toLowerCase()
-            if (ids.indexOf(c) >= 0) out.push(t[i])
-        }
-        return out
-    }
-    function isMinimized(w) { const ws = w.lastIpcObject.workspace; return ws && String(ws.name).indexOf("special:minimized") === 0 }
+    // a window belongs to an icon by its Wayland app id; hidden ones (minimised, Show desktop) count as minimised
+    function windowsFor(ids) { return Hyprland.toplevels.values.filter(t => ids.indexOf(Ui.appId(t)) >= 0) }
 
     // running apps that are not pinned
     readonly property var extra: {
         const known = {}, out = [], t = Hyprland.toplevels.values
         pinned.forEach(p => p.ids.forEach(i => known[i] = true))
         for (let i = 0; i < t.length; i++) {
-            const c = String(t[i].lastIpcObject["class"] || "").toLowerCase()
+            const c = Ui.appId(t[i])
             if (c !== "" && !known[c]) { known[c] = true; out.push(c) }
         }
         return out
@@ -49,8 +43,8 @@ Scope {
             margins { bottom: 10 }
             implicitWidth: strip.width + 20 + 120
             implicitHeight: 160          // pill (68) + room for the 1.75x magnified icons and their tooltips
+            exclusiveZone: 72            // maximised and snapped windows stop above the dock (zone + the 10px margin)
             color: "transparent"
-            exclusionMode: ExclusionMode.Ignore
             // input and hover cover the pill plus the space the magnified icons grow into, so the zoom does not collapse
             Item { id: hitArea; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: -win.rise; width: glass.width; height: glass.height + 48 }
             mask: Region { item: hitArea }
@@ -71,15 +65,21 @@ Scope {
             Connections { target: strip; function onWidthChanged() { pub.restart() } }
             Connections { target: Hyprland.toplevels; function onValuesChanged() { pub.restart() } }
 
-            // entrance: rises from below on first show
+            // entrance (dockIn): rises 40px and fades in over --t-slow after a .15s pause, once the start-up splash has handed off
             property real rise: 40
             property real fadeIn: 0
-            Component.onCompleted: { enter.start(); pub.restart() }
-            ParallelAnimation {
+            Component.onCompleted: pub.restart()
+            property bool entered: false
+            function enterNow() { if (!entered && !Ui.splash) { entered = true; enter.start() } }
+            Connections { target: Ui; function onSplashChanged() { win.enterNow() } }
+            Timer { running: true; interval: 50; onTriggered: win.enterNow() }
+            SequentialAnimation {
                 id: enter
                 PauseAnimation { duration: 150 }
-                NumberAnimation { target: win; property: "fadeIn"; to: 1; duration: Theme.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.ease }
-                NumberAnimation { target: win; property: "rise"; to: 0; duration: Theme.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.ease }
+                ParallelAnimation {
+                    NumberAnimation { target: win; property: "fadeIn"; to: 1; duration: Theme.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.ease }
+                    NumberAnimation { target: win; property: "rise"; to: 0; duration: Theme.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.ease }
+                }
             }
 
             Glass {
@@ -92,6 +92,7 @@ Scope {
                 height: 68
                 radius: Theme.radiusDock
                 fill: Theme.dockBg
+                Shadow { small: true; radius: Theme.radiusDock }
 
                 Row {
                     id: strip
@@ -106,10 +107,11 @@ Scope {
                             readonly property var wins: dock.windowsFor(modelData.ids)
                             label: modelData.name
                             ids: modelData.ids
-                            themeIcon: modelData.icon
+                            icon: modelData.icon
                             running: wins.length > 0
-                            minimized: wins.length > 0 && wins.every(w => dock.isMinimized(w))
+                            minimized: wins.length > 0 && wins.every(w => Ui.hidden(w))
                             onActivated: dock.activate(pin, modelData, wins)
+                            onLaunchNew: { pin.bounce(); if (modelData.cmd) Ui.exec(modelData.cmd) }
                             Tip { text: pin.label; shown: pin.hot; inv: 1 / pin.s }
                         }
                     }
@@ -119,19 +121,19 @@ Scope {
                             id: ex
                             required property string modelData
                             readonly property var wins: dock.windowsFor([modelData])
-                            label: modelData
+                            label: { const e = DesktopEntries.heuristicLookup(modelData); return e ? e.name : modelData }
                             ids: [modelData]
-                            themeIcon: { const e = DesktopEntries.heuristicLookup(modelData); return e && e.icon ? e.icon : modelData }
+                            icon: { const e = DesktopEntries.heuristicLookup(modelData); return e && e.icon ? e.icon : modelData }
                             running: true
-                            minimized: wins.length > 0 && wins.every(w => dock.isMinimized(w))
+                            minimized: wins.length > 0 && wins.every(w => Ui.hidden(w))
                             onActivated: dock.activate(ex, { cmd: "", ids: [modelData] }, wins)
                             Tip { text: ex.label; shown: ex.hot; inv: 1 / ex.s }
                         }
                     }
-                    Rectangle { width: 1; height: 40; anchors.verticalCenter: parent.verticalCenter; color: Theme.hairline }
+                    Item { width: 5; height: 52; Rectangle { x: 2; y: 6; width: 1; height: 40; color: Theme.hairline } }   // .sep: margin 6px 2px
                     DockItem {
                         id: trash
-                        label: "Trash"; themeIcon: "user-trash"
+                        label: "Trash"; icon: "user-trash"
                         onActivated: { bounce(); Ui.exec("nautilus trash:///") }
                         Tip { text: trash.label; shown: trash.hot; inv: 1 / trash.s }
                     }
@@ -161,12 +163,32 @@ Scope {
         }
     }
 
+    // Windows taskbar behaviour: not running -> launch; running -> bring its most recent window forward;
+    // already in front -> minimise it (or, with several windows, step to the next one). Middle-click opens a new one.
     function activate(item, def, wins) {
         if (def.special === "launchpad") { Ui.launcher = Ui.launcher === "launchpad" ? "" : "launchpad"; return }
         if (wins.length === 0) { item.bounce(); if (def.cmd) Ui.exec(def.cmd); return }
-        const w = wins[0]
-        if (isMinimized(w)) Ui.plugin(["restore", w.address])
-        else if (w.activated) Ui.plugin(["minimize", w.address])
-        else Ui.hypr('hl.dsp.focus({ window = "address:0x' + w.address.replace(/^0x/, "") + '" })')
+        const rank = t => { const i = Ui.mru.indexOf(String(t.address)); return i < 0 ? 1e6 : i }
+        const byRecent = wins.slice().sort((a, b) => rank(a) - rank(b))
+        const front = byRecent[0]
+        if (front.activated && !Ui.hidden(front)) {
+            if (byRecent.length > 1) Ui.focusWindow(byRecent[byRecent.length - 1])
+            else Ui.minimizeWindow(front)
+        } else Ui.focusWindow(front)
+    }
+
+    // Super+1..9: the Nth app in the dock (Launchpad not counted), like the Windows taskbar
+    Instantiator {
+        model: 9
+        delegate: GlobalShortcut {
+            required property int index
+            name: "dock" + (index + 1)
+            onPressed: {
+                const apps = dock.pinned.filter(p => !p.special)
+                if (index >= apps.length) return
+                const p = apps[index]
+                dock.activate({ bounce: () => {} }, p, dock.windowsFor(p.ids))
+            }
+        }
     }
 }

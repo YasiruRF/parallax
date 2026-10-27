@@ -29,10 +29,14 @@ chmod +x "$DATA/bin/"*
 
 echo "== commands"
 mkdir -p "$HOME/.local/bin"
-for b in parallax-session parallax-shell parallax-lock parallax-tty; do
+for b in parallax-session parallax-shell parallax-lock parallax-tty parallax-shot parallax-autostart; do
   [ -e "$DATA/bin/$b" ] || continue
   protect "$HOME/.local/bin/$b"; ln -sfn "$DATA/bin/$b" "$HOME/.local/bin/$b"
 done
+
+echo "== portals (file pickers, dark mode, Open With for snaps and Flatpaks)"
+# xdg-desktop-portal reads <desktop>-portals.conf for the first name in XDG_CURRENT_DESKTOP; Ubuntu only ships GNOME and KDE ones
+f="$HOME/.config/xdg-desktop-portal/hyprland-portals.conf"; protect "$f"; mkdir -p "$(dirname "$f")"; cp "$REPO/hypr/hyprland-portals.conf" "$f"
 
 echo "== quickshell config link"
 protect "$HOME/.config/quickshell/parallax"
@@ -40,7 +44,9 @@ mkdir -p "$HOME/.config/quickshell"; ln -sfn "$DATA/shell" "$HOME/.config/quicks
 
 echo "== fonts"
 mkdir -p "$HOME/.local/share/fonts/parallax"
-cp -a "$REPO/theme/fonts/"*.ttf "$HOME/.local/share/fonts/parallax/"
+# Geist as static weights (theme/fonts/static, cut by tools/gen-static-fonts.py): Qt fakes bold from the variable file
+rm -f "$HOME/.local/share/fonts/parallax/"*
+cp -a "$REPO/theme/fonts/static/"*.ttf "$REPO/theme/fonts/"BarlowCondensed-*.ttf "$HOME/.local/share/fonts/parallax/"
 fc-cache -f "$HOME/.local/share/fonts" >/dev/null
 
 echo "== icon theme (MacTahoe recoloured)"
@@ -58,11 +64,22 @@ if command -v sassc >/dev/null && python3 "$REPO/theme/gtk/build.py" --out "$DAT
   mkdir -p "$HOME/.themes"; rm -rf "$HOME/.themes/Parallax"; cp -a "$DATA/gtk-out/Parallax" "$HOME/.themes/Parallax"; rm -rf "$DATA/gtk-out"
   for f in "$HOME/.config/gtk-3.0/settings.ini" "$HOME/.config/gtk-4.0/settings.ini"; do
     protect "$f"; mkdir -p "$(dirname "$f")"
-    printf '[Settings]\ngtk-theme-name=Parallax\ngtk-application-prefer-dark-theme=1\ngtk-font-name=Geist 10\n' > "$f"
+    printf '[Settings]\ngtk-theme-name=Parallax\ngtk-application-prefer-dark-theme=1\ngtk-font-name=Geist 10\ngtk-decoration-layout=close,minimize,maximize:\n' > "$f"
     [ "${ICONS:-0}" = 1 ] && echo 'gtk-icon-theme-name=Parallax' >> "$f"
   done
 else
   echo "   skipped (needs sassc and the MacTahoe checkout); apps will use the default theme"
+fi
+
+echo "== app title bars (traffic lights on the left, 38px, like the preview)"
+for v in 3 4; do
+  f="$HOME/.config/gtk-$v.0/gtk.css"; protect "$f"; mkdir -p "$(dirname "$f")"
+  cp "$REPO/theme/gtk/overrides/gtk$v.css" "$f"
+done
+# GTK 4 apps read the button layout from gsettings (through the settings portal); the old value is restored by uninstall.sh
+if command -v gsettings >/dev/null; then
+  [ -f "$DATA/button-layout.orig" ] || gsettings get org.gnome.desktop.wm.preferences button-layout > "$DATA/button-layout.orig" 2>/dev/null || true
+  gsettings set org.gnome.desktop.wm.preferences button-layout 'close,minimize,maximize:' 2>/dev/null || true
 fi
 
 echo

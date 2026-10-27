@@ -1,7 +1,22 @@
 #!/bin/sh
 # Started by GDM (or by parallax-tty). Runs Hyprland with the parallax config.
 . "$(dirname "$(readlink -f "$0")")/parallax-env"
-export XDG_CURRENT_DESKTOP=Hyprland XDG_SESSION_DESKTOP=Hyprland XDG_SESSION_TYPE=wayland
+# Hyprland:GNOME, as Ubuntu's own session says ubuntu:GNOME: apps that only start or only show up under GNOME (Settings and
+# its panels, OnlyShowIn=GNOME entries) accept a list that contains it. Portals still pick hyprland-portals.conf first.
+export XDG_CURRENT_DESKTOP=Hyprland:GNOME XDG_SESSION_DESKTOP=Hyprland XDG_SESSION_TYPE=wayland
 export MOZ_ENABLE_WAYLAND=1 QT_QPA_PLATFORM="wayland;xcb" SDL_VIDEODRIVER=wayland
 mkdir -p "$PARALLAX_DATA/log"
+# Render only on the integrated GPU (Intel i915/xe, or AMD on such laptops): the discrete card (here nouveau) only adds
+# cross-GPU copies and stalls. AQ_DRM_DEVICES splits on ':', and PCI paths contain colons, so link the card first.
+if [ -z "${AQ_DRM_DEVICES:-}" ]; then
+  for c in /sys/class/drm/card[0-9]*; do
+    [ -e "$c/device/driver" ] || continue
+    case "$(basename "$(readlink -f "$c/device/driver")")" in
+      i915|xe|amdgpu)
+        if [ "$(cat "$c/device/boot_vga" 2>/dev/null)" = 1 ] || [ "$(basename "$(readlink -f "$c/device/driver")")" != amdgpu ]; then
+          link="${XDG_RUNTIME_DIR:-/tmp}/parallax-igpu"; ln -sfn "/dev/dri/$(basename "$c")" "$link"; export AQ_DRM_DEVICES="$link"; break
+        fi ;;
+    esac
+  done
+fi
 exec start-hyprland --path "$PARALLAX_PREFIX/bin/Hyprland" -- -c "$PARALLAX_DATA/hypr/hyprland.lua" >"$PARALLAX_DATA/log/hyprland.out" 2>&1

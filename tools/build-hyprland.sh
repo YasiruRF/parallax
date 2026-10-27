@@ -139,15 +139,8 @@ step_lock() {
 step_plugins() {
   local shim="-include $(cd "$(dirname "$0")" && pwd)/compat/libstdcxx15.hpp"
   local repo; repo="$(cd "$(dirname "$0")/.." && pwd)"
-  # title bars: hyprbars from hyprland-plugins (v0.56.0 supports Hyprland 0.56 and its Lua config)
-  if ! done_ hyprbars; then
-    echo "== hyprbars"
-    fetch hyprland-plugins https://github.com/hyprwm/hyprland-plugins.git v0.56.0
-    sed -i 's/CMAKE_CXX_STANDARD 23/CMAKE_CXX_STANDARD 26/' "$SRC/hyprland-plugins/hyprbars/CMakeLists.txt"
-    cmake -S "$SRC/hyprland-plugins/hyprbars" -B "$SRC/hyprland-plugins/hyprbars/build" "${CMK[@]}" -DCMAKE_CXX_FLAGS="$shim" >/dev/null
-    cmake --build "$SRC/hyprland-plugins/hyprbars/build" -j"$JOBS" >/dev/null
-    mkdir -p "$PREFIX/lib/hypr"; cp "$SRC/hyprland-plugins/hyprbars/build/libhyprbars.so" "$PREFIX/lib/hypr/"; mark hyprbars
-  fi
+  # title bars are the apps' own GTK header bars (theme/gtk/overrides), so hyprbars is no longer built
+  rm -f "$PREFIX/lib/hypr/libhyprbars.so"
   # genie and shake-to-find: our own plugin; always rebuilt (it is small and changes often)
   echo "== parallax-fx"
   cmake -S "$repo/plugin/parallax-fx" -B "$SRC/parallax-fx-build" "${CMK[@]}" -DCMAKE_CXX_FLAGS="$shim" >/dev/null

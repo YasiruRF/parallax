@@ -1,6 +1,6 @@
 import QtQuick
 
-// A popover row: icon/leading slot, growing title (+ optional small subtitle), trailing slot. Red on hover.
+// .pop .row: leading slot, growing title (+ optional small line), meta, trailing slot. Padding 6/8, radius 8, red on hover.
 Hit {
     id: r
     default property alias trailing: tail.data
@@ -10,11 +10,11 @@ Hit {
     property string meta
     property bool hoverable: true
     property bool boldTitle: false
+    property bool strike: false
+    property color titleColor: fg
     width: parent ? parent.width : 300
-    height: Math.max(34, textCol.implicitHeight + 12)
+    implicitHeight: Math.max(lead.height, textCol.implicitHeight, tail.height, metaText.height) + 12
     radius: 8
-    active: false
-    // rows that host a slider or switch can opt out of the red fill
     color: hoverable && hovered ? Theme.hoverBg : "transparent"
     fg: hoverable && hovered ? Theme.hoverFg : Theme.offwhite
     readonly property color subFg: hoverable && hovered ? Theme.hoverFg : Theme.mute
@@ -27,8 +27,8 @@ Hit {
             id: textCol
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width - lead.width - tail.width - (lead.width > 0 ? 10 : 0) - (tail.width > 0 ? 10 : 0) - metaText.width - (metaText.width > 0 ? 10 : 0)
-            spacing: 2
-            Label { width: parent.width; text: r.title; color: r.fg; elide: Text.ElideRight; font.weight: r.boldTitle ? Font.DemiBold : Font.Medium }
+            spacing: 1          // CSS: 2px margin, but Qt's 11px mono line is 1px taller than 1.3em
+            Label { width: parent.width; text: r.title; color: r.titleColor; elide: Text.ElideRight; wght: r.boldTitle ? Font.Bold : Font.Medium; font.strikeout: r.strike }
             Label { visible: r.sub !== ""; width: parent.width; text: r.sub; color: r.subFg; mono: true; font.pixelSize: 11; elide: Text.ElideRight }
         }
         Label { id: metaText; anchors.verticalCenter: parent.verticalCenter; text: r.meta; color: r.subFg; mono: true; font.pixelSize: 11; width: text === "" ? 0 : implicitWidth }

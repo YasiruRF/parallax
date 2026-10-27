@@ -1,0 +1,17 @@
+/* parallax: app title bars drawn like preview/index.html (.title, .lights). Installed as ~/.config/gtk-3.0/gtk.css */
+headerbar, .titlebar {
+  min-height: 38px; padding: 0 14px; background: #151517; background-image: none; color: #ecece9;
+  box-shadow: inset 0 -1px rgba(255, 255, 255, 0.12); border: none;
+}
+headerbar .title { font-family: "Geist"; font-weight: 600; font-size: 13px; color: #ecece9; }
+headerbar:backdrop .title { color: #8d8d92; }
+headerbar button.titlebutton, .titlebar button.titlebutton {
+  min-width: 12px; min-height: 12px; padding: 0; margin: 0 4px; border-radius: 50%; border: none; box-shadow: none;
+  background-image: none; color: transparent; -gtk-icon-shadow: none;
+}
+headerbar button.titlebutton image { opacity: 0; color: rgba(0, 0, 0, 0.6); -gtk-icon-transform: scale(0.6); }
+headerbar:hover button.titlebutton image { opacity: 1; }
+headerbar button.titlebutton.close { background-color: #ff5f57; }
+headerbar button.titlebutton.minimize { background-color: #febc2e; }
+headerbar button.titlebutton.maximize { background-color: #28c840; }
+headerbar:backdrop button.titlebutton { background-color: #3a3a3d; }

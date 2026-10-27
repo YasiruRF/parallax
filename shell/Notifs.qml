@@ -8,6 +8,7 @@ Singleton {
     id: n
     property var items: []                 // newest first: { id, app, summary, body, at }
     property var toast: null
+    signal arrived()
     readonly property bool quiet: Ui.dnd || Ui.focusMode
 
     NotificationServer {
@@ -20,7 +21,7 @@ Singleton {
             note.tracked = true
             const it = { id: note.id, app: note.appName, summary: note.summary, body: note.body, at: new Date() }
             n.items = [it].concat(n.items).slice(0, 50)
-            if (!n.quiet) { n.toast = it; toastTimer.restart() }
+            if (!n.quiet) { n.toast = it; toastTimer.restart(); n.arrived() }
         }
     }
     Timer { id: toastTimer; interval: 5000; onTriggered: n.toast = null }

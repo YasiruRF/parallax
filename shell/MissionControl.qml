@@ -6,7 +6,7 @@ import Quickshell.Hyprland
 // Mission Control (design: preview/index.html "mission control"). The windows of the current desktop fly from where they are
 // into a grid of live thumbnails; the four desktops sit in a strip above, each with a miniature of its windows.
 // Clicking a window focuses it and closes the overview; clicking a desktop switches to it and stays in the overview.
-// This surface is always mapped (so it stays under the bar and dock in the layer stack) and takes input only while open.
+// It exists only while open or animating; a layer rule (order) keeps it under the bar and dock.
 Scope {
     Variants {
         model: Quickshell.screens
@@ -18,12 +18,15 @@ Scope {
             anchors { top: true; left: true; right: true; bottom: true }
             color: "transparent"
             exclusionMode: ExclusionMode.Ignore
+            visible: Ui.mc || amount > 0.001
             mask: Region { item: Ui.mc ? full : none }
             WlrLayershell.namespace: "parallax-mc"
             WlrLayershell.layer: WlrLayer.Top
             WlrLayershell.keyboardFocus: Ui.mc ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
             Item { id: full; anchors.fill: parent }
+            // window rectangles (at/size) come from Hyprland's IPC, fetched once each time the overview opens
+            Connections { target: Ui; function onMcChanged() { if (Ui.mc) Hyprland.refreshToplevels() } }
             Item { id: none; width: 0; height: 0 }
 
             property real amount: Ui.mc ? 1 : 0
@@ -34,8 +37,7 @@ Scope {
             function winsOn(id) {
                 const out = [], t = Hyprland.toplevels.values
                 for (let i = 0; i < t.length; i++) {
-                    const o = t[i].lastIpcObject
-                    if (o.workspace && o.workspace.id === id && o.mapped !== false && t[i].wayland) out.push(t[i])
+                    if (t[i].workspace && t[i].workspace.id === id && t[i].wayland) out.push(t[i])
                 }
                 return out
             }
@@ -54,7 +56,9 @@ Scope {
             readonly property real ch: aH / rows
 
             Rectangle { anchors.fill: parent; color: Theme.scrim; opacity: win.amount; MouseArea { anchors.fill: parent; enabled: Ui.mc; onClicked: Ui.mc = false } }
-            Item { anchors.fill: parent; focus: Ui.mc; Keys.onEscapePressed: Ui.mc = false }
+            // Escape closes; typing starts a search, like GNOME's Activities overview
+            Item { anchors.fill: parent; focus: Ui.mc; Keys.onEscapePressed: Ui.mc = false
+                Keys.onPressed: e => { if (e.text.length === 1 && e.text >= " " && !(e.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) { Ui.searchSeed = e.text; Ui.mc = false; Ui.launcher = "spotlight"; e.accepted = true } } }
 
             // desktops strip: 156x92 each, 14px apart, with a miniature of every window on that desktop
             Row {
@@ -134,7 +138,7 @@ Scope {
                     readonly property real fit: Math.min(1, (win.cw - 40) / (o.size ? o.size[0] : 400), (win.ch - 64) / (o.size ? o.size[1] : 300))
                     x: win.aL + (win.cols - inRow) * win.cw / 2 + (c + 0.5) * win.cw - width / 2
                     y: win.aT + (r + 0.5) * win.ch + (o.size ? o.size[1] : 300) * fit / 2 + 10
-                    text: modelData.title; font.weight: Font.DemiBold; opacity: win.amount
+                    text: modelData.title; wght: Font.DemiBold; opacity: win.amount
                     horizontalAlignment: Text.AlignHCenter; width: Math.min(implicitWidth, win.cw - 20); elide: Text.ElideRight
                 }
             }

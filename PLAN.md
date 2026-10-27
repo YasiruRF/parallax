@@ -284,3 +284,11 @@ Still not done: the first real run on the user's machine (GDM session or `parall
 Verified by running it: the whole QML shell loads in Quickshell (private Xvfb, private D-Bus, scratch runtime dir, fake home) with **no errors or warnings**, and `tools/qml-smoke.sh` drives 17 UI steps (all popovers, Control Center pages, Spotlight, Launchpad, Mission Control, to-do add/toggle/remove/clear, DND and Focus, a real notification over D-Bus) with no errors. Icons resolve from the recoloured Parallax theme. Install, config-name resolution and uninstall were checked in a fake home.
 Bugs this found and fixed: `Theme.onAccent` was parsed as a signal handler (shell would not load), array-literal rows with a stray `;`, image paths outside the shell folder (blank logo and wallpaper), the plugin rejecting Quickshell's bare-hex window addresses, dock zoom collapsing outside the pill, Escape not closing Spotlight/Launchpad, global Ctrl keybinds stealing app shortcuts, and a global `LD_LIBRARY_PATH` that would have leaked private Qt into every launched app (now RPATH).
 NOT verified (needs a real login): Hyprland running this config, hyprbars buttons, the genie, launch animation, shake-to-find and minimise/restore in the plugin, screen mirroring, hyprlock, and the PanelWindow layer-shell behaviour (stacking of bar, dock, Mission Control; input masks).
+
+### 1.0 released (2026-10-27)
+
+After the user's first full session on the rebuilt shell: display scale 1.25 to match GNOME; GNOME Settings failed to start
+because it requires GNOME in `XDG_CURRENT_DESKTOP`, fixed for every app by `Hyprland:GNOME`; Hyprland runs no XDG autostart,
+so `bin/parallax-autostart` starts a polkit agent, gnome-keyring and the autostart entries; `hypr/hyprland-portals.conf`
+gives snaps and Flatpaks the GTK portal; the dock, Launchpad and Spotlight use the recoloured MacTahoe icons again.
+Still open: screen sharing (needs xdg-desktop-portal-hyprland), hyprland-guiutils, XWayland apps are blurry at 1.25.

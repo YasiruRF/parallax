@@ -22,6 +22,7 @@
 #include <hyprland/src/state/MonitorState.hpp>
 #include <hyprland/src/pointer/cursor/CursorManager.hpp>
 #include <hyprland/src/desktop/state/FocusState.hpp>
+#include <hyprland/src/protocols/XDGShell.hpp>
 
 #include <algorithm>
 #include <chrono>
@@ -315,8 +316,10 @@ namespace {
         setCursorSize(g_baseSize * 5);
     }
 
+    void runMinimizeRequests();
     void onTick() {
         runPending();
+        runMinimizeRequests();
         for (const auto& a : g_anims) damageAnim(a);
         if (g_enlarged && Clock::now() - g_enlargeAt > std::chrono::milliseconds(650)) {
             g_enlarged = false;
@@ -349,6 +352,29 @@ namespace {
         return "usage: parallax minimize|restore <address> | icon <class> x y w h | genie on|off | shake on|off";
     }
 
+    // The yellow traffic light in a GTK header bar sends xdg_toplevel.set_minimized, which Hyprland ignores.
+    // Listen for it on every window and run the genie minimise (deferred to the next tick, outside the protocol callback).
+    std::unordered_map<std::string, CHyprSignalListener> g_minReq;
+    std::vector<PHLWINDOWREF>                             g_minPending;
+    void watchMinimize(PHLWINDOW w) {
+        if (!w || w->m_isX11 || !w->m_xdgSurface || !w->m_xdgSurface->m_toplevel) return;
+        const auto    tl = w->m_xdgSurface->m_toplevel;
+        PHLWINDOWREF  ref = w;
+        g_minReq[addrOf(w)] = tl->m_events.stateChanged.listen([tl, ref] {
+            if (tl->m_state.requestsMinimize.value_or(false)) g_minPending.push_back(ref);
+        });
+    }
+    void runMinimizeRequests() {
+        auto list = std::move(g_minPending);
+        g_minPending.clear();
+        for (auto& r : list) {
+            const auto w = r.lock();
+            if (!w || !w->m_isMapped || w->isHidden()) continue;
+            startAnim(w, false);
+            dispatch("hl.dsp.window.move({ workspace = 'special:minimized', follow = false, window = 'address:" + addrOf(w) + "' })");
+        }
+    }
+
     SP<SHyprCtlCommand> g_cmd;
     CHyprSignalListener g_stage, g_move, g_tick, g_open, g_close;
 }
@@ -367,11 +393,12 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
     g_stage = Event::bus()->m_events.render.stage.listen([](eRenderStage s) { onRenderStage(s); });
     g_move  = Event::bus()->m_events.input.mouse.move.listen([](Vector2D p, Event::SCallbackInfo& i) { onMouseMove(p, i); });
     g_tick  = Event::bus()->m_events.tick.listen([] { onTick(); });
-    g_open  = Event::bus()->m_events.window.openLate.listen([](PHLWINDOW w) { queueLaunch(w); });
+    g_open  = Event::bus()->m_events.window.openLate.listen([](PHLWINDOW w) { queueLaunch(w); watchMinimize(w); });
     g_close = Event::bus()->m_events.window.close.listen([](PHLWINDOW w) { // free the snapshot of a window closed while minimised
         const auto a = addrOf(w);
         g_snaps.erase(a);
         g_boxes.erase(a);
+        g_minReq.erase(a);
     });
     return {"parallax-fx", "Genie minimise and shake-to-find for parallax", "parallax", "0.1"};
 }
@@ -382,5 +409,6 @@ APICALL EXPORT void PLUGIN_EXIT() {
         if (const auto w = a.window.lock()) w->alpha(Desktop::View::WINDOW_ALPHA_LAYOUT)->setValueAndWarp(1.F);
     g_anims.clear();
     g_snaps.clear();
+    g_minReq.clear();
     if (g_enlarged) setCursorSize(g_baseSize);
 }

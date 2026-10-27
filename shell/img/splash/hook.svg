@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="726 344 220 152"><defs>
+  <linearGradient id="pxRed" gradientUnits="userSpaceOnUse" x1="940" y1="350" x2="735" y2="492">
+    <stop offset="0" stop-color="#C8072D"/>
+    <stop offset="0.35" stop-color="#B40627"/>
+    <stop offset="0.7" stop-color="#8E0820"/>
+    <stop offset="1" stop-color="#650A1A"/>
+  </linearGradient>
+  <linearGradient id="pxFacet" gradientUnits="userSpaceOnUse" x1="800" y1="386" x2="735" y2="460">
+    <stop offset="0" stop-color="#FF3B55" stop-opacity="0.16"/>
+    <stop offset="1" stop-color="#FF3B55" stop-opacity="0.04"/>
+  </linearGradient>
+  <linearGradient id="pxShade" gradientUnits="userSpaceOnUse" x1="812" y1="0" x2="760" y2="0">
+    <stop offset="0" stop-color="#7E0A1E"/>
+    <stop offset="1" stop-color="#7E0A1E" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="pxStreakA" gradientUnits="userSpaceOnUse" x1="772" y1="0" x2="748" y2="0">
+    <stop offset="0" stop-color="#B0062A"/>
+    <stop offset="1" stop-color="#B0062A" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="pxStreakB" gradientUnits="userSpaceOnUse" x1="822" y1="0" x2="806" y2="0">
+    <stop offset="0" stop-color="#8E0820"/>
+    <stop offset="1" stop-color="#8E0820" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="pxSilver" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#F2F2F2"/>
+    <stop offset="0.55" stop-color="#D4D4D4"/>
+    <stop offset="1" stop-color="#ADADAD"/>
+  </linearGradient>
+
+          
+          
+        </defs>
+          <path d="M777.70,350.30 L939.80,350.30 L872.74,429.20 L817.99,429.20 L831.50,413.30 L853.49,413.30 L892.50,367.40 L808.00,367.40 L813.18,361.30 L768.35,361.30 Z" fill="url(#pxRed)"/>
+          <path d="M812.00,361.30 L806.82,367.40 L763.00,367.40 L768.00,361.30 Z" fill="url(#pxShade)"/>
+          
+          
+        </svg>

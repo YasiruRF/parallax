@@ -1,33 +1,80 @@
 import QtQuick
+import Quickshell
+import Quickshell.Wayland
+import Quickshell.Hyprland
 
-// A popover: glass card that fades and scales in from its trigger with a restrained spring, and leaves on a plain ease.
-Glass {
-    id: p
+// A popover (.pop) or the logo menu (.menu): its own surface, sized to the card plus its shadow, input masked to the card.
+// Motion as in the preview: in = opacity over --t-fast and translateY(-8px) scale(.96) -> none on --spring over --t-slow;
+// out = opacity over --t-fast and the transform back on --ease over --t-base.
+// Clicking anywhere outside (except the bar, so another bar item opens with one click) or pressing Escape closes it.
+PanelWindow {
+    id: w
     required property string name
+    property var barWindow
     property int popWidth: 300
-    property string align: "left"      // left | center | right
-    property real originX: 20          // transform origin, in this card's coordinates
-    property int hostWidth: 1920
+    property string align: "left"          // left | center | right
+    property int pad: 8                    // .pop 8, .menu 6
+    property int cardRadius: 16            // .pop 16, .menu 18
+    property color fill: Theme.popBg
+    property bool smallShadow: false       // .menu uses --shadow-small, .pop --shadow-window
+    property real originX: -1             // transform-origin x in the card (default: centre, like .pop)
     default property alias content: col.data
-    readonly property bool shown: Ui.pop === name
+    readonly property bool shown: Ui.pop === name && Ui.popScreen === screen.name
 
-    width: popWidth
-    height: col.implicitHeight + 16
-    radius: 16
-    y: 36
-    x: align === "left" ? 8 : align === "right" ? hostWidth - popWidth - 8 : (hostWidth - popWidth) / 2
-    opacity: shown ? 1 : 0
-    scale: shown ? 1 : 0.96
-    visible: opacity > 0.001
-    transformOrigin: Item.Top
-    transform: Translate { y: p.shown ? 0 : -8; Behavior on y { NumberAnimation { duration: p.shown ? Theme.slow : Theme.base; easing.type: p.shown ? Easing.OutBack : Easing.BezierSpline; easing.overshoot: 1.2; easing.bezierCurve: Theme.ease } } }
+    readonly property int sp: smallShadow ? 36 : 90             // shadow reach left/right
+    readonly property int sb: smallShadow ? 44 : 114            // shadow reach below
+    anchors { top: true; left: align === "left"; right: align === "right" }
+    exclusionMode: ExclusionMode.Ignore
+    implicitWidth: popWidth + (align === "center" ? sp * 2 : 8 + sp)
+    implicitHeight: 36 + card.height + sb
+    color: "transparent"
+    visible: shown || k > 0.001 || card.opacity > 0.001
+    mask: Region { item: card }
+    WlrLayershell.namespace: "parallax-pop"
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: shown ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
-    Behavior on opacity { NumberAnimation { duration: Theme.fast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.ease } }
-    Behavior on scale { NumberAnimation { duration: p.shown ? Theme.slow : Theme.base; easing.type: p.shown ? Easing.OutBack : Easing.BezierSpline; easing.overshoot: 1.2; easing.bezierCurve: Theme.ease } }
+    // k: 0 closed .. 1 open (drives the transform). Opening follows the spring from wherever k is now.
+    property real k: 0
+    property real u: 0
+    property real k0: 0
+    onUChanged: if (opening.running) k = k0 + (1 - k0) * Theme.spring(u)
+    NumberAnimation { id: opening; target: w; property: "u"; from: 0; to: 1; duration: Theme.slow }
+    NumberAnimation { id: closing; target: w; property: "k"; to: 0; duration: Theme.base; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.ease }
+    onShownChanged: {
+        if (shown) { closing.stop(); k0 = k; opening.restart(); card.forceActiveFocus() }
+        else { opening.stop(); closing.restart() }
+    }
 
-    Column {
-        id: col
-        x: 8; y: 8
-        width: parent.width - 16
+    HyprlandFocusGrab {
+        active: w.shown
+        windows: w.barWindow ? [w, w.barWindow] : [w]
+        onCleared: if (Ui.pop === w.name) Ui.pop = ""
+    }
+
+    Glass {
+        id: card
+        x: w.align === "left" ? 8 : w.align === "right" ? w.width - w.popWidth - 8 : w.sp
+        y: 36
+        width: w.popWidth
+        height: col.implicitHeight + w.pad * 2
+        radius: w.cardRadius
+        fill: w.fill
+        opacity: w.shown ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.fast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.ease } }
+        transform: [
+            Scale { origin.x: w.originX >= 0 ? w.originX : card.width / 2; origin.y: w.originX >= 0 ? 0 : card.height / 2; xScale: 0.96 + 0.04 * w.k; yScale: xScale },
+            Translate { y: -8 * (1 - w.k) }
+        ]
+        Shadow { small: w.smallShadow; radius: w.cardRadius }
+
+        focus: true
+        Keys.onEscapePressed: Ui.pop = ""
+
+        Column {
+            id: col
+            x: w.pad; y: w.pad
+            width: parent.width - w.pad * 2
+        }
     }
 }

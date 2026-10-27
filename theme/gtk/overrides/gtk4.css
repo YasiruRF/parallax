@@ -1,0 +1,21 @@
+/* parallax: app title bars drawn like preview/index.html (.title, .lights). Installed as ~/.config/gtk-4.0/gtk.css */
+headerbar, .titlebar headerbar, window > .titlebar {
+  min-height: 38px; padding: 0 14px; background: #151517; color: #ecece9;
+  box-shadow: inset 0 -1px rgba(255, 255, 255, 0.12);
+}
+headerbar .title, windowtitle .title { font-family: "Geist"; font-weight: 600; font-size: 13px; color: #ecece9; }
+window:backdrop headerbar .title, window:backdrop windowtitle .title { color: #8d8d92; }
+windowcontrols { border-spacing: 8px; margin: 0; }
+windowcontrols > button, windowcontrols > button.close, windowcontrols > button.minimize, windowcontrols > button.maximize {
+  min-width: 12px; min-height: 12px; padding: 0; margin: 0; border-radius: 50%; border: none; box-shadow: none;
+  transition: background-color 200ms cubic-bezier(.22, .8, .2, 1);
+}
+windowcontrols > button > image {
+  background: none; box-shadow: none; padding: 0; margin: 0; min-width: 12px; min-height: 12px;
+  -gtk-icon-size: 8px; color: rgba(0, 0, 0, 0.6); opacity: 0; transition: opacity 200ms cubic-bezier(.22, .8, .2, 1);
+}
+windowcontrols:hover > button > image { opacity: 1; }
+windowcontrols > button.close { background: #ff5f57; }
+windowcontrols > button.minimize { background: #febc2e; }
+windowcontrols > button.maximize { background: #28c840; }
+window:backdrop windowcontrols:not(:hover) > button { background: #3a3a3d; }

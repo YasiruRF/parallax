@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="567 330 185 180"><defs><linearGradient id="sheenG" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+            <stop offset=".5" stop-color="#fff" stop-opacity=".38"/>
+            <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+          </linearGradient></defs><path d="M720,330 L752,330 L599,510 L567,510 Z" fill="url(#sheenG)"/></svg>

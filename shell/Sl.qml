@@ -1,6 +1,6 @@
 import QtQuick
 
-// Slider: 4px track, red fill, 14px knob. `readOnly` draws the thin battery variant.
+// .sl: 4px track (strong hairline), red fill, 14px knob. `readOnly` is the thin battery variant (12px, no knob).
 Item {
     id: s
     property real value: 0.5
@@ -8,11 +8,11 @@ Item {
     signal moved(real v)
     width: parent ? parent.width : 200
     height: readOnly ? 12 : 20
-    Rectangle { x: 0; width: parent.width; height: 4; radius: 2; anchors.verticalCenter: parent.verticalCenter; color: Theme.hairlineStrong }
-    Rectangle { x: 0; width: parent.width * s.value; height: 4; radius: 2; anchors.verticalCenter: parent.verticalCenter; color: Theme.accent }
+    Rectangle { y: s.readOnly ? 4 : 8; width: parent.width; height: 4; radius: 2; color: Theme.hairlineStrong
+        Rectangle { width: parent.width * Math.max(0, Math.min(1, s.value)); height: 4; radius: 2; color: Theme.accent } }
     Rectangle {
         visible: !s.readOnly
-        x: s.width * s.value - 7; width: 14; height: 14; radius: 7; anchors.verticalCenter: parent.verticalCenter
+        x: s.width * Math.max(0, Math.min(1, s.value)) - 7; y: 3; width: 14; height: 14; radius: 7
         color: Theme.offwhite
     }
     MouseArea {

@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Start what a desktop session is expected to start; Hyprland itself runs no XDG autostart.
+
+  parallax-autostart [--dry-run]
+
+  1. the services GNOME would otherwise provide and apps silently depend on:
+     - a polkit agent: without one, anything that asks for the admin password (Software, Settings > Users, Disks,
+       Wi-Fi system connections) just fails with no prompt
+     - gnome-keyring's secrets/ssh/pkcs11 parts (GDM's PAM step unlocks it; this makes sure the components run)
+  2. XDG autostart entries (/etc/xdg/autostart, ~/.config/autostart) per the spec, for the desktop name "Hyprland".
+     So the user's own autostart apps, snap userd, nm-applet, xdg-user-dirs etc. start, while OnlyShowIn=GNOME
+     entries (gnome-settings-daemon's gsd-* plugins, which would fight the shell for media keys and power) do not.
+     XDG_CURRENT_DESKTOP says Hyprland:GNOME for app compatibility; it is deliberately not used here.
+"""
+import glob, os, shlex, shutil, subprocess, sys
+
+DRY = "--dry-run" in sys.argv                                 # print what would start, start nothing
+
+DESKTOPS = {"hyprland", "parallax"}
+SERVICES = [
+    ["/usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1"],
+    ["/usr/libexec/polkit-gnome-authentication-agent-1"],
+    ["gnome-keyring-daemon", "--start", "--components=secrets,ssh,pkcs11"],
+]
+
+
+def run(argv):
+    if not argv or not (shutil.which(argv[0]) or os.access(argv[0], os.X_OK)): return False
+    if DRY: print(shlex.join(argv)); return True
+    subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    return True
+
+
+def entry(path):
+    d, group = {}, None
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            line = line.strip()
+            if line.startswith("["): group = line
+            elif group == "[Desktop Entry]" and "=" in line and not line.startswith("#"):
+                k, v = line.split("=", 1); d.setdefault(k.strip(), v.strip())
+    return d
+
+
+def names(v): return {s.strip().lower() for s in v.split(";") if s.strip()}
+
+
+def wanted(d):
+    if d.get("Type", "Application") != "Application" or d.get("Hidden", "").lower() == "true": return False
+    if d.get("X-GNOME-Autostart-enabled", "").lower() == "false": return False
+    if "OnlyShowIn" in d and not names(d["OnlyShowIn"]) & DESKTOPS: return False
+    if "NotShowIn" in d and names(d["NotShowIn"]) & DESKTOPS: return False
+    t = d.get("TryExec")
+    if t and not (shutil.which(t) or os.access(t, os.X_OK)): return False
+    cond = d.get("AutostartCondition", "").split()
+    if cond[:1] == ["GSettings"] and len(cond) >= 3:          # gnome-session's "GSettings schema key" (e.g. orca)
+        r = subprocess.run(["gsettings", "get", cond[1], cond[2]], capture_output=True, text=True)
+        if r.stdout.strip() != "true": return False
+    elif cond[:1] in (["if-exists"], ["unless-exists"]) and len(cond) >= 2:
+        there = os.path.exists(os.path.join(os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config")), cond[1]))
+        if there != (cond[0] == "if-exists"): return False
+    elif cond: return False                                   # GNOME3/Unity/other conditions name another desktop
+    return "Exec" in d
+
+
+def argv(exec_line):
+    # drop field codes (%f %u %i ...), keep %% as a literal percent
+    out = []
+    for a in shlex.split(exec_line):
+        if len(a) == 2 and a[0] == "%" and a[1] != "%": continue
+        out.append(a.replace("%%", "%"))
+    return out
+
+
+for s in SERVICES[:2]:                                        # one polkit agent, wherever the distro put it
+    if run(s): break
+run(SERVICES[2])
+
+# a user file of the same name overrides (or, with Hidden=true, disables) the system one
+config = os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config"))
+dirs = [config] + (os.environ.get("XDG_CONFIG_DIRS") or "/etc/xdg").split(":")
+seen = set()
+for base in dirs:
+    for path in sorted(glob.glob(os.path.join(base, "autostart", "*.desktop"))):
+        name = os.path.basename(path)
+        if name in seen: continue
+        seen.add(name)
+        try:
+            d = entry(path)
+            if wanted(d): run(argv(d["Exec"]))
+        except Exception:
+            pass

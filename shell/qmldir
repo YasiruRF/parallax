@@ -23,3 +23,7 @@ Sw Sw.qml
 Tip Tip.qml
 Toast Toast.qml
 Wallpaper Wallpaper.qml
+Switcher Switcher.qml
+singleton Icons Icons.qml
+Shadow Shadow.qml
+Splash Splash.qml

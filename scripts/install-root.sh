@@ -12,7 +12,7 @@ Name=Parallax
 Comment=Hyprland with the parallax shell
 Exec=$H/.local/share/parallax/bin/parallax-session
 Type=Application
-DesktopNames=Hyprland
+DesktopNames=Hyprland;GNOME
 DESKTOP
 
 # hyprlock authenticates through PAM. Use the distro's common stack (the niri rice's bare 'auth include login' would not unlock).
