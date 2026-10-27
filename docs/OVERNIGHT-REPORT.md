@@ -18,7 +18,7 @@ Live notes: [overnight-log.md](overnight-log.md). Measured numbers: [performance
 ## Do this first (about 5 minutes)
 
 ```
-cd ~/Documents/cosmoduck/cosmoduck-niri
+cd parallax                      # the repo checkout
 sudo ./scripts/morning.sh        # installs the package, removes old niri leftovers, resets Bluetooth
 parallax-apply                   # as YOUR user (not root): switches your Plasma profile, backing up what it changes
 ```

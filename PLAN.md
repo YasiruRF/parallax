@@ -3,13 +3,13 @@
 > **Superseded 2026-10-27:** the base is now Hyprland on Ubuntu 24.04 (see the Hyprland section at the end). Plasma/Latte/KWin parts below describe the old build (tag `plasma-final`); palette, fonts, motion and performance rules still apply.
 
 macOS-style desktop for Ubuntu 22.04 on KDE Plasma 5.24 + Latte Dock, painted in the Praxis palette.
-Repo: github.com/YasiruRF/parallax (private). Upstream: msavox/cosmoduck-niri (archived approach).
+Repo: github.com/YasiruRF/parallax (private).
 
 ## Why we moved off niri
-The cosmoduck-niri rice was laggy (about 10 always-on Python/GTK daemons, 2 waybars, sleep-ordered
+The earlier niri build was laggy (about 10 always-on Python/GTK daemons, 2 waybars, sleep-ordered
 startup), had duplicated top bars and an empty dock (autopin daemon lost the niri socket, spawn list
 ran twice), and the lock screen would not unlock (suspect: PAM file was just `auth include login`).
-The niri rice is uninstalled; user config backup is at `~/cosmoduck-userconfig-backup.tar.gz`.
+The niri rice is uninstalled; user config backup is in a tarball in the home folder.
 
 ## Decisions (agreed 2026-10-27)
 | Area | Decision |
