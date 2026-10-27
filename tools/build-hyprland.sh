@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+# Builds Hyprland 0.56.2 and its newer-than-24.04 dependencies into a private prefix. No root needed.
+# Usage: tools/build-hyprland.sh [step ...]   (no args = everything, skipping steps already built)
+set -euo pipefail
+PREFIX="${PARALLAX_PREFIX:-$HOME/.local/parallax}"
+SRC="${PARALLAX_SRC:-$HOME/src/parallax-build}"
+JOBS="$(nproc)"
+mkdir -p "$PREFIX" "$SRC"
+export PATH="$PREFIX/venv/bin:$PREFIX/bin:$PATH"
+export PKG_CONFIG_PATH="$PREFIX/lib/pkgconfig:$PREFIX/lib/x86_64-linux-gnu/pkgconfig:$PREFIX/share/pkgconfig"
+export LD_LIBRARY_PATH="$PREFIX/lib:$PREFIX/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export CC=gcc-14 CXX=g++-14
+export CMAKE_PREFIX_PATH="$PREFIX"
+# CMake resolves libs in the order pkg-config prints -L paths, which lets the older system libinput win.
+# This wrapper moves the private prefix first.
+mkdir -p "$PREFIX/bin"
+cat > "$PREFIX/bin/pkg-config-first" <<WRAP
+#!/usr/bin/env bash
+out=\$(/usr/bin/pkg-config "\$@") || exit \$?
+first=(); rest=()
+for t in \$out; do case "\$t" in -L$PREFIX/*) first+=("\$t");; *) rest+=("\$t");; esac; done
+echo "\${first[@]} \${rest[@]}"
+WRAP
+chmod +x "$PREFIX/bin/pkg-config-first"
+CMK=(-DPKG_CONFIG_EXECUTABLE="$PREFIX/bin/pkg-config-first" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$PREFIX" -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_LIBRARY_PATH="$PREFIX/lib" -DCMAKE_INSTALL_RPATH="$PREFIX/lib" -DCMAKE_BUILD_RPATH="$PREFIX/lib")
+
+fetch() { # name url tag
+  [ -d "$SRC/$1" ] || git -c advice.detachedHead=false clone -q --depth 1 --branch "$3" "$2" "$SRC/$1"
+}
+done_() { [ -f "$PREFIX/.built-$1" ]; }
+mark() { touch "$PREFIX/.built-$1"; }
+cmake_build() { # name url tag [extra cmake args]
+  local n=$1 u=$2 t=$3; shift 3
+  done_ "$n" && return 0
+  echo "== $n $t"; fetch "$n" "$u" "$t"
+  cmake -S "$SRC/$n" -B "$SRC/$n/build" "${CMK[@]}" "$@" >/dev/null
+  cmake --build "$SRC/$n/build" -j"$JOBS" >/dev/null
+  cmake --install "$SRC/$n/build" >/dev/null; mark "$n"
+}
+meson_build() { # name url tag [meson args]
+  local n=$1 u=$2 t=$3; shift 3
+  done_ "$n" && return 0
+  echo "== $n $t"; fetch "$n" "$u" "$t"
+  meson setup "$SRC/$n/build" "$SRC/$n" --prefix="$PREFIX" --libdir=lib --buildtype=release "$@" >/dev/null
+  ninja -C "$SRC/$n/build" -j"$JOBS" >/dev/null
+  ninja -C "$SRC/$n/build" install >/dev/null; mark "$n"
+}
+
+step_tools() {
+  [ -x "$PREFIX/venv/bin/cmake" ] && return 0
+  python3 -m venv "$PREFIX/venv"
+  "$PREFIX/venv/bin/pip" -q install cmake meson ninja aqtinstall
+}
+step_wayland() {
+  meson_build wayland https://gitlab.freedesktop.org/wayland/wayland.git 1.26.0 -Ddocumentation=false -Dtests=false
+  meson_build wayland-protocols https://gitlab.freedesktop.org/wayland/wayland-protocols.git 1.49 -Dtests=false
+  meson_build libinput https://gitlab.freedesktop.org/libinput/libinput.git 1.32.0 -Ddocumentation=false -Dtests=false -Ddebug-gui=false -Dlibwacom=false
+}
+step_lua() {
+  done_ lua && return 0
+  echo "== lua 5.5"
+  local v; v=$(curl -s https://www.lua.org/ftp/ | grep -oE 'lua-5\.5\.[0-9]+\.tar\.gz' | sort -V | tail -1)
+  curl -sL "https://www.lua.org/ftp/$v" -o "$SRC/lua.tgz"; mkdir -p "$SRC/lua"; tar xf "$SRC/lua.tgz" -C "$SRC/lua" --strip-components=1
+  make -C "$SRC/lua" -j"$JOBS" linux MYCFLAGS="-fPIC" >/dev/null
+  make -C "$SRC/lua" install INSTALL_TOP="$PREFIX" >/dev/null
+  mkdir -p "$PREFIX/lib/pkgconfig"
+  cat > "$PREFIX/lib/pkgconfig/lua55.pc" <<PC
+prefix=$PREFIX
+Name: Lua
+Description: Lua 5.5
+Version: ${v#lua-}
+Libs: -L\${prefix}/lib -llua -lm -ldl
+Cflags: -I\${prefix}/include
+PC
+  sed -i 's/^Version: \(.*\)\.tar\.gz/Version: \1/' "$PREFIX/lib/pkgconfig/lua55.pc"; mark lua
+}
+step_xcberrors() {
+  done_ xcb-errors && return 0
+  echo "== xcb-util-errors"
+  [ -d "$SRC/xcb-errors" ] || git -c advice.detachedHead=false clone -q --recurse-submodules https://gitlab.freedesktop.org/xorg/lib/libxcb-errors.git "$SRC/xcb-errors"
+  (cd "$SRC/xcb-errors" && ./autogen.sh --prefix="$PREFIX" >/dev/null && make -j"$JOBS" >/dev/null && make install >/dev/null); mark xcb-errors
+}
+step_hypr() {
+  meson_build libdisplay-info https://gitlab.freedesktop.org/emersion/libdisplay-info.git 0.3.0
+  local gh=https://github.com/hyprwm
+  cmake_build hyprwayland-scanner $gh/hyprwayland-scanner.git v0.4.6
+  cmake_build hyprutils $gh/hyprutils.git v0.14.3
+  cmake_build hyprlang $gh/hyprlang.git v0.6.8
+  cmake_build hyprland-protocols $gh/hyprland-protocols.git v0.8.0
+  cmake_build hyprgraphics $gh/hyprgraphics.git v0.5.1
+  cmake_build hyprcursor $gh/hyprcursor.git v0.1.13
+  cmake_build aquamarine $gh/aquamarine.git v0.15.1
+}
+step_hyprland() {
+  done_ hyprland && return 0
+  echo "== Hyprland 0.56.2"
+  [ -d "$SRC/Hyprland" ] || git -c advice.detachedHead=false clone -q --recurse-submodules --depth 1 --branch v0.56.2 https://github.com/hyprwm/Hyprland.git "$SRC/Hyprland"
+  git -C "$SRC/Hyprland" submodule update --init --recursive -q
+  cmake -S "$SRC/Hyprland" -B "$SRC/Hyprland/build" "${CMK[@]}" -DNO_TESTS=ON >/dev/null
+  cmake --build "$SRC/Hyprland/build" -j"$JOBS"
+  cmake --install "$SRC/Hyprland/build" >/dev/null; mark hyprland
+}
+
+STEPS=("$@"); [ ${#STEPS[@]} -gt 0 ] || STEPS=(tools wayland lua xcberrors hypr hyprland)
+for s in "${STEPS[@]}"; do "step_$s"; done
+echo "built: $PREFIX"
