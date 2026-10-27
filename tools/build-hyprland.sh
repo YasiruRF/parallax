@@ -114,6 +114,9 @@ step_hypr() {
   cmake_build hyprland-protocols $gh/hyprland-protocols.git v0.8.0
   cmake_build hyprgraphics $gh/hyprgraphics.git v0.5.1
   cmake_build hyprcursor $gh/hyprcursor.git v0.1.13
+  # nested-test only: Mutter 46 offers wl_seat v8, aquamarine binds v9. The DRM backend (real sessions) is unaffected.
+  fetch aquamarine $gh/aquamarine.git v0.15.1
+  sed -i "s/wl_seat_interface, 9)/wl_seat_interface, 8)/" "$SRC/aquamarine/src/backend/Wayland.cpp"
   cmake_build hyprwire $gh/hyprwire.git v0.3.1
   cmake_build aquamarine $gh/aquamarine.git v0.15.1
 }
