@@ -5,6 +5,19 @@ The reference design is the browser preview in `preview/`; the real desktop foll
 
 > Status: migrating from the Plasma build (git tag `plasma-final`) to Hyprland. See [PLAN.md](PLAN.md).
 
+## Install
+
+```bash
+sudo ./scripts/add-gcc15-ppa.sh && sudo ./scripts/hyprland-deps.sh   # once: toolchain + build deps
+tools/build-hyprland.sh                                              # Hyprland, Quickshell, plugins, hyprlock into ~/.local/parallax (long)
+./install.sh                                                         # per-user files, fonts, GTK theme (backs up what it replaces)
+sudo ./scripts/install-root.sh                                       # GDM session entry + lock-screen PAM file
+```
+
+Then log out and choose **Parallax** from the gear icon on the GDM login screen, or from a text console (Ctrl+Alt+F3) run `parallax-tty`.
+Undo: `./uninstall.sh` and `sudo ./scripts/uninstall-root.sh`. GNOME stays as the fallback session.
+Logs: `~/.local/share/parallax/log/` (`hyprland.out`, `shell.log`).
+
 ## Stack
 
 | Layer | Choice |

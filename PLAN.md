@@ -253,15 +253,23 @@ Built and compiling, **never run**: the compositor has not been started with thi
 | `hypr/hyprland.lua`, `hypr/hyprlock.conf` | written; Lua syntax checked only against the shipped example |
 | `bin/` (`parallax-session`, `-shell`, `-lock`, `-env`) | written, not installed |
 
-Not done yet:
-- `install.sh` / `uninstall.sh` (copy shell, hypr, assets, fonts, bin into `~/.local/share/parallax`; link `~/.config/quickshell/parallax`; build the GTK theme with `theme/gtk/build.py`)
-- root step: `/usr/share/wayland-sessions/parallax.desktop` and `/etc/pam.d/hyprlock` (use `common-auth`, not `login`: the niri lock failure was a bad PAM file)
-- first real run on a spare TTY or via GDM, then fix whatever breaks
+Done since: `install.sh`, `uninstall.sh` (round trip verified in a throwaway `$HOME`: uninstall restores the original files byte for byte), `scripts/install-root.sh`, `scripts/uninstall-root.sh`, `bin/parallax-tty`.
 
-Known risks to check on first run:
-- hyprbars button order with `bar_buttons_alignment = "left"` may come out reversed
-- `special:minimized` as a hidden parking workspace, and `workspace = <id>` on restore
-- dock tiles use stroke glyphs for pinned apps (as in the HTML) but theme icons for other running apps
-- launch "grow from icon" animation is not implemented; only minimise/restore use the dock icon
-- Mission Control shows the current desktop only
-- Super+H, the Hyprland Lua dispatcher strings (`hl.dsp.*`) and `hyprctl parallax ...` are unverified at runtime
+Still not done: the first real run on the user's machine (GDM session or `parallax-tty`), then fixing whatever breaks.
+
+### Risk check (static, against the Hyprland 0.56.2, hyprbars v0.56.0 and Quickshell 0.3.2 sources; nothing was run)
+| Risk | Result |
+|---|---|
+| hyprbars button order with left alignment | OK: first button added is leftmost, so close, minimise, maximise |
+| Config keys, colour formats, rule and animation fields in `hyprland.lua` | OK, all found in `ConfigValues.cpp` and the Lua bindings. Fixed `misc.background_color` (alpha was 0) |
+| Lua dispatcher strings (`hl.dsp.window.move/close/fullscreen`, `hl.dsp.focus`, `hl.dsp.exit`, `window = "address:0x.."` selector) | OK in source. Quickshell sends them as raw `dispatch <expr>`, which Lua mode expects |
+| Minimise parks the window in `special:minimized` | OK: a move with `follow = false` is silent, the special workspace is never shown. Restore moves it to the focused monitor's workspace id |
+| `renderTexture` with custom UVs for genie strips | OK, but it only paints inside damage: **fixed**, the plugin now damages the animated area every tick and on finish |
+| Plugin pass element placement | OK: `RENDER_POST_WINDOWS` fires before the pass is flushed, so the genie draws under the bar and dock |
+| QML property and enum names for Quickshell services, layer shell, window | Checked against the installed qmltypes. **Fixed** three real bugs: `opacity` on a `PanelWindow` (not a property), `results.count` in the launcher, a fragile `parent.parent` in the battery glyph |
+| Battery `percentage` range | OK: energy / capacity, a 0 to 1 fraction |
+| Session start | Now uses `start-hyprland --path ... --` (the wrapper Hyprland asks for) |
+| Dock stroke glyphs vs theme icons | Design choice, unchanged: pinned apps follow the HTML, other running apps use theme icons |
+| Launch grow-from-icon animation | **Not implemented** (only minimise and restore use the dock icon) |
+| Mission Control across desktops | **Not implemented**: current desktop only |
+| `hyprctl parallax ...`, genie drawing, shake cursor sizing, every QML popover | **Compile and lint clean only. Runtime behaviour is unverified** |
