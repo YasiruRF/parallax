@@ -1,0 +1,6 @@
+#!/bin/sh
+# Start the desktop from a text console (Ctrl+Alt+F3). Do not run this from inside another graphical session.
+if [ -n "$WAYLAND_DISPLAY" ] || [ -n "$DISPLAY" ]; then
+  echo "refusing to start: you are inside a graphical session. Switch to a text console first (Ctrl+Alt+F3)."; exit 1
+fi
+exec dbus-run-session "$(dirname "$(readlink -f "$0")")/parallax-session"
