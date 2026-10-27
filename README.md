@@ -1,35 +1,30 @@
 # parallax
 
-A dark, macOS-style desktop for Ubuntu 22.04 on KDE Plasma 5.24, in a flat palette with one red accent.
-This repository holds the **theme** (colour scheme, Plasma theme, Qt and GTK styles, window decoration with traffic lights,
-lock screen, boot splash, dock layout), a **browser preview** of the whole design, and the tools used to build and test them.
+A dark, macOS-style desktop for Ubuntu 24.04 on **Hyprland**, in a flat palette with one red accent.
+The reference design is the browser preview in `preview/`; the real desktop follows it.
 
-> Status: working in a sandboxed Plasma session; not yet run on a real login. Read [docs/OVERNIGHT-REPORT.md](docs/OVERNIGHT-REPORT.md) first.
+> Status: migrating from the Plasma build (git tag `plasma-final`) to Hyprland. See [PLAN.md](PLAN.md).
 
-## Try it
+## Stack
 
-```bash
-./preview/serve.sh                      # the browser preview: http://127.0.0.1:8000/preview/
-packaging/build-deb.sh                  # builds dist/parallax-desktop_0.1.0_all.deb (no root needed)
-sudo ./scripts/morning.sh               # installs it and cleans up the old niri package's leftovers
-parallax-apply                          # as your own user: switch your Plasma profile (backs up what it changes)
-parallax-restore                        # undo; or just choose the Ubuntu session at login, GNOME is never touched
-```
+| Layer | Choice |
+|---|---|
+| Compositor | Hyprland, built from source (not in the 24.04 repos), gcc 14 |
+| Shell (bar, dock, Control Center, to-do, logo menu, launcher) | Quickshell (QML), on a user-local Qt 6.6+ |
+| Genie, window motion | C++ Hyprland plugin in `plugin/` |
+| Lock screen | hyprlock |
+| Login | GDM (unchanged), GNOME stays as the fallback session |
 
 ## Layout
 
 | Path | Contents |
 |---|---|
-| `theme/` | generators and sources: `plasma/`, `kvantum/`, `aurorae/`, `gtk/`, `look-and-feel/`, `latte/`, `layout/`, `plymouth/`, `colors/`, `fonts/` |
-| `preview/` | browser mock of the desktop: bar, dock, windows, Mission Control, genie, boot, shake-to-find pointer. `motion.js` is its motion system |
-| `assets/` | logo pack (SVG + PNG sizes), wallpapers, boot splash page |
-| `packaging/`, `scripts/` | `.deb` builder; the root-only morning script |
-| `tools/` | `perf.py` benchmark, `nested-plasma.sh` sandbox session, `xinput.py`, `roundtrip-test.sh`, `log.sh` |
-| `docs/` | report, plan, performance results, log, screenshots |
-| `install.sh`, `uninstall.sh` | per-user install with a manifest; uninstall restores every config it changed |
+| `preview/` | browser mock of the whole desktop and its motion system (the design reference) |
+| `theme/` | palette, fonts, GTK recolour, Plymouth theme |
+| `hypr/`, `shell/`, `plugin/` | Hyprland config, Quickshell UI, genie plugin |
+| `assets/` | logo pack, wallpapers, boot splash page |
+| `scripts/` | root-only steps: `remove-plasma.sh`, `hyprland-deps.sh` |
+| `tools/` | `perf.py` benchmark, `xinput.py`, `log.sh` |
+| `docs/` | reports, performance results, screenshots, Praxis design guide |
 
-## Safety
-
-- The package changes nothing for any user until they run `parallax-apply`, and `parallax-restore` puts it back.
-- `tools/roundtrip-test.sh` proves install plus uninstall leaves a home folder byte-for-byte unchanged.
-- A previous niri-based version of this repo is preserved at the git tag `niri-rice-final`.
+The earlier niri version is at tag `niri-rice-final`.

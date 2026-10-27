@@ -1,5 +1,7 @@
 # parallax: build plan
 
+> **Superseded 2026-10-27:** the base is now Hyprland on Ubuntu 24.04 (see the Hyprland section at the end). Plasma/Latte/KWin parts below describe the old build (tag `plasma-final`); palette, fonts, motion and performance rules still apply.
+
 macOS-style desktop for Ubuntu 22.04 on KDE Plasma 5.24 + Latte Dock, painted in the Praxis palette.
 Repo: github.com/YasiruRF/parallax (private). Upstream: msavox/cosmoduck-niri (archived approach).
 
@@ -225,3 +227,17 @@ Anything not finished is listed as such in the report, not hidden.
 - [x] Real Plasma theme built and verified in a sandboxed Plasma session (see the build table above)
 - [ ] First run on a real login (morning checklist in `docs/OVERNIGHT-REPORT.md`)
 - [ ] macOS icon set, three-pill top bar, Control Center / to-do / logo-menu widgets
+
+## Hyprland migration (decided 2026-10-27)
+Plasma 5.24 could not float panels or place custom widgets, so the design in `preview/` was out of reach. Ubuntu was upgraded to 24.04.
+
+| Area | Decision |
+|---|---|
+| Compositor | Hyprland built from source (no 24.04 package). Needs gcc 14 (`g++-14` from the repos) and the hypr* libraries |
+| Shell | Quickshell (QML). Needs Qt 6.6+; 24.04 has 6.4.2, so Qt is installed per-user with `aqtinstall` |
+| Motion | Option B: a C++ Hyprland plugin draws the real window through a genie mesh. Quickshell handles the dock spring, Mission Control and popovers. Shake-to-find is checked against the Hyprland source first |
+| Scope | Three-pill bar, dock with zoom, Control Center, to-do, logo menu, launcher, hyprlock |
+| Waybar | Dropped; Quickshell draws the bar |
+| Removal | `scripts/remove-plasma.sh` purges parallax-desktop, Latte, Plasma and KDE packages. GNOME and GDM stay |
+
+Risk accepted: the plugin uses Hyprland internals and will need rebuilding on Hyprland updates. Pin the Hyprland tag it was built against.
