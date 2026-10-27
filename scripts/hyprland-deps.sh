@@ -14,4 +14,9 @@ apt-get install -y build-essential cmake ninja-build meson pkg-config git gcc-14
   libwebp-dev libpng-dev xwayland hwdata glslang-tools uuid-dev libpipewire-0.3-dev libpam0g-dev \
   libjemalloc-dev libcli11-dev spirv-tools libglib2.0-dev libsystemd-dev libsdbus-c++-dev libmagic-dev \
   python3-pip python3-venv xdg-desktop-portal-gtk playerctl brightnessctl wl-clipboard grim slurp \
-  cliphist libnotify-bin pipewire wireplumber
+  cliphist libnotify-bin pipewire wireplumber \
+  libeis-dev liblcms2-dev libevdev-dev libmtdev-dev libwacom-dev libgtest-dev autoconf automake libtool \
+  xutils-dev libjxl-dev libspng-dev libheif-dev libffi-dev libexpat1-dev libxml2-dev xcb-proto \
+  python3-xcbgen libcap-dev libfontconfig-dev libfreetype-dev libxcb-keysyms1-dev libxcb-shape0-dev \
+  libxcb-xkb-dev libx11-xcb-dev libxfixes-dev libxrender-dev libxi-dev libxcomposite-dev libdbus-1-dev \
+  libpolkit-agent-1-dev libopengl-dev libreadline-dev
