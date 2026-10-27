@@ -14,6 +14,8 @@ tools/build-hyprland.sh                                              # Hyprland,
 sudo ./scripts/install-root.sh                                       # GDM session entry + lock-screen PAM file
 ```
 
+Optional boot splash (rebuilds the initramfs): `sudo ./scripts/install-plymouth.sh` (undo: `sudo ./scripts/uninstall-plymouth.sh`).
+
 Then log out and choose **Parallax** from the gear icon on the GDM login screen, or from a text console (Ctrl+Alt+F3) run `parallax-tty`.
 Undo: `./uninstall.sh` and `sudo ./scripts/uninstall-root.sh`. GNOME stays as the fallback session.
 Logs: `~/.local/share/parallax/log/` (`hyprland.out`, `shell.log`).
