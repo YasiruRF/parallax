@@ -41,6 +41,15 @@ mkdir -p "$HOME/.local/share/fonts/parallax"
 cp -a "$REPO/theme/fonts/"*.ttf "$HOME/.local/share/fonts/parallax/"
 fc-cache -f "$HOME/.local/share/fonts" >/dev/null
 
+echo "== icon theme (MacTahoe recoloured)"
+if python3 "$REPO/theme/icons/build.py" --out "$DATA/icons-out" >/dev/null 2>&1; then
+  protect "$HOME/.local/share/icons/Parallax"
+  mkdir -p "$HOME/.local/share/icons"; rm -rf "$HOME/.local/share/icons/Parallax"; cp -a "$DATA/icons-out/Parallax" "$HOME/.local/share/icons/Parallax"
+  rm -rf "$DATA/icons-out"; ICONS=1
+else
+  echo "   skipped (needs git access to fetch MacTahoe-icon-theme, or a checkout at ~/Documents/MacTahoe-icon-theme)"; ICONS=0
+fi
+
 echo "== GTK theme"
 if command -v sassc >/dev/null && python3 "$REPO/theme/gtk/build.py" --out "$DATA/gtk-out" >/dev/null 2>&1; then
   protect "$HOME/.themes/Parallax"
@@ -48,6 +57,7 @@ if command -v sassc >/dev/null && python3 "$REPO/theme/gtk/build.py" --out "$DAT
   for f in "$HOME/.config/gtk-3.0/settings.ini" "$HOME/.config/gtk-4.0/settings.ini"; do
     protect "$f"; mkdir -p "$(dirname "$f")"
     printf '[Settings]\ngtk-theme-name=Parallax\ngtk-application-prefer-dark-theme=1\ngtk-font-name=Geist 10\n' > "$f"
+    [ "${ICONS:-0}" = 1 ] && echo 'gtk-icon-theme-name=Parallax' >> "$f"
   done
 else
   echo "   skipped (needs sassc and the MacTahoe checkout); apps will use the default theme"

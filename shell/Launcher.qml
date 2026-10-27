@@ -149,14 +149,15 @@ Scope {
                     delegate: Item {
                         required property var modelData
                         width: grid.cellWidth; height: grid.cellHeight
-                        Hit {
+                        Item {
                             id: ic
                             anchors.horizontalCenter: parent.horizontalCenter
-                            width: 72; height: 72; radius: 18
-                            idle: Theme.raise; border.width: hovered ? 0 : 1; border.color: Theme.hairline
-                            onClicked: { modelData.execute(); Ui.launcher = "" }
-                            Image { anchors.centerIn: parent; width: 48; height: 48; sourceSize: Qt.size(192, 192); smooth: true; mipmap: true
+                            width: 72; height: 72
+                            scale: icm.containsMouse ? 1.08 : 1
+                            Behavior on scale { NumberAnimation { duration: Theme.fast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.ease } }
+                            Image { anchors.fill: parent; sourceSize: Qt.size(288, 288); smooth: true; mipmap: true
                                 source: Quickshell.iconPath(modelData.icon, "application-x-executable") }
+                            MouseArea { id: icm; anchors.fill: parent; hoverEnabled: true; onClicked: { modelData.execute(); Ui.launcher = "" } }
                         }
                         Label { anchors { top: ic.bottom; topMargin: 8; horizontalCenter: parent.horizontalCenter } width: parent.width - 12; horizontalAlignment: Text.AlignHCenter
                             text: modelData.name; font.pixelSize: 12; elide: Text.ElideRight }

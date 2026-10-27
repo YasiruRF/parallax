@@ -17,3 +17,7 @@ parallax configures and themes existing software. Each component keeps its own l
 Theme files derived from KvMojave, MacTahoe or Breeze are covered by those components' licenses (GPL-3.0 or compatible).
 The Praxis colour palette is taken from the Praxis design guide in `docs/praxis-design/`; the Praxis logo is used with permission
 of its owner in the logo menu footer of the preview.
+
+## Icons
+`theme/icons/build.py` generates the Parallax icon theme from vinceliuice's MacTahoe-icon-theme (GPL-3.0) by recolouring it to the Parallax palette.
+The generated theme is a derivative and stays GPL-3.0. The icons are not committed; they are built at install time. No Apple artwork is used.

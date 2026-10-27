@@ -33,7 +33,7 @@ Logs: `~/.local/share/parallax/log/` (`hyprland.out`, `shell.log`).
 | Path | Contents |
 |---|---|
 | `preview/` | browser mock of the whole desktop and its motion system (the design reference) |
-| `theme/` | palette, fonts, GTK recolour, Plymouth theme |
+| `theme/` | palette, fonts, GTK and icon recolours (MacTahoe), Plymouth theme |
 | `hypr/`, `shell/`, `plugin/` | Hyprland config, Quickshell UI, genie plugin |
 | `assets/` | logo pack, wallpapers, boot splash page |
 | `scripts/` | root-only steps: `remove-plasma.sh`, `hyprland-deps.sh` |

@@ -9,3 +9,4 @@ dist/
 __pycache__/
 *.pyc
 theme/gtk/out/
+theme/icons/out/

@@ -9,12 +9,12 @@ Scope {
 
     // pinned apps follow preview/index.html; `ids` match Wayland app ids (lowercase)
     readonly property var pinned: [
-        { name: "Launchpad", glyph: "launchpad", cmd: "", ids: [], special: "launchpad" },
-        { name: "Files", glyph: "folder", cmd: "nautilus", ids: ["org.gnome.nautilus", "nautilus"] },
-        { name: "Browser", glyph: "globe", cmd: "firefox", ids: ["firefox", "firefox_firefox"] },
-        { name: "Terminal", glyph: "terminal", cmd: "x-terminal-emulator", ids: ["org.gnome.terminal", "gnome-terminal-server", "kitty", "alacritty"] },
-        { name: "Code", glyph: "code", cmd: "code", ids: ["code", "code-url-handler"] },
-        { name: "Settings", glyph: "settings", cmd: "gnome-control-center", ids: ["org.gnome.settings", "gnome-control-center"] }
+        { name: "Launchpad", icon: "view-app-grid", cmd: "", ids: [], special: "launchpad" },
+        { name: "Files", icon: "org.gnome.Nautilus", cmd: "nautilus", ids: ["org.gnome.nautilus", "nautilus"] },
+        { name: "Browser", icon: "firefox", cmd: "firefox", ids: ["firefox", "firefox_firefox"] },
+        { name: "Terminal", icon: "org.gnome.Terminal", cmd: "x-terminal-emulator", ids: ["org.gnome.terminal", "gnome-terminal-server", "kitty", "alacritty"] },
+        { name: "Code", icon: "visual-studio-code", cmd: "code", ids: ["code", "code-url-handler"] },
+        { name: "Settings", icon: "org.gnome.Settings", cmd: "gnome-control-center", ids: ["org.gnome.settings", "gnome-control-center"] }
     ]
 
     function windowsFor(ids) {
@@ -104,7 +104,7 @@ Scope {
                             readonly property var wins: dock.windowsFor(modelData.ids)
                             label: modelData.name
                             ids: modelData.ids
-                            glyph: modelData.glyph
+                            themeIcon: modelData.icon
                             running: wins.length > 0
                             minimized: wins.length > 0 && wins.every(w => dock.isMinimized(w))
                             onActivated: dock.activate(pin, modelData, wins)
@@ -119,7 +119,7 @@ Scope {
                             readonly property var wins: dock.windowsFor([modelData])
                             label: modelData
                             ids: [modelData]
-                            themeIcon: modelData
+                            themeIcon: { const e = DesktopEntries.heuristicLookup(modelData); return e && e.icon ? e.icon : modelData }
                             running: true
                             minimized: wins.length > 0 && wins.every(w => dock.isMinimized(w))
                             onActivated: dock.activate(ex, { cmd: "", ids: [modelData] }, wins)
@@ -129,7 +129,7 @@ Scope {
                     Rectangle { width: 1; height: 40; anchors.verticalCenter: parent.verticalCenter; color: Theme.hairline }
                     DockItem {
                         id: trash
-                        label: "Trash"; glyph: "trash"
+                        label: "Trash"; themeIcon: "user-trash"
                         onActivated: { bounce(); Ui.exec("nautilus trash:///") }
                         Tip { text: trash.label; shown: trash.hot; inv: 1 / trash.s }
                     }

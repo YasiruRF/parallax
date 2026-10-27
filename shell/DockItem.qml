@@ -6,7 +6,6 @@ import Quickshell
 Item {
     id: it
     property string label
-    property string glyph              // stroke icon name (pinned apps follow the design)
     property string themeIcon          // icon-theme name (other running apps)
     property var ids: []               // Wayland app ids this icon stands for (lowercase)
     property bool running: false
@@ -43,23 +42,19 @@ Item {
         NumberAnimation { target: tile; property: "y"; to: 0; duration: 460; easing.type: Easing.OutBack; easing.overshoot: 1.6 }
     }
 
-    Hit {
+    // the recoloured MacTahoe icon is already a squircle, so there is no tile behind it; hover shows the tooltip and magnifies
+    Item {
         id: tile
         width: 52; height: 52
-        radius: Theme.radiusTile
-        idle: Theme.raise
+        property real y0: 0
         scale: tp.pressed ? 0.92 : 1
         Behavior on scale { NumberAnimation { duration: Theme.fast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.ease } }
-        border.width: hovered ? 0 : 1
-        border.color: Theme.hairline
-        onClicked: it.activated()
-        Glyph { anchors.centerIn: parent; visible: it.glyph !== ""; name: it.glyph; size: 28; color: tile.fg }
         Image {
-            anchors.centerIn: parent; visible: it.glyph === ""
-            width: 34; height: 34; sourceSize: Qt.size(136, 136); smooth: true; mipmap: true
-            source: it.themeIcon !== "" ? Quickshell.iconPath(it.themeIcon, "application-x-executable") : ""
+            anchors.fill: parent
+            sourceSize: Qt.size(208, 208); smooth: true; mipmap: true
+            source: Quickshell.iconPath(it.themeIcon, "application-x-executable")
         }
-        MouseArea { id: tp; anchors.fill: parent; acceptedButtons: Qt.NoButton }
+        MouseArea { id: tp; anchors.fill: parent; hoverEnabled: true; onClicked: it.activated() }
     }
 
     // running dot

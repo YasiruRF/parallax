@@ -1,4 +1,5 @@
 //@ pragma UseQApplication
+//@ pragma IconTheme Parallax
 import QtQuick
 import Quickshell
 import Quickshell.Io
